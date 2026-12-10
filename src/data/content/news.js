@@ -18,7 +18,7 @@ export const selectedNews = [
     title: 'Los Angeles Loyolan interview on Waymo’s expansion',
     description: 'I spoke with the Loyolan about Waymo’s expansion and the future of autonomous ride services.',
     href: 'https://www.laloyolan.com/videos/waymo-s-expansion-highlights-the-future-of-autonomous-ride-services/video_5cd26951-5ce9-49da-9d1e-67c5f55e9cf6.html',
-    linkText: 'Watch the report (3:45–3:55)',
+    linkText: 'Watch the report',
   },
   {
     date: '2026-11-02',

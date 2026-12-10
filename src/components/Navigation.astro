@@ -12,7 +12,7 @@ const { currentPage } = Astro.props;
   <div class="nav-container">
     <!-- Section links - always show, but modify links for non-blog pages -->
     {navigationConfig.sections.map(section => (
-      <a href={currentPage === 'blog' ? section.href : `/blog${section.href}`} 
+      <a href={currentPage === 'blog' ? section.href : `/blog/${section.href}`}
          class={currentPage === 'blog' && section.href === '#about' ? 'active' : ''}
          aria-current={currentPage === 'blog' && section.href === '#about' ? 'location' : undefined}>
         {section.label}
@@ -32,7 +32,7 @@ const { currentPage } = Astro.props;
       
     <!-- Contact link - always at the end -->
     {navigationConfig.contact.map(contact => (
-      <a href={currentPage === 'blog' ? contact.href : `/blog${contact.href}`} 
+      <a href={currentPage === 'blog' ? contact.href : `/blog/${contact.href}`}
          class={currentPage === 'blog' && contact.href === '#contact' ? 'active' : ''}>
         {contact.label}
       </a>
@@ -132,6 +132,12 @@ const { currentPage } = Astro.props;
 <script>
   // Smooth scrolling for navigation
   document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.querySelector<HTMLElement>('.nav');
+    const scrollToSection = (target: HTMLElement, behavior: ScrollBehavior) => {
+      const top = target.getBoundingClientRect().top + window.scrollY - (nav?.offsetHeight ?? 0) - 20;
+      window.scrollTo({ top, behavior });
+    };
+
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', (event) => {
         event.preventDefault();
@@ -139,15 +145,7 @@ const { currentPage } = Astro.props;
         if (!href) return;
         const target = document.querySelector<HTMLElement>(href);
         if (target) {
-          // Get navigation height for offset
-          const nav = document.querySelector<HTMLElement>('.nav');
-          const navHeight = nav ? nav.offsetHeight : 0;
-          const targetPosition = target.offsetTop - navHeight - 20; // Extra 20px padding
-          
-          window.scrollTo({
-            top: targetPosition,
-            behavior: 'smooth'
-          });
+          scrollToSection(target, 'smooth');
           history.replaceState(null, '', href);
         }
       });
@@ -175,6 +173,14 @@ const { currentPage } = Astro.props;
         }
       });
     };
+
+    // Keep direct section links clear of the sticky navigation after the page lays out.
+    window.addEventListener('load', () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target?.classList.contains('page-section')) {
+        scrollToSection(target, 'instant');
+      }
+    }, { once: true });
 
     window.addEventListener('scroll', updateActiveNavigation, { passive: true });
     updateActiveNavigation();

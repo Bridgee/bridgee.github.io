@@ -12,6 +12,7 @@ export const navigationConfig = {
   ],
   sections: [
     { href: '#about', label: 'About' },
+    { href: '#news', label: 'News' },
     { href: '#haits', label: research.lab.shortName },
     { href: '#research', label: 'Research' },
     { href: '#publications', label: 'Publications' },
