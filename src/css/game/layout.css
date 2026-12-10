@@ -1123,3 +1123,18 @@
         min-height: 44px;
     }
 }
+
+/* Keep the readouts outside the D-pad and action button on short screens. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 280px) {
+    #hud {
+        top: 10px;
+        min-width: 0;
+    }
+
+    #minimap {
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%) scale(0.75);
+        transform-origin: top center;
+    }
+}
