@@ -45,15 +45,16 @@ const cardProps = href ? { href, target } : {};
 
 <style>
   .card {
-    background: #ffffff;
-    border: 1px solid #e1e5e9;
+    --card-edge: #dce2e8;
+    --card-active-edge: #9baebe;
+    --card-active-shadow: 0 2px 6px rgba(34, 51, 68, 0.09);
+    background: #fff;
+    border: 1px solid var(--card-edge);
     border-radius: 12px;
     padding: 1.8rem;
-    transition: all 0.3s ease;
     display: block;
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     margin-bottom: 1.5rem;
     position: relative;
     max-width: 100%;
@@ -61,12 +62,21 @@ const cardProps = href ? { href, target } : {};
     overflow: visible;
   }
 
-  .card:hover,
   .card:focus-within {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
-    border-color: #c1c9d0;
-    outline: none;
+    --card-edge: var(--card-active-edge);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a.card:hover {
+      --card-edge: var(--card-active-edge);
+      box-shadow: var(--card-active-shadow);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a.card {
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
   }
 
   .card-header {
@@ -125,56 +135,24 @@ const cardProps = href ? { href, target } : {};
     line-height: 1.6;
   }
 
-  /* Remove underlines from all links inside cards */
   .card-content a {
     text-decoration: none;
   }
 
-  /* Variant styles */
-  .card-research {
-    border-left: 5px solid #3498db;
-    background: linear-gradient(135deg, #ffffff 0%, #eaf5ff 100%);
+  .card-content a:hover,
+  .card-content a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
-  .card-research:hover {
-    border-left-color: #2980b9;
-    box-shadow: 0 12px 28px rgba(52, 152, 219, 0.15);
-  }
-
-  .card-project {
-    border-left: 5px solid #e74c3c;
-    background: linear-gradient(135deg, #ffffff 0%, #fff0f0 100%);
-  }
-
-  .card-project:hover {
-    border-left-color: #c0392b;
-    box-shadow: 0 12px 28px rgba(231, 76, 60, 0.15);
-  }
-
-  .card-track {
-    border-left: 5px solid #f39c12;
-    background: linear-gradient(135deg, #ffffff 0%, #fff9e6 100%);
-  }
-
-  .card-track:hover {
-    border-left-color: #e67e22;
-    box-shadow: 0 12px 28px rgba(243, 156, 18, 0.15);
-  }
-
-  .card-photo {
-    border-left: 5px solid #9b59b6;
-    background: linear-gradient(135deg, #ffffff 0%, #f9f0ff 100%);
-  }
-
-  .card-photo:hover {
-    border-left-color: #8e44ad;
-    box-shadow: 0 12px 28px rgba(155, 89, 182, 0.15);
-  }
+  .card-research { border-left: 5px solid #739ab6; }
+  .card-project { border-left: 5px solid #bc8178; }
+  .card-track { border-left: 5px solid #bb9860; }
+  .card-photo { border-left: 5px solid #a187af; }
 
   .card-mode-selection {
     border: 2px solid #3498db;
     text-align: center;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
     min-height: 200px;
     display: flex;
     flex-direction: column;
@@ -183,34 +161,26 @@ const cardProps = href ? { href, target } : {};
     cursor: pointer;
   }
 
-  .card-mode-selection:hover {
-    border-color: #2980b9;
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-    color: white;
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px rgba(52, 152, 219, 0.3);
-  }
-
   .card-mode-selection .card-title {
     font-size: 1.5rem;
     margin-bottom: 0.5rem;
   }
 
-  .card-mode-selection:hover .card-title {
-    color: white;
-  }
-
-  /* Dark mode support */
   :global(body.dark-mode) .card {
+    --card-edge: #42464a;
+    --card-active-edge: #737f88;
+    --card-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     background: #2c2c2c;
-    border-color: #404040;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   }
 
-  :global(body.dark-mode) .card:hover,
   :global(body.dark-mode) .card:focus-within {
-    border-color: #555;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    --card-edge: var(--card-active-edge);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(body.dark-mode) a.card:hover {
+      --card-edge: var(--card-active-edge);
+    }
   }
 
   :global(body.dark-mode) .card-title {
@@ -219,38 +189,6 @@ const cardProps = href ? { href, target } : {};
 
   :global(body.dark-mode) .card-content {
     color: #ccc;
-  }
-
-  /* Dark mode variant backgrounds */
-  :global(body.dark-mode) .card-research {
-    background: linear-gradient(135deg, #2c2c2c 0%, #1a2332 100%);
-  }
-
-  :global(body.dark-mode) .card-project {
-    background: linear-gradient(135deg, #2c2c2c 0%, #321a1a 100%);
-  }
-
-  :global(body.dark-mode) .card-track {
-    background: linear-gradient(135deg, #2c2c2c 0%, #322a1a 100%);
-  }
-
-  :global(body.dark-mode) .card-photo {
-    background: linear-gradient(135deg, #2c2c2c 0%, #2a1a32 100%);
-  }
-
-  :global(body.dark-mode) .card-mode-selection {
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-    border-color: #64b5f6;
-    color: #fff;
-  }
-
-  :global(body.dark-mode) .card-mode-selection:hover {
-    background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
-    color: #1a1a1a;
-  }
-
-  :global(body.dark-mode) .card-mode-selection:hover .card-title {
-    color: #1a1a1a;
   }
 
   /* Mobile responsiveness */

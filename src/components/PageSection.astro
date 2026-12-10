@@ -91,18 +91,17 @@ const {
     justify-content: center;
     min-height: 44px;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
     backdrop-filter: blur(10px);
   }
 
   .collapse-toggle:hover {
     background: #3498db;
     color: white;
-    transform: translateY(-1px);
   }
 
   .toggle-icon {
-    transition: transform 0.3s ease;
+    transition: transform 150ms ease-out;
     font-size: 0.9rem;
   }
 
@@ -126,7 +125,13 @@ const {
   /* Section content with collapsible behavior */
   .section-content {
     overflow: hidden;
-    transition: max-height 0.5s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collapse-toggle,
+    .toggle-icon {
+      transition: none;
+    }
   }
 
   .collapsible .section-content {

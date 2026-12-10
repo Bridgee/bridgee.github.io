@@ -162,7 +162,7 @@ import { getTagVariant } from '../utils/tags.js';
                             </div>
                         )}
                         <p style="margin-top: 1rem;">
-                            <a href={publication.link} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">
+                            <a class="card-action" href={publication.link} target="_blank" rel="noopener noreferrer">
                                 <Icon src="/images/icons/download_icon.png" size="2.0em" /> Read Publication →
                             </a>
                         </p>
@@ -197,7 +197,7 @@ import { getTagVariant } from '../utils/tags.js';
                                     ))}
                                 </div>
                                 <p style="margin-top: 1rem;">
-                                    <a href={'url' in project ? project.url : `/projects/${project.slug}`} style="color: #3498db; text-decoration: none; font-weight: 500;">
+                                    <a class="card-action" href={'url' in project ? project.url : `/projects/${project.slug}`}>
                                         <strong>Learn More →</strong>
                                     </a>
                                 </p>
@@ -253,6 +253,15 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
+  .card-action {
+    color: #235d89;
+    font-weight: 500;
+  }
+
+  :global(body.dark-mode) .card-action {
+    color: #89c0e6;
+  }
+
   .project-card-with-thumbnail {
     display: grid;
     grid-template-columns: clamp(7rem, 22vw, 11rem) minmax(0, 1fr);

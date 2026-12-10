@@ -13,134 +13,51 @@ const { tag, variant = 'default' } = Astro.props;
 
 <style>
   .info-tag {
+    --tag-ink: #415466;
+    --tag-ink-dark: #c6d0db;
+    --tag-surface: #fff;
     display: inline-block;
     padding: 0.4rem 0.8rem;
     font-size: 0.6rem;
     font-weight: 500;
     border-radius: 16px;
     border: 1px solid transparent;
+    border-color: color-mix(in srgb, currentColor 22%, transparent);
+    background: var(--tag-surface);
+    background: color-mix(in srgb, var(--tag-surface) 93%, currentColor);
+    color: var(--tag-ink);
     text-transform: uppercase;
     letter-spacing: 0.025em;
-    transition: all 0.3s ease;
     margin: 0.2rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
-  .project-tag:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
-  }
-
-  /* Default variant */
-  .info-tag-default {
-    background: linear-gradient(135deg, #ecf0f1 0%, #d5dbdb 100%);
-    color: #2c3e50;
-    border-color: rgba(44, 62, 80, 0.1);
-  }
-
-  .info-tag-default:hover {
-    background: linear-gradient(135deg, #d5dbdb 0%, #bdc3c7 100%);
-    border-color: rgba(44, 62, 80, 0.2);
-  }
-
-  /* Primary variant */
   .info-tag-primary {
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.2);
+    --tag-ink: #235778;
+    --tag-ink-dark: #a6cde7;
   }
 
-  .info-tag-primary:hover {
-    background: linear-gradient(135deg, #2980b9 0%, #1f5f8f 100%);
-  }
-
-  /* Secondary variant */
-  .info-tag-secondary {
-    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .info-tag-secondary:hover {
-    background: linear-gradient(135deg, #7f8c8d 0%, #636e72 100%);
-  }
-
-  /* Success variant */
   .info-tag-success {
-    background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.2);
+    --tag-ink: #316048;
+    --tag-ink-dark: #aad3b9;
   }
 
-  .info-tag-success:hover {
-    background: linear-gradient(135deg, #1e8449 0%, #186a3b 100%);
-  }
-
-  /* Warning variant - Red for Behavior Modeling */
   .info-tag-warning {
-    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.2);
+    --tag-ink: #8a433b;
+    --tag-ink-dark: #edb8b2;
   }
 
-  .info-tag-warning:hover {
-    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
-  }
-
-  /* Info variant */
   .info-tag-info {
-    background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.2);
+    --tag-ink: #684b79;
+    --tag-ink-dark: #d6bfdf;
   }
 
-  .info-tag-info:hover {
-    background: linear-gradient(135deg, #7d3c98 0%, #6c3483 100%);
-  }
-
-  /* Subtle variant for research focus keywords */
   .info-tag-subtle {
-    background: rgba(255, 255, 255, 0.8);
-    color: #2c3e50;
-    border: 1px solid rgba(0, 0, 0, 0.1);
     font-size: 0.65rem;
     padding: 0.3rem 0.6rem;
   }
 
-  .info-tag-subtle:hover {
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(0, 0, 0, 0.15);
-  }
-
-  /* Dark mode adjustments */
-  :global(body.dark-mode) .info-tag-default {
-    background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
-    color: #ecf0f1;
-    border-color: rgba(236, 240, 241, 0.1);
-  }
-
-  :global(body.dark-mode) .info-tag-default:hover {
-    background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
-    border-color: rgba(236, 240, 241, 0.2);
-  }
-
   :global(body.dark-mode) .info-tag {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-
-  :global(body.dark-mode) .info-tag:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Dark mode for subtle variant */
-  :global(body.dark-mode) .info-tag-subtle {
-    background: rgba(255, 255, 255, 0.1);
-    color: #e0e0e0;
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-
-  :global(body.dark-mode) .info-tag-subtle:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
+    --tag-surface: #2c2c2c;
+    color: var(--tag-ink-dark);
   }
 </style>
