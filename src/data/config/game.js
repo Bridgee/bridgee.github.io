@@ -155,7 +155,6 @@ export const gameData = {
         <p>This interactive portfolio showcases my research, creative projects, music, photography, and personal journey as a scientist and creator.</p>
         <div style="margin-top: 20px;">
             <a class="menu-button" href="${modeConfig.portfolio.path}">📝 ${modeConfig.portfolio.label.toUpperCase()}</a>
-            <button class="menu-button" type="button" data-game-action="show-news">News</button>
             <button class="menu-button" type="button" data-game-action="show-stats">VIEW STATS</button>
             <button class="menu-button" type="button" data-game-action="show-controls">CONTROLS</button>
         </div>
@@ -279,6 +278,28 @@ export const gameData = {
             
             <div style="margin-top: 15px; text-align: center;">
                 <a class="menu-button" href="/blog#projects">📁 ALL PROJECTS</a>
+            </div>
+        `,
+    },
+    "news-board": {
+        label: "NEWS",
+        icon: "📰",
+        position: { top: "574px", left: "750px", width: "100px", height: "70px" },
+        content: `
+            <h2>News</h2>
+            <div class="news-board-panel">
+                <div class="news-board-controls">
+                    <button type="button" aria-label="Previous news item" data-game-action="previous-news">◀</button>
+                    <span id="news-board-position" role="status"></span>
+                    <button type="button" aria-label="Next news item" data-game-action="next-news">▶</button>
+                </div>
+                <div class="news-board-progress" aria-hidden="true"><div id="news-board-thumb"></div></div>
+                <article class="news-board-item">
+                    <time id="news-board-date"></time>
+                    <h3 id="news-board-title"></h3>
+                    <p id="news-board-description"></p>
+                    <a id="news-board-link" target="_blank" rel="noopener noreferrer"></a>
+                </article>
             </div>
         `,
     },

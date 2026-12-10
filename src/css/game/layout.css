@@ -281,21 +281,24 @@
 }
 
 /* Wooden Information Boards */
-#papers-board, #projects-board {
+:is(#papers-board, #projects-board, #news-board) {
     background: linear-gradient(145deg, #8B4513, #A0522D) !important;
     border: 3px solid #654321 !important;
     box-shadow: 0 4px 8px rgba(0,0,0,0.3) !important;
+}
+
+#papers-board, #projects-board {
     position: relative;
 }
 
-#papers-board:hover, #projects-board:hover {
+:is(#papers-board, #projects-board, #news-board):hover {
     background: linear-gradient(145deg, #A0522D, #CD853F) !important;
     box-shadow: 0 6px 12px rgba(0,0,0,0.4) !important;
 }
 
 /* Wooden board legs */
-#papers-board::before, #papers-board::after,
-#projects-board::before, #projects-board::after {
+:is(#papers-board, #projects-board, #news-board)::before,
+:is(#papers-board, #projects-board, #news-board)::after {
     content: '';
     position: absolute;
     bottom: -12px;
@@ -305,23 +308,23 @@
     border-radius: 2px;
 }
 
-#papers-board::before, #projects-board::before {
+:is(#papers-board, #projects-board, #news-board)::before {
     left: 10px;
 }
 
-#papers-board::after, #projects-board::after {
+:is(#papers-board, #projects-board, #news-board)::after {
     right: 10px;
 }
 
 /* Wooden board labels */
-#papers-board .area-label, #projects-board .area-label {
+:is(#papers-board, #projects-board, #news-board) .area-label {
     background: #654321 !important;
     color: #F5DEB3 !important;
     border: 2px solid #8B4513 !important;
 }
 
 /* Wooden board icons */
-#papers-board .area-icon, #projects-board .area-icon {
+:is(#papers-board, #projects-board, #news-board) .area-icon {
     color: #F5DEB3;
     text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
@@ -526,6 +529,62 @@
 .game-modal a {
     min-width: 44px;
     min-height: 44px;
+}
+
+.news-board-panel {
+    width: min(28rem, 78vw);
+    max-width: 100%;
+    padding: 0.85rem;
+    border: 2px solid var(--secondary);
+    background: var(--highlight);
+}
+
+.news-board-controls {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.news-board-controls button {
+    border: 2px solid var(--secondary);
+    background: var(--primary);
+    color: var(--secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.news-board-progress {
+    height: 4px;
+    margin: 0.55rem 0 0.85rem;
+    background: var(--secondary);
+}
+
+#news-board-thumb {
+    height: 100%;
+    background: var(--accent);
+}
+
+.news-board-item {
+    font: 0.95rem/1.45 system-ui, sans-serif;
+}
+
+.news-board-item h3 {
+    margin: 0.15rem 0 0.25rem;
+    font-size: 1rem;
+}
+
+.news-board-item time {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.news-board-item a {
+    display: inline-flex;
+    align-items: center;
+    color: var(--secondary);
+    text-underline-offset: 0.2em;
 }
 
 /* Menu buttons in popups */

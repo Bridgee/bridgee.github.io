@@ -4,7 +4,7 @@ import {
     dialogueSpeaker, dialogueText, dialogueBox, getAchievements, setDialogueState, setCurrentInteraction, setPopupState
 } from './engine.js';
 import { gainXP, triggerAchievement } from './entities.js';
-import { gameData, personal, projects, publications, research } from '../data/index.js';
+import { formatNewsDate, gameData, personal, projects, publications, research, selectedNews } from '../data/index.js';
 import { closeDialog, closeDialogById, openDialog } from './dialogs.js';
 
 // Track interactions for achievements
@@ -16,6 +16,7 @@ let viewedAreas = new Set();
 const areaViewState = {
     projectIndex: 0,
     paperIndex: 0,
+    newsIndex: 0,
     photoPage: 0,
     trackIndex: 0,
 };
@@ -161,13 +162,6 @@ export function closePopup() {
     const popup = document.getElementById('popup');
     if (popup) closeDialog(popup);
     setPopupState(false);
-}
-
-function showNews() {
-    const template = document.getElementById('game-news-template');
-    if (!(template instanceof HTMLTemplateElement)) return;
-    const dialog = template.content.firstElementChild?.cloneNode(true);
-    if (dialog instanceof HTMLElement) openDialog(dialog, { label: 'News' });
 }
 
 function showStats() {
@@ -636,6 +630,7 @@ function syncAreaView(areaId) {
     const areaRenderers = {
         'papers-board': updatePaperDisplay,
         'projects-board': updateProjectBoardDisplay,
+        'news-board': updateNewsDisplay,
         'gallery-area': updatePhotoGrid,
         'music-area': updateCurrentTrack,
     };
@@ -679,6 +674,40 @@ function updateProjectBoardDisplay() {
     if (scrollThumb) {
         updateScrollThumb(scrollThumb, areaViewState.projectIndex, projects.length);
     }
+}
+
+function moveNews(direction) {
+    const itemCount = selectedNews.length;
+    if (itemCount < 2) return;
+    areaViewState.newsIndex = (areaViewState.newsIndex + direction + itemCount) % itemCount;
+    updateNewsDisplay();
+}
+
+function updateNewsDisplay() {
+    const panel = document.querySelector('.news-board-panel');
+    if (!panel) return;
+
+    const { newsIndex } = areaViewState;
+    const news = selectedNews[newsIndex];
+    if (!news) {
+        panel.textContent = 'No news yet.';
+        return;
+    }
+
+    const date = panel.querySelector('#news-board-date');
+    date.dateTime = news.date;
+    date.textContent = formatNewsDate(news.date);
+    panel.querySelector('#news-board-title').textContent = news.title;
+    panel.querySelector('#news-board-description').textContent = news.description;
+
+    const link = panel.querySelector('#news-board-link');
+    link.href = news.href;
+    link.textContent = news.linkText;
+    panel.querySelector('#news-board-position').textContent = `${newsIndex + 1} of ${selectedNews.length}`;
+
+    const thumb = panel.querySelector('#news-board-thumb');
+    thumb.style.width = `${100 / selectedNews.length}%`;
+    updateScrollThumb(thumb, newsIndex, selectedNews.length);
 }
 
 function nextPaper() {
@@ -848,7 +877,6 @@ function showPhotoDetails(index) {
 }
 
 const gameActions = {
-    'show-news': showNews,
     'show-stats': showStats,
     'show-controls': showControls,
     'research-detail': trigger => showResearchDetail(trigger.dataset.researchId),
@@ -861,6 +889,8 @@ const gameActions = {
     'project-details': trigger => showProjectDetails(Number(trigger.dataset.index)),
     'previous-paper': previousPaper,
     'next-paper': nextPaper,
+    'previous-news': () => moveNews(-1),
+    'next-news': () => moveNews(1),
     'paper-details': trigger => showPaperDetails(Number(trigger.dataset.index)),
     'previous-photo-page': previousPhotoPage,
     'next-photo-page': nextPhotoPage,

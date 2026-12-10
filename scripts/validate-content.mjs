@@ -9,6 +9,7 @@ import {
   projects,
   publications,
   research,
+  selectedNews,
   siteConfig
 } from '../src/data/index.js';
 
@@ -57,6 +58,7 @@ assert(research.lab.expandedName === 'Human-Centered Artificial Intelligence for
 assertUnique(publications.map(publication => publication.title), 'Publication titles');
 assertUnique(projects.map(project => project.slug), 'Project slugs');
 assert(publications.every((publication, index) => index === 0 || publication.year <= publications[index - 1].year), 'Publications must be ordered by descending year.');
+assert(selectedNews.every((item, index) => index === 0 || item.date <= selectedNews[index - 1].date), 'News must be ordered newest first.');
 
 assertLocalAsset(personal.links.cv, 'Current CV');
 assertLocalAsset(personal.links.dissertation, 'Dissertation');
@@ -82,12 +84,12 @@ assert(fs.existsSync(path.join(publicRoot, 'googleb988f0ae90c1aeb8.html')), 'Goo
 
 const sharedUsageChecks = [
   ['src/pages/index.astro', ['personal.currentRole.headline', 'research.summary', 'modeConfig.portfolio', 'modeConfig.interactive']],
-  ['src/pages/blog.astro', ['personal.currentRole.title', 'research.lab.shortName', 'research.interests']],
+  ['src/pages/blog.astro', ['personal.currentRole.title', 'research.lab.shortName', 'research.interests', 'selectedNews']],
   ['src/layouts/BlogLayout.astro', ['personal.identity.displayName', 'personal.currentRole.headline', 'personal.academicProfiles', 'modeConfig.interactive']],
   ['src/data/config/game.js', ['personal.bio.homeIntroduction', 'research.summary', 'modeConfig.portfolio']],
   ['src/pages/game.astro', ['gameData.fences', 'gameData.areas', 'gameData.npcs', 'gameData.world.minimap']],
   ['src/game/engine.js', ['gameData.fences', 'gameData.world.width']],
-  ['src/game/ui.js', ['areaViewState', 'syncAreaView', 'openDialog', 'closeDialog', 'data-game-action']],
+  ['src/game/ui.js', ['areaViewState', 'syncAreaView', 'openDialog', 'closeDialog', 'data-game-action', 'selectedNews']],
   ['src/game/dialogs.js', ['aria-modal', 'returnFocus', 'trapFocus']]
 ];
 

@@ -1,6 +1,6 @@
 ---
 import GameLayout from "../layouts/GameLayout.astro";
-import { formatNewsDate, gameData, modeConfig, selectedNews } from "../data/index.js";
+import { gameData, modeConfig } from "../data/index.js";
 
 interface WorldPoint { top: string; left: string; }
 interface WorldArea extends WorldPoint { width: string; height: string; }
@@ -143,61 +143,5 @@ const minimapMarkerStyle = (position: WorldPoint, color: string) => {
         <div id="popup-content" class="popup-content"></div>
     </div>
 
-    <template id="game-news-template">
-        <div id="game-news-dialog" class="popup news-popup">
-            <button class="popup-close" type="button" aria-label="Close News" data-game-action="close-dialog" data-dialog-id="game-news-dialog">&times;</button>
-            <div class="popup-content">
-                <h2>News</h2>
-                <ol class="game-news" role="list">
-                    {selectedNews.map(({ date, title, description, href, linkText }) => (
-                        <li>
-                            <time datetime={date}>{formatNewsDate(date)}</time>
-                            <h3>{title}</h3>
-                            <p>{description}</p>
-                            <a href={href} target="_blank" rel="noopener noreferrer">{linkText}</a>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        </div>
-    </template>
     
 </GameLayout>
-
-<style>
-    .news-popup {
-        display: block;
-        z-index: 2001;
-        width: min(92%, 38rem);
-    }
-
-    .game-news {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        font: 0.95rem/1.45 system-ui, sans-serif;
-    }
-
-    .game-news li + li {
-        border-top: 1px solid var(--highlight);
-        margin-top: 0.4rem;
-        padding-top: 0.7rem;
-    }
-
-    .game-news h3 {
-        margin: 0.15rem 0 0.25rem;
-        font-size: 1rem;
-    }
-
-    .game-news time {
-        font-size: 0.85rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .game-news a {
-        display: inline-flex;
-        align-items: center;
-        color: var(--secondary);
-        text-underline-offset: 0.2em;
-    }
-</style>
