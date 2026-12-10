@@ -295,7 +295,7 @@ function playTrack(action) {
         musicModal.style.cssText = `
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: var(--primary); border: 3px solid var(--secondary);
-            padding: 20px; z-index: 10000; max-width: 450px; width: 95%;
+            z-index: 10000; max-width: 450px; width: 95%;
             font-family: inherit; color: var(--secondary); box-shadow: 0 4px 20px rgba(0,0,0,0.5);
         `;
         

@@ -154,6 +154,8 @@ function attachEventListeners() {
 }
 
 function handleKeyDown(e) {
+    if (e.defaultPrevented || isPopupOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+
     if (isInDialogue && e.key === ' ') {
         e.preventDefault();
         continueDialogue();

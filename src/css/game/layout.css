@@ -531,6 +531,24 @@
     min-height: 44px;
 }
 
+#music-modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 20px;
+}
+
+@media (max-height: 560px) {
+    #music-modal {
+        padding: 12px;
+    }
+
+    #soundcloud-player {
+        height: 28vh;
+        height: 28dvh;
+    }
+}
+
 .research-dialog-actions {
     display: flex;
     flex-direction: column;
