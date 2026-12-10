@@ -4,7 +4,7 @@ import {
     dialogueSpeaker, dialogueText, dialogueBox, getAchievements, setDialogueState, setCurrentInteraction, setPopupState
 } from './engine.js';
 import { gainXP, triggerAchievement } from './entities.js';
-import { formatNewsDate, gameData, personal, projects, publications, research, selectedNews } from '../data/index.js';
+import { formatNewsDate, gameData, personal, projectCards, publications, research, selectedNews } from '../data/index.js';
 import { closeDialog, closeDialogById, openDialog } from './dialogs.js';
 
 // Track interactions for achievements
@@ -448,12 +448,11 @@ function showResearchDetail(researchId) {
 }
 
 // Global function for project details popup
-function showProjectDetails(projectIndex) {
+function showProjectDetails(project) {
     // Trigger research achievement
     triggerAchievement('PROJECT_SCOUT');
     
-    const project = projects[projectIndex];
-    if (!project) {
+    if (!project?.slug) {
         alert('Project details not found!');
         return;
     }
@@ -637,18 +636,15 @@ function syncAreaView(areaId) {
     areaRenderers[areaId]?.();
 }
 
-function nextProjectBoard() {
-    areaViewState.projectIndex = (areaViewState.projectIndex + 1) % projects.length;
-    updateProjectBoardDisplay();
-}
-
-function previousProjectBoard() {
-    areaViewState.projectIndex = (areaViewState.projectIndex - 1 + projects.length) % projects.length;
+function moveProjectBoard(direction) {
+    const count = projectCards.length;
+    areaViewState.projectIndex = (areaViewState.projectIndex + direction + count) % count;
     updateProjectBoardDisplay();
 }
 
 function updateProjectBoardDisplay() {
-    const project = projects[areaViewState.projectIndex];
+    const { projectIndex } = areaViewState;
+    const project = projectCards[projectIndex];
     const projectElement = document.getElementById('current-project-board');
     const counterElement = document.getElementById('project-counter-board');
     const scrollThumb = document.getElementById('project-scroll-thumb-board');
@@ -656,23 +652,25 @@ function updateProjectBoardDisplay() {
     if (projectElement && project) {
         projectElement.innerHTML = `
             <strong>${project.title}</strong><br>
-            <div style="margin: 8px 0;">
+            <div class="project-board-tags">
                 ${project.scope_tags ? project.scope_tags.map(tag => 
                     `<span style="background: var(--secondary); color: var(--primary); padding: 2px 6px; margin: 1px; font-size: 7px; border-radius: 8px; display: inline-block;">${tag}</span>`
                 ).join('') : ''}
             </div>
-            <div style="margin: 12px 0; text-align: center;">
-                <button type="button" data-game-action="project-details" data-index="${areaViewState.projectIndex}" style="padding: 6px 12px; background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); font-size: 9px; cursor: pointer;">📋 DETAILS</button>
+            <div class="project-board-action-row">
+                ${'url' in project
+                    ? `<a class="project-board-action" href="${project.url}">LEARN MORE ↗</a>`
+                    : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
             </div>
         `;
     }
     
     if (counterElement) {
-        counterElement.textContent = `Project ${areaViewState.projectIndex + 1} of ${projects.length}`;
+        counterElement.textContent = `Project ${projectIndex + 1} of ${projectCards.length}`;
     }
     
     if (scrollThumb) {
-        updateScrollThumb(scrollThumb, areaViewState.projectIndex, projects.length);
+        updateScrollThumb(scrollThumb, projectIndex, projectCards.length);
     }
 }
 
@@ -884,9 +882,9 @@ const gameActions = {
     'select-track': trigger => selectTrack(Number(trigger.dataset.index)),
     'play-track': trigger => playTrack(trigger.dataset.trackAction),
     'copy-email': copyGameEmail,
-    'previous-project': previousProjectBoard,
-    'next-project': nextProjectBoard,
-    'project-details': trigger => showProjectDetails(Number(trigger.dataset.index)),
+    'previous-project': () => moveProjectBoard(-1),
+    'next-project': () => moveProjectBoard(1),
+    'project-details': () => showProjectDetails(projectCards[areaViewState.projectIndex]),
     'previous-paper': previousPaper,
     'next-paper': nextPaper,
     'previous-news': () => moveNews(-1),

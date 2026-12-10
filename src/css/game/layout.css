@@ -531,40 +531,78 @@
     min-height: 44px;
 }
 
-.campus-project-board-card {
-    display: grid;
-    width: min(28rem, 100%);
-    margin-inline: auto;
-    text-align: left;
-    border: 2px solid var(--secondary);
+#project-browser-board {
     background: var(--highlight);
+    border: 2px solid var(--secondary);
+    border-radius: 5px;
+    min-height: 120px;
+    margin-block: 10px;
+    padding: 15px;
+}
+
+.project-board-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.project-board-tags {
+    margin-block: 8px;
+}
+
+.project-board-action-row {
+    margin-block: 12px;
+    text-align: center;
+}
+
+.project-board-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    background: var(--primary);
+    border: 2px solid var(--secondary);
     color: var(--secondary);
+    font: inherit;
+    cursor: pointer;
     text-decoration: none;
 }
 
-.campus-project-board-card:focus-visible {
-    outline: 2px solid var(--secondary);
-    outline-offset: 3px;
+.popup-content:has(#project-browser-board) {
+    scrollbar-gutter: stable;
 }
 
-.campus-project-board-card img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
+@media (max-height: 420px) {
+    .popup:has(#project-browser-board) {
+        max-height: 94vh;
+        padding-block: 12px;
+    }
 
-.campus-project-board-card div {
-    padding: 0.8rem;
-    line-height: 1.6;
-}
+    .popup-content:has(#project-browser-board) {
+        max-height: calc(94vh - 32px);
+        padding-top: 0;
+    }
 
-.campus-project-board-card h3 {
-    margin: 0 0 0.5rem;
-}
+    .popup-content:has(#project-browser-board) > h2 {
+        margin: 4px 44px 6px;
+        font-size: 12px;
+        line-height: 1.25;
+    }
 
-.campus-project-board-card div > span {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    #project-browser-board {
+        margin-block: 0;
+        padding: 8px;
+    }
+
+    .project-board-navigation {
+        margin-bottom: 4px;
+    }
+
+    .project-board-tags,
+    .project-board-action-row {
+        margin-block: 4px;
+    }
 }
 
 .news-board-panel {

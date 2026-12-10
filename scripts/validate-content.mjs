@@ -6,6 +6,7 @@ import {
   gameData,
   modeConfig,
   personal,
+  projectCards,
   projects,
   publications,
   research,
@@ -73,7 +74,7 @@ assert(gameAreaContent.includes(personal.currentRole.institution), 'Interactive 
 assert(gameAreaContent.includes(research.lab.shortName), 'Interactive Mode must render the canonical lab name.');
 assert(gameAreaContent.includes(research.summary), 'Interactive Mode must render the canonical research summary.');
 assert(gameAreaContent.includes(`${publications.length} selected publications`), 'Interactive Mode publication count must be data-driven.');
-assert(gameAreaContent.includes(`${projects.length} major research projects`), 'Interactive Mode project count must be data-driven.');
+assert(gameData.areas['projects-board'].content.includes(`Project 1 of ${projectCards.length}`), 'Interactive Mode project count must include every shared project card.');
 assert((gameAreaContent.match(/data-track=/g) || []).length === personal.media.music.tracks.length, 'Interactive Mode music controls must be generated from shared track data.');
 assert((gameAreaContent.match(/data-game-action="research-detail"/g) || []).length === research.interests.length, 'Interactive Mode research controls must be generated from shared research data.');
 assert(personal.academicProfiles.every(profile => gameAreaContent.includes(profile.url)), 'Interactive Mode must render every shared academic profile link.');

@@ -1,6 +1,6 @@
 // Game-specific data for Interactive Digital Twin mode only
 import { publications } from '../content/publications.js';
-import { campusDigitalTwin, projects } from '../content/projects.js';
+import { projectCards } from '../content/projects.js';
 import { personal } from '../content/personal.js';
 import { research } from '../content/research.js';
 import { modeConfig } from './modes.js';
@@ -247,42 +247,16 @@ export const gameData = {
         position: { top: "504px", left: "620px", width: "100px", height: "70px" },
         content: `
             <h2>📁 RESEARCH PROJECTS</h2>
-            <a class="campus-project-board-card" href="${campusDigitalTwin.url}">
-                <img src="${campusDigitalTwin.image.src}" alt="${campusDigitalTwin.image.alt}"
-                    width="${campusDigitalTwin.image.width}" height="${campusDigitalTwin.image.height}" decoding="async">
-                <div>
-                    <h3>${campusDigitalTwin.title}</h3>
-                    <p>${campusDigitalTwin.description}</p>
-                    <span>${campusDigitalTwin.action} <span aria-hidden="true">↗</span></span>
-                </div>
-            </a>
-            <div style="text-align: center; margin: 15px 0;">
-                <div style="font-size: 32px; margin-bottom: 10px;">🚀</div>
-                <p style="font-size: 10px; line-height: 1.4; margin-bottom: 20px;">
-                    Explore ${projects.length} major research projects with interactive demos, publications, and technical details.
-                </p>
-            </div>
-            
-            <div id="project-browser-board" style="background: var(--highlight); border: 2px solid var(--secondary); padding: 15px; margin: 10px 0; border-radius: 5px; min-height: 120px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div id="project-browser-board">
+                <div class="project-board-navigation">
                     <button type="button" aria-label="Previous project" data-game-action="previous-project" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">◀</button>
-                    <div id="project-counter-board" style="font-size: 8px; color: var(--secondary);">Project 1 of ${projects.length}</div>
+                    <div id="project-counter-board" role="status" style="font-size: 8px; color: var(--secondary);">Project 1 of ${projectCards.length}</div>
                     <button type="button" aria-label="Next project" data-game-action="next-project" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">▶</button>
                 </div>
                 <div id="project-scroll-bar-board" style="background: var(--secondary); height: 4px; margin: 5px 0; border-radius: 2px;">
-                    <div id="project-scroll-thumb-board" style="background: var(--accent); height: 100%; width: ${Math.round(100/projects.length)}%; border-radius: 2px; transition: margin-left 0.3s;"></div>
+                    <div id="project-scroll-thumb-board" style="background: var(--accent); height: 100%; width: ${100 / projectCards.length}%; border-radius: 2px; transition: margin-left 0.3s;"></div>
                 </div>
-                <div id="current-project-board" style="font-size: 10px; line-height: 1.4;">
-                    <strong>${projects[0].title}</strong><br>
-                    <div style="margin: 8px 0;">
-                        ${projects[0].scope_tags ? projects[0].scope_tags.map(tag => 
-                            `<span style="background: var(--secondary); color: var(--primary); padding: 2px 6px; margin: 1px; font-size: 7px; border-radius: 8px; display: inline-block;">${tag}</span>`
-                        ).join('') : ''}
-                    </div>
-                    <div style="margin: 12px 0; text-align: center;">
-                        <button type="button" data-game-action="project-details" data-index="0" style="padding: 6px 12px; background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); font-size: 9px; cursor: pointer;">🚀 DETAILS</button>
-                    </div>
-                </div>
+                <div id="current-project-board" style="font-size: 10px; line-height: 1.4;"></div>
             </div>
             
             <div style="margin-top: 15px; text-align: center;">
