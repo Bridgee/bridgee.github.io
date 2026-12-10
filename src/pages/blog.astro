@@ -253,13 +253,28 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
-  .card-action {
+  .card-action:any-link {
     color: #235d89;
-    font-weight: 500;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #9ab4c7;
+    text-underline-offset: 0.2em;
   }
 
-  :global(body.dark-mode) .card-action {
+  :global(body.dark-mode) .card-action:any-link {
     color: #89c0e6;
+    text-decoration-color: #5f849e;
+  }
+
+  .card-action:is(:hover, :focus-visible),
+  :global(body.dark-mode) .card-action:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-action {
+      transition: text-decoration-color 160ms ease-out;
+    }
   }
 
   .project-card-with-thumbnail {
@@ -350,6 +365,8 @@ import { getTagVariant } from '../utils/tags.js';
 </style>
 
 <script>
+  import { preferredScrollBehavior } from '../utils/scroll';
+
   // Handle smart navigation from subpages
   function handleSmartNavigation() {
     // Check if we need to scroll to a specific section
@@ -364,13 +381,16 @@ import { getTagVariant } from '../utils/tags.js';
         const sectionElement = document.getElementById(targetSection);
         if (sectionElement) {
           // Smooth scroll to the section
+          const behavior = preferredScrollBehavior();
           sectionElement.scrollIntoView({
-            behavior: 'smooth',
+            behavior,
             block: 'start',
             inline: 'nearest'
           });
           
-          // Add a subtle highlight effect
+          if (behavior === 'instant') return;
+
+          // Briefly identify the section reached from a detail page.
           sectionElement.style.transition = 'background-color 0.5s ease';
           const originalBg = window.getComputedStyle(sectionElement).backgroundColor;
           sectionElement.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';

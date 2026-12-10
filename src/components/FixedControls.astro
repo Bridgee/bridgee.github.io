@@ -249,6 +249,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
 
 <script>
   import { initializeTheme } from '../utils/theme.js';
+  import { preferredScrollBehavior } from '../utils/scroll';
 
   // Initialize on page load
   document.addEventListener('DOMContentLoaded', () => {
@@ -262,7 +263,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
         backToTopBtn.addEventListener('click', () => {
           window.scrollTo({
             top: 0,
-            behavior: 'smooth'
+            behavior: preferredScrollBehavior()
           });
         });
       }

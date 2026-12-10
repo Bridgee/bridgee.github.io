@@ -66,7 +66,6 @@ const { currentPage } = Astro.props;
     font-weight: 500;
     padding: 0.5rem 1rem;
     border-radius: 4px;
-    transition: background 0.3s ease;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -76,6 +75,16 @@ const { currentPage } = Astro.props;
   .nav a.active {
     background: rgba(102, 126, 234, 0.1);
     color: #667eea;
+  }
+
+  .nav a.active {
+    box-shadow: inset 0 -2px currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav a {
+      transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out;
+    }
   }
 
   /* Dark mode support */
@@ -130,6 +139,8 @@ const { currentPage } = Astro.props;
 </style>
 
 <script>
+  import { preferredScrollBehavior } from '../utils/scroll';
+
   // Smooth scrolling for navigation
   document.addEventListener('DOMContentLoaded', () => {
     const nav = document.querySelector<HTMLElement>('.nav');
@@ -145,7 +156,7 @@ const { currentPage } = Astro.props;
         if (!href) return;
         const target = document.querySelector<HTMLElement>(href);
         if (target) {
-          scrollToSection(target, 'smooth');
+          scrollToSection(target, preferredScrollBehavior());
           history.replaceState(null, '', href);
         }
       });

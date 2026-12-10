@@ -52,6 +52,7 @@ const cardProps = href ? { href, target } : {};
     border: 1px solid var(--card-edge);
     border-radius: 12px;
     padding: 1.8rem;
+    box-shadow: 0 1px 2px rgba(34, 51, 68, 0.07);
     display: block;
     text-decoration: none;
     color: inherit;
@@ -75,7 +76,13 @@ const cardProps = href ? { href, target } : {};
 
   @media (prefers-reduced-motion: no-preference) {
     a.card {
-      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+      transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    a.card:hover {
+      transform: translateY(-2px);
     }
   }
 
@@ -106,8 +113,9 @@ const cardProps = href ? { href, target } : {};
 
   .card-title {
     margin: 0;
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1.3rem;
+    font-weight: 650;
+    letter-spacing: -0.018em;
     color: #2c3e50;
     line-height: 1.3;
   }
@@ -170,7 +178,8 @@ const cardProps = href ? { href, target } : {};
     --card-edge: #42464a;
     --card-active-edge: #737f88;
     --card-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    background: #2c2c2c;
+    background: #232831;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   }
 
   :global(body.dark-mode) .card:focus-within {
@@ -180,6 +189,7 @@ const cardProps = href ? { href, target } : {};
   @media (hover: hover) and (pointer: fine) {
     :global(body.dark-mode) a.card:hover {
       --card-edge: var(--card-active-edge);
+      box-shadow: var(--card-active-shadow);
     }
   }
 
@@ -200,7 +210,7 @@ const cardProps = href ? { href, target } : {};
     }
     
     .card-title {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
     }
     
     .card-icon {
@@ -221,7 +231,7 @@ const cardProps = href ? { href, target } : {};
     }
     
     .card-title {
-      font-size: 1rem;
+      font-size: 1.04rem;
       line-height: 1.2;
     }
     

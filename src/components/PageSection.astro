@@ -319,6 +319,8 @@ const {
 </style>
 
 <script>
+  import { preferredScrollBehavior } from '../utils/scroll';
+
   const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
   const missingAttribute = '__missing__';
 
@@ -407,7 +409,7 @@ const {
               const newScrollPosition = sectionTop + relativePosition;
               window.scrollTo({
                 top: Math.max(0, newScrollPosition),
-                behavior: 'smooth'
+                behavior: preferredScrollBehavior()
               });
             }
             // If user was scrolled past this section, no adjustment needed
@@ -431,7 +433,7 @@ const {
               // Position to show the bottom of the collapsed content and the expand button
               window.scrollTo({
                 top: collapsedContentEnd - 100, // Show a bit above the expand button
-                behavior: 'smooth'
+                behavior: preferredScrollBehavior()
               });
             } else if (sectionTop < currentScrollY && currentScrollY < collapsedContentEnd) {
               // User is within the section, keep current position if it's still visible
@@ -439,7 +441,7 @@ const {
             } else if (currentScrollY < sectionTop) {
               // User is above the section, scroll to show the section start
               section.scrollIntoView({ 
-                behavior: 'smooth', 
+                behavior: preferredScrollBehavior(),
                 block: 'start',
                 inline: 'nearest' 
               });
