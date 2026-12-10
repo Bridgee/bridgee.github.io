@@ -65,6 +65,7 @@ assertLocalAsset(personal.links.cv, 'Current CV');
 assertLocalAsset(personal.links.dissertation, 'Dissertation');
 personal.media.photos.forEach(photo => assertLocalAsset(`/images/${photo.filename}`, `Photo ${photo.title}`));
 publications.forEach(publication => assertLocalAsset(publication.link, `Publication ${publication.title}`));
+projectCards.forEach(project => assertLocalAsset(project.thumbnail?.src, `Project thumbnail ${project.title}`));
 projects.forEach(project => {
   project.publications?.forEach(publication => assertLocalAsset(publication.url, `Project publication ${publication.title}`));
 });

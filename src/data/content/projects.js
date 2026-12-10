@@ -702,6 +702,12 @@ const campusDigitalTwin = {
   url: 'https://bridgee.github.io/lmu-interactive-map-model/',
   description: 'Explore LMU’s Westchester campus in 3D, look up buildings, and preview outdoor walking routes.',
   scope_tags: ['System Applications', 'Digital Twins'],
+  thumbnail: {
+    src: '/images/projects/lmu-campus-digital-twin.webp',
+    alt: 'Aerial view of the Westchester campus in the 3D model',
+    width: 1200,
+    height: 675,
+  },
 };
 
 export const projectCards = [projects[0], campusDigitalTwin, ...projects.slice(1)];

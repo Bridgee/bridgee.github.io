@@ -424,15 +424,9 @@ function showResearchDetail(researchId) {
                 </div>
             </div>
             
-            <div style="text-align: center; margin-top: 25px;">
-                <button type="button" data-game-action="close-dialog" data-dialog-id="research-modal"
-                        style="padding: 10px 20px; background: var(--highlight); 
-                               border: 2px solid var(--secondary); color: var(--secondary); 
-                               font-family: inherit; cursor: pointer; margin-right: 10px;">CLOSE</button>
-                <a href="/blog#research"
-                        style="padding: 10px 20px; background: transparent; 
-                               border: 2px solid var(--secondary); color: var(--secondary); 
-                               font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">VIEW FULL RESEARCH</a>
+            <div class="research-dialog-actions">
+                <a href="/blog#research">VIEW FULL RESEARCH</a>
+                <button type="button" data-game-action="close-dialog" data-dialog-id="research-modal" data-dialog-initial-focus>CLOSE</button>
             </div>
         </div>
     `;
@@ -650,17 +644,22 @@ function updateProjectBoardDisplay() {
     const scrollThumb = document.getElementById('project-scroll-thumb-board');
     
     if (projectElement && project) {
+        const thumbnail = 'thumbnail' in project ? project.thumbnail : null;
+        projectElement.classList.toggle('project-board-with-thumbnail', Boolean(thumbnail));
         projectElement.innerHTML = `
-            <strong>${project.title}</strong><br>
-            <div class="project-board-tags">
-                ${project.scope_tags ? project.scope_tags.map(tag => 
-                    `<span style="background: var(--secondary); color: var(--primary); padding: 2px 6px; margin: 1px; font-size: 7px; border-radius: 8px; display: inline-block;">${tag}</span>`
-                ).join('') : ''}
-            </div>
-            <div class="project-board-action-row">
-                ${'url' in project
-                    ? `<a class="project-board-action" href="${project.url}">LEARN MORE ↗</a>`
-                    : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
+            ${thumbnail ? `<figure class="project-board-thumbnail"><img src="${thumbnail.src}" alt="${thumbnail.alt}" width="${thumbnail.width}" height="${thumbnail.height}"></figure>` : ''}
+            <div>
+                <strong>${project.title}</strong><br>
+                <div class="project-board-tags">
+                    ${project.scope_tags ? project.scope_tags.map(tag =>
+                        `<span style="background: var(--secondary); color: var(--primary); padding: 2px 6px; margin: 1px; font-size: 7px; border-radius: 8px; display: inline-block;">${tag}</span>`
+                    ).join('') : ''}
+                </div>
+                <div class="project-board-action-row">
+                    ${'url' in project
+                        ? `<a class="project-board-action" href="${project.url}">LEARN MORE ↗</a>`
+                        : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
+                </div>
             </div>
         `;
     }
