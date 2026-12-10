@@ -34,6 +34,13 @@ export const selectedNews = [
     href: 'https://events.vtools.ieee.org/m/588544',
     linkText: 'IEEE event details',
   },
+  {
+    date: '2026-10-20',
+    title: 'Driver experience study presented at HFES ASPIRE 2026',
+    description: 'The study used a large language model to analyze driver interviews and compare experiences across three partial automation systems.',
+    href: 'https://hfesam2026.conference-program.com/presentation/?id=LECT443&sess=sess199',
+    linkText: 'Conference program',
+  },
 ];
 
 const newsDateFormat = new Intl.DateTimeFormat('en-US', {
