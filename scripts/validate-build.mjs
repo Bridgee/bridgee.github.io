@@ -109,8 +109,7 @@ const gameHtml = fs.readFileSync(pageForRoute('/game'), 'utf8');
 for (const [label, expected] of [
   ['current role', personal.currentRole.title],
   ['current institution', personal.currentRole.institution],
-  ['lab name', research.lab.shortName],
-  ['lab tagline', research.lab.tagline]
+  ['lab name', research.lab.shortName]
 ]) {
   if (!blogHtml.includes(expected)) errors.push(`Portfolio output is missing canonical ${label}: ${expected}`);
 }

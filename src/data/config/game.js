@@ -155,6 +155,7 @@ export const gameData = {
         <p>This interactive portfolio showcases my research, creative projects, music, photography, and personal journey as a scientist and creator.</p>
         <div style="margin-top: 20px;">
             <a class="menu-button" href="${modeConfig.portfolio.path}">📝 ${modeConfig.portfolio.label.toUpperCase()}</a>
+            <button class="menu-button" type="button" data-game-action="show-news">News</button>
             <button class="menu-button" type="button" data-game-action="show-stats">VIEW STATS</button>
             <button class="menu-button" type="button" data-game-action="show-controls">CONTROLS</button>
         </div>

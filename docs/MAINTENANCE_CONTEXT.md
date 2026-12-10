@@ -46,7 +46,6 @@ This document is the working source of truth for maintaining Zhouqiao (Bridge) Z
 - **Full name:** Human-Centered Artificial Intelligence for Intelligent Transportation Systems Lab
 - **Short name:** HAITS Lab
 - **Pronunciation:** “heights”
-- **Tagline:** “From human behavior to intelligent transportation systems.”
 - **Lab website:** [https://haits.lmu.build](https://haits.lmu.build)
 - The lab connects individual human behavior and interaction to intelligent agents, fleets, transportation networks, and system-level operations.
 - Transportation is the primary domain and proving ground, not an artificial boundary on the methods or broader impact of the research.
@@ -104,6 +103,6 @@ See `docs/CONTENT_SOURCE_AUDIT.md` for the latest cross-source review and outsta
 
 ## Personal and lab website boundary
 
-The live lab site at [haits.lmu.build](https://haits.lmu.build) owns lab-specific people, news, opportunities, facilities, projects, platforms, publications, and recruitment content. The personal site retains a concise HAITS overview and links to the lab site, while personal photography, music, biographical detail, and the 8-bit world remain exclusive to the personal site unless there is a deliberate reason to share them. Shared identity, research layers, and tagline should remain consistent across both sites.
+The live lab site at [haits.lmu.build](https://haits.lmu.build) owns lab-specific people, news, opportunities, facilities, projects, platforms, publications, and recruitment content. The personal site retains a concise HAITS overview and links to the lab site, while personal photography, music, biographical detail, and the 8-bit world remain exclusive to the personal site unless there is a deliberate reason to share them. Shared identity and research layers should remain consistent across both sites.
 
-Portfolio’s News section highlights Bridge’s talks, conference presentations, and media interviews in reverse chronological order. Find it under News in the primary navigation. Edit the entries in `src/data/content/news.js` and use the event’s official page or the original coverage when available.
+The personal site’s News highlights Bridge’s talks, conference presentations, and media interviews in reverse chronological order. Open it from the Portfolio navigation or the Home Base menu in Interactive Mode. Both views read `src/data/content/news.js`. Use the event’s official page or the original coverage when available.

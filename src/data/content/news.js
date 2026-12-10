@@ -35,3 +35,12 @@ export const selectedNews = [
     linkText: 'IEEE event details',
   },
 ];
+
+const newsDateFormat = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+
+export function formatNewsDate(date) {
+  return newsDateFormat.format(new Date(date));
+}

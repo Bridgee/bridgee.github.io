@@ -5,7 +5,6 @@ const lab = {
   fullName: "Human-Centered Artificial Intelligence for Intelligent Transportation Systems Lab",
   expandedName: "Human-Centered Artificial Intelligence for Intelligent Transportation Systems",
   pronunciation: "heights",
-  tagline: "From human behavior to intelligent transportation systems.",
   description: "We study how understanding people can inform the design of intelligent agents and transportation systems—from individual behavior and interaction to fleets, networks, and system-level operations.",
   domainStatement: "Transportation is our primary application domain and proving ground, not the boundary of the research."
 };

@@ -53,7 +53,6 @@ assertUnique(Object.values(modeConfig).map(mode => mode.id), 'Mode IDs');
 assertUnique(research.interests.map(area => area.id), 'Research area IDs');
 assert(research.agendaChain.length >= 6, 'The research agenda must preserve the full multi-scale chain.');
 assert(research.lab.expandedName === 'Human-Centered Artificial Intelligence for Intelligent Transportation Systems', 'The HAITS expansion must preserve Intelligent Transportation Systems.');
-assert(research.lab.tagline === 'From human behavior to intelligent transportation systems.', 'The HAITS Lab tagline has drifted.');
 
 assertUnique(publications.map(publication => publication.title), 'Publication titles');
 assertUnique(projects.map(project => project.slug), 'Project slugs');
@@ -114,8 +113,7 @@ const forbiddenDuplicatedFacts = [
   personal.currentRole.title,
   personal.currentRole.institution,
   personal.contact.email,
-  research.lab.expandedName,
-  research.lab.tagline
+  research.lab.expandedName
 ];
 
 const sourceFiles = [];

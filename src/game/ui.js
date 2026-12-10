@@ -163,6 +163,13 @@ export function closePopup() {
     setPopupState(false);
 }
 
+function showNews() {
+    const template = document.getElementById('game-news-template');
+    if (!(template instanceof HTMLTemplateElement)) return;
+    const dialog = template.content.firstElementChild?.cloneNode(true);
+    if (dialog instanceof HTMLElement) openDialog(dialog, { label: 'News' });
+}
+
 function showStats() {
     alert(`PLAYER STATS:\n\nLevel: ${player.level}\nXP: ${player.xp}/${player.xpToNextLevel}\nAchievements: ${getAchievements()}\nAreas Visited: ${visitedAreas.size}/${Object.keys(gameData.areas).length}\nItems Collected: ${collectedItems.size}`);
 }
@@ -841,6 +848,7 @@ function showPhotoDetails(index) {
 }
 
 const gameActions = {
+    'show-news': showNews,
     'show-stats': showStats,
     'show-controls': showControls,
     'research-detail': trigger => showResearchDetail(trigger.dataset.researchId),

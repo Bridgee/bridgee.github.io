@@ -7,13 +7,8 @@ import SubsectionModule from '../components/SubsectionModule.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
 import InfoTag from '../components/InfoTag.astro';
-import { projects, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
+import { formatNewsDate, projects, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
 import { getTagVariant } from '../utils/tags.js';
-
-const newsDateFormat = new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-});
 ---
 
 <BlogHomeLayout title={siteConfig.siteName}>
@@ -56,7 +51,7 @@ const newsDateFormat = new Intl.DateTimeFormat('en-US', {
             <ol class="selected-news" role="list">
                 {selectedNews.map(({ date, title, description, href, linkText }) => (
                     <li class="news-item">
-                        <time datetime={date}>{newsDateFormat.format(new Date(date))}</time>
+                        <time datetime={date}>{formatNewsDate(date)}</time>
                         <div>
                             <h3>{title}</h3>
                             <p>{description} <a href={href}>{linkText}</a></p>
@@ -76,7 +71,6 @@ const newsDateFormat = new Intl.DateTimeFormat('en-US', {
                     <p>
                       {research.lab.domainStatement} {research.methodology.replace('I combine', 'The lab combines')}
                     </p>
-                    <p style="margin-top: 1rem;"><strong>{research.lab.tagline}</strong></p>
                 </Card>
             </SectionSubsection>
         </PageSection>

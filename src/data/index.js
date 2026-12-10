@@ -8,4 +8,4 @@ export { publications } from './content/publications.js';
 export { projects } from './content/projects.js';
 export { research } from './content/research.js';
 export { personal } from './content/personal.js';
-export { selectedNews } from './content/news.js';
+export { formatNewsDate, selectedNews } from './content/news.js';
