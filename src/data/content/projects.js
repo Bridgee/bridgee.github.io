@@ -589,8 +589,8 @@ export const projects = [
     // Resources
     links: [
       {
-        title: "JRC AUTOTRAC 2020 Competition",
-        url: "https://joint-research-centre.ec.europa.eu/events/autotrac-2020-final-event-2021-06-17_en"
+        title: "JRC AUTOTRAC competition study",
+        url: "https://publications.jrc.ec.europa.eu/repository/handle/JRC127244"
       },
       {
         title: "Rules",

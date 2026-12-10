@@ -1,6 +1,15 @@
 // Publications and academic content
 export const publications = [
   {
+    title: "ConVeRT: Verifying Offline VLM Constraints for Weather-Aware Driving Policy Fine-Tuning",
+    venue: "WACV 2027 UrbanState Workshop",
+    type: "Accepted Workshop Paper",
+    link: "https://arxiv.org/abs/2612.04460",
+    description: "This work tests whether vision-language models can propose driving constraints offline for fine-tuning a reinforcement-learning planner in simulated rain and darkness.",
+    scope_tags: ["Sensing & Evaluation", "System Applications"],
+    year: 2027
+  },
+  {
     title: "From Prediction to Design: Using Context-Aware Graph Neural Networks and Explainable AI to Anticipate Transfer-of-Control",
     venue: "2026 SAE World Congress",
     type: "SAE Technical Paper",
@@ -19,6 +28,15 @@ export const publications = [
     year: 2026
   },
   {
+    title: "Precision Camera Calibration for AI-Powered Traffic Surveillance at Urban Intersections",
+    venue: "2026 7th International Conference on Artificial Intelligence, Robotics, and Control (AIRC)",
+    type: "Conference Proceeding",
+    link: "https://doi.org/10.1109/AIRC69745.2026.11631486",
+    description: "This paper addresses camera calibration for AI-based traffic monitoring at urban intersections.",
+    scope_tags: ["Sensing & Evaluation"],
+    year: 2026
+  },
+  {
     title: "Design, Implementation, and Evaluation of an Innovative Vehicle-Powertrain Eco-Operation System for Plug-In Hybrid Electric Buses",
     venue: "2025 IEEE Conference on Technologies for Sustainability (SusTech)",
     type: "Conference Proceeding",
@@ -34,7 +52,7 @@ export const publications = [
     link: "/doc/review_personalization.pdf",
     description: "This paper provides a systematic review of personalization in driving behavior. It proposes a taxonomy to categorize personalized driving behaviors and surveys relevant datasets, modeling methodologies, and validation techniques. The paper emphasizes the need for intelligent vehicles to adapt to the complex and heterogeneous behaviors of human drivers to create a safe and efficient traffic environment.",
     scope_tags: ["Sensing & Evaluation", "Behavior Modeling", "System Applications"],
-    year: 2024
+    year: 2025
   },
   {
     title: "Driver Behavior in Response to Forward Collision Warnings Considering Driving Context",
@@ -97,7 +115,7 @@ export const publications = [
     link: "/doc/autotrac.pdf",
     description: "This paper discusses the use of robotic competitions to design and test future transport systems. It presents the case of the JRC AUTOTRAC 2020, the first European robotic traffic competition for automated miniature vehicles. The competition aimed to engage a broader community in designing and testing solutions for improving traffic flow using connected and automated vehicles (CAVs).",
     scope_tags: ["Sensing & Evaluation", "System Applications"],
-    year: 2022
+    year: 2023
   },
   {
     title: "Online Prediction of Lane Change with a Hierarchical Learning-Based Approach",

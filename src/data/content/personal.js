@@ -34,7 +34,6 @@ const links = {
   mitCtl: "https://ctl.mit.edu/",
   mitCtlProfile: "https://ctl.mit.edu/people/zhouqiao-zhao",
   mitAgeLab: "https://agelab.mit.edu/",
-  mitAgeLabProfile: "https://agelab.mit.edu/about-us/people/zhouqiao-bridge-zhao",
   mitAvt: "https://avt.mit.edu/",
   ucrEce: "https://www.ee.ucr.edu/",
   ucrCeCert: "https://www.cert.ucr.edu/",
