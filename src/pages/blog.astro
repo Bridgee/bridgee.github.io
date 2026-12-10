@@ -184,17 +184,25 @@ import { getTagVariant } from '../utils/tags.js';
             <div class="project-cards-grid">
                 {projectCards.map(project => (
                     <Card variant="project" title={project.title}>
-                        <p>{'url' in project ? project.description : project.overview?.summary}</p>
-                        <div class="project-meta">
-                            {project.scope_tags && project.scope_tags.map(tag => (
-                                <InfoTag tag={tag} variant={getTagVariant(tag)} />
-                            ))}
+                        <div class:list={{ 'project-card-with-thumbnail': 'thumbnail' in project }}>
+                            {'thumbnail' in project && (
+                                <img class="project-card-thumbnail" src={project.thumbnail.src} alt={project.thumbnail.alt}
+                                    width={project.thumbnail.width} height={project.thumbnail.height} loading="lazy" decoding="async" />
+                            )}
+                            <div>
+                                <p>{'url' in project ? project.description : project.overview?.summary}</p>
+                                <div class="project-meta">
+                                    {project.scope_tags && project.scope_tags.map(tag => (
+                                        <InfoTag tag={tag} variant={getTagVariant(tag)} />
+                                    ))}
+                                </div>
+                                <p style="margin-top: 1rem;">
+                                    <a href={'url' in project ? project.url : `/projects/${project.slug}`} style="color: #3498db; text-decoration: none; font-weight: 500;">
+                                        <strong>Learn More →</strong>
+                                    </a>
+                                </p>
+                            </div>
                         </div>
-                        <p style="margin-top: 1rem;">
-                            <a href={'url' in project ? project.url : `/projects/${project.slug}`} style="color: #3498db; text-decoration: none; font-weight: 500;">
-                                <strong>Learn More →</strong>
-                            </a>
-                        </p>
                     </Card>
                 ))}
             </div>
@@ -245,6 +253,32 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
+  .project-card-with-thumbnail {
+    display: grid;
+    grid-template-columns: clamp(7rem, 22vw, 11rem) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .project-card-thumbnail {
+    display: block;
+    width: 100%;
+    max-width: 11rem;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 480px) {
+    .project-card-with-thumbnail {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .project-card-thumbnail {
+      max-width: 9rem;
+    }
+  }
+
   .selected-news {
     list-style: none;
     margin: 0;
