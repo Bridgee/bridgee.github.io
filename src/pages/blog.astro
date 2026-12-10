@@ -7,8 +7,14 @@ import SubsectionModule from '../components/SubsectionModule.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
 import InfoTag from '../components/InfoTag.astro';
-import { projects, publications, personal, research, siteConfig } from "../data/index.js";
+import { projects, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
 import { getTagVariant } from '../utils/tags.js';
+
+const newsDateFormat = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+});
+const labNewsUrl = new URL('/#news', personal.links.haitsLab).href;
 ---
 
 <BlogHomeLayout title={siteConfig.siteName}>
@@ -45,6 +51,21 @@ import { getTagVariant } from '../utils/tags.js';
                   A current record of my work and experience is available in my{' '}<a href={personal.links.cv} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">CV</a>.
                 </p>
             </div>
+        </PageSection>
+
+        <PageSection id="news" title="Selected News" variant="about">
+            <ol class="selected-news" role="list">
+                {selectedNews.map(({ date, title, description, href, linkText }) => (
+                    <li class="news-item">
+                        <time datetime={date}>{newsDateFormat.format(new Date(date))}</time>
+                        <div>
+                            <h3>{title}</h3>
+                            <p>{description} <a href={href}>{linkText}</a></p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+            <p class="more-news"><a href={labNewsUrl}>More updates from HAITS Lab</a></p>
         </PageSection>
 
         <!-- HAITS Lab Section -->
@@ -235,6 +256,72 @@ import { getTagVariant } from '../utils/tags.js';
         </PageSection>
 
 </BlogHomeLayout>
+
+<style>
+  .selected-news {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .news-item {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #dbe1e7;
+  }
+
+  .news-item time {
+    color: #566575;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .news-item h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 0.2rem;
+  }
+
+  .news-item p,
+  .more-news {
+    font-size: 0.925rem;
+    line-height: 1.5;
+  }
+
+  .more-news {
+    margin-top: 0.9rem;
+  }
+
+  .news-item a,
+  .more-news a {
+    color: #235d89;
+    text-underline-offset: 0.15em;
+  }
+
+  :global(body.dark-mode) .news-item {
+    border-color: #4b4b4b;
+  }
+
+  :global(body.dark-mode) .news-item time {
+    color: #b5c2cf;
+  }
+
+  :global(body.dark-mode) .news-item a,
+  :global(body.dark-mode) .more-news a {
+    color: #90caf9;
+  }
+
+  @media (max-width: 600px) {
+    .news-item {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+      padding: 0.75rem 0;
+    }
+  }
+</style>
 
 <script>
   // Handle smart navigation from subpages

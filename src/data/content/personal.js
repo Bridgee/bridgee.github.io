@@ -15,7 +15,7 @@ const currentRole = {
   departmentShort: "LMU Electrical & Computer Engineering",
   startDate: "August 2026",
   labRole: "Lead, HAITS Lab",
-  headline: "Assistant Professor • LMU Electrical & Computer Engineering • Lead, HAITS Lab"
+  headline: "Assistant Professor • LMU Electrical & Computer Engineering • HAITS Lab"
 };
 
 const links = {

@@ -1,0 +1,37 @@
+export const selectedNews = [
+  {
+    date: '2027-01-14',
+    title: 'Human-Centered AI for Connected and Automated Vehicles',
+    description: 'I’ll speak in LMU’s Global Seminar Series online from 7–8 p.m. Pacific time for students and faculty at LMU partner universities.',
+    href: 'https://www.lmu.edu/global/cse-speaker-series/',
+    linkText: 'LMU seminar details',
+  },
+  {
+    date: '2026-12-11',
+    title: 'CE-CERT research seminar at UC Riverside',
+    description: 'I’m scheduled to discuss how modeling human behavior can inform the design of connected and automated vehicles.',
+    href: 'https://events.ucr.edu/event/research-seminar-dr-zhouqiao-zhao',
+    linkText: 'UC Riverside seminar details',
+  },
+  {
+    date: '2026-11-16',
+    title: 'Los Angeles Loyolan interview on Waymo’s expansion',
+    description: 'I spoke with the Loyolan about Waymo’s expansion and the future of autonomous ride services.',
+    href: 'https://www.laloyolan.com/videos/waymo-s-expansion-highlights-the-future-of-autonomous-ride-services/video_5cd26951-5ce9-49da-9d1e-67c5f55e9cf6.html',
+    linkText: 'Watch the report (3:45–3:55)',
+  },
+  {
+    date: '2026-11-02',
+    title: 'Presentation at the INFORMS Annual Meeting',
+    description: 'I presented work on using language feedback to train reinforcement learning models for logistics routing under constraints.',
+    href: 'https://submissions.mirasmart.com/InformsAnnual2026/Itinerary/default.aspx',
+    linkText: 'INFORMS program',
+  },
+  {
+    date: '2026-10-26',
+    title: 'IEEE Distinguished Lecture at Cal State Long Beach',
+    description: 'I spoke about how human-centered AI can connect people, vehicles, and transportation systems.',
+    href: 'https://events.vtools.ieee.org/m/588544',
+    linkText: 'IEEE event details',
+  },
+];
