@@ -5,7 +5,7 @@ export { modeConfig } from './config/modes.js';
 export { gameData } from './config/game.js';
 
 export { publications } from './content/publications.js';
-export { projects } from './content/projects.js';
+export { campusDigitalTwin, projects } from './content/projects.js';
 export { research } from './content/research.js';
 export { personal } from './content/personal.js';
 export { formatNewsDate, selectedNews } from './content/news.js';

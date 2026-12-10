@@ -697,3 +697,8 @@ export const projects = [
   },
 
 ];
+export const campusDigitalTwin = {
+  title: 'LMU Campus Digital Twin',
+  url: 'https://bridgee.github.io/lmu-interactive-map-model/',
+  description: 'Explore a 3D model of LMU’s Westchester campus and preview outdoor routes.',
+};

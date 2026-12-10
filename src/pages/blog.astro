@@ -7,7 +7,7 @@ import SubsectionModule from '../components/SubsectionModule.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
 import InfoTag from '../components/InfoTag.astro';
-import { formatNewsDate, projects, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
+import { campusDigitalTwin, formatNewsDate, projects, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
 import { getTagVariant } from '../utils/tags.js';
 ---
 
@@ -181,6 +181,10 @@ import { getTagVariant } from '../utils/tags.js';
 
         <!-- Projects Section -->
         <PageSection id="projects" title="Projects" variant="projects" collapsible={true} initiallyCollapsed={true} collapsedHeight="1000px">
+            <p class="project-demo">
+                <a href={campusDigitalTwin.url}>{campusDigitalTwin.title}</a>{' '}
+                {campusDigitalTwin.description}
+            </p>
             <div class="project-cards-grid">
                 {projects.map(project => (
                     <Card variant="project" title={project.title}>
@@ -245,6 +249,22 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
+  .project-demo {
+    margin: 0.9rem 0 1.2rem;
+    line-height: 1.5;
+  }
+
+  .project-demo a {
+    margin-right: 0.45rem;
+    color: #235d89;
+    font-weight: 600;
+    text-underline-offset: 0.15em;
+  }
+
+  :global(body.dark-mode) .project-demo a {
+    color: #90caf9;
+  }
+
   .selected-news {
     list-style: none;
     margin: 0;

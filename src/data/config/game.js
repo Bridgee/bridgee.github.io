@@ -1,6 +1,6 @@
 // Game-specific data for Interactive Digital Twin mode only
 import { publications } from '../content/publications.js';
-import { projects } from '../content/projects.js';
+import { campusDigitalTwin, projects } from '../content/projects.js';
 import { personal } from '../content/personal.js';
 import { research } from '../content/research.js';
 import { modeConfig } from './modes.js';
@@ -278,6 +278,7 @@ export const gameData = {
             
             <div style="margin-top: 15px; text-align: center;">
                 <a class="menu-button" href="/blog#projects">📁 ALL PROJECTS</a>
+                <a class="menu-button" href="${campusDigitalTwin.url}">${campusDigitalTwin.title}</a>
             </div>
         `,
     },
