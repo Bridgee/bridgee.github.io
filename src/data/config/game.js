@@ -247,6 +247,15 @@ export const gameData = {
         position: { top: "504px", left: "620px", width: "100px", height: "70px" },
         content: `
             <h2>📁 RESEARCH PROJECTS</h2>
+            <a class="campus-project-board-card" href="${campusDigitalTwin.url}">
+                <img src="${campusDigitalTwin.image.src}" alt="${campusDigitalTwin.image.alt}"
+                    width="${campusDigitalTwin.image.width}" height="${campusDigitalTwin.image.height}" decoding="async">
+                <div>
+                    <h3>${campusDigitalTwin.title}</h3>
+                    <p>${campusDigitalTwin.description}</p>
+                    <span>${campusDigitalTwin.action} <span aria-hidden="true">↗</span></span>
+                </div>
+            </a>
             <div style="text-align: center; margin: 15px 0;">
                 <div style="font-size: 32px; margin-bottom: 10px;">🚀</div>
                 <p style="font-size: 10px; line-height: 1.4; margin-bottom: 20px;">
@@ -278,7 +287,6 @@ export const gameData = {
             
             <div style="margin-top: 15px; text-align: center;">
                 <a class="menu-button" href="/blog#projects">📁 ALL PROJECTS</a>
-                <a class="menu-button" href="${campusDigitalTwin.url}">${campusDigitalTwin.title}</a>
             </div>
         `,
     },

@@ -700,5 +700,12 @@ export const projects = [
 export const campusDigitalTwin = {
   title: 'LMU Campus Digital Twin',
   url: 'https://bridgee.github.io/lmu-interactive-map-model/',
-  description: 'Explore a 3D model of LMU’s Westchester campus and preview outdoor routes.',
+  description: 'Explore LMU’s Westchester campus in 3D, look up buildings, and preview outdoor walking routes.',
+  image: {
+    src: '/images/projects/lmu-campus-digital-twin.webp',
+    alt: 'Aerial view of LMU’s Westchester campus in the interactive 3D model',
+    width: 1200,
+    height: 675,
+  },
+  action: 'Explore the campus map',
 };

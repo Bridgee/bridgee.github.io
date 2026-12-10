@@ -531,6 +531,42 @@
     min-height: 44px;
 }
 
+.campus-project-board-card {
+    display: grid;
+    width: min(28rem, 100%);
+    margin-inline: auto;
+    text-align: left;
+    border: 2px solid var(--secondary);
+    background: var(--highlight);
+    color: var(--secondary);
+    text-decoration: none;
+}
+
+.campus-project-board-card:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+.campus-project-board-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.campus-project-board-card div {
+    padding: 0.8rem;
+    line-height: 1.6;
+}
+
+.campus-project-board-card h3 {
+    margin: 0 0 0.5rem;
+}
+
+.campus-project-board-card div > span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
 .news-board-panel {
     width: min(28rem, 78vw);
     max-width: 100%;

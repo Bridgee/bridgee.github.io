@@ -181,11 +181,13 @@ import { getTagVariant } from '../utils/tags.js';
 
         <!-- Projects Section -->
         <PageSection id="projects" title="Projects" variant="projects" collapsible={true} initiallyCollapsed={true} collapsedHeight="1000px">
-            <p class="project-demo">
-                <a href={campusDigitalTwin.url}>{campusDigitalTwin.title}</a>{' '}
-                {campusDigitalTwin.description}
-            </p>
             <div class="project-cards-grid">
+                <Card variant="project" title={campusDigitalTwin.title} href={campusDigitalTwin.url} class="campus-project-card">
+                    <img class="campus-project-image" src={campusDigitalTwin.image.src} alt={campusDigitalTwin.image.alt}
+                        width={campusDigitalTwin.image.width} height={campusDigitalTwin.image.height} loading="lazy" decoding="async" />
+                    <p>{campusDigitalTwin.description}</p>
+                    <strong class="campus-project-action">{campusDigitalTwin.action} <span aria-hidden="true">↗</span></strong>
+                </Card>
                 {projects.map(project => (
                     <Card variant="project" title={project.title}>
                         <p>{project.overview?.summary}</p>
@@ -249,19 +251,26 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
-  .project-demo {
-    margin: 0.9rem 0 1.2rem;
-    line-height: 1.5;
+  .campus-project-image {
+    display: block;
+    width: 100%;
+    max-width: 42rem;
+    height: auto;
+    border-radius: 6px;
   }
 
-  .project-demo a {
-    margin-right: 0.45rem;
+  .campus-project-action {
     color: #235d89;
-    font-weight: 600;
+    text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  :global(body.dark-mode) .project-demo a {
+  :global(.campus-project-card:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  :global(body.dark-mode) .campus-project-action {
     color: #90caf9;
   }
 
