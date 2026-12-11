@@ -102,21 +102,23 @@ export function makeSpawnEffect(scene, pixelGeometry, mint, cream) {
   scene.add(effect);
 
   const ringMaterial = new MeshBasicMaterial({ color: mint, transparent: true, depthWrite: false });
-  const ring = new Mesh(new RingGeometry(0.65, 0.73, 12), ringMaterial);
+  const ring = new Mesh(new RingGeometry(0.67, 0.79, 12), ringMaterial);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.105;
   effect.add(ring);
 
+  const sparks = new Group();
+  effect.add(sparks);
   const pixelMaterial = new MeshBasicMaterial({ color: cream, transparent: true, depthWrite: false });
   const pixels = Array.from({ length: 8 }, (_, index) => {
     const mesh = new Mesh(pixelGeometry, pixelMaterial);
     const angle = index * Math.PI / 4;
-    effect.add(mesh);
+    sparks.add(mesh);
     return { mesh, x: Math.cos(angle), z: Math.sin(angle), delay: (index % 3) * 0.035 };
   });
 
   let started = 0;
-  const duration = 0.82;
+  const duration = 1.4;
 
   return {
     get active() { return effect.visible; },
@@ -125,17 +127,21 @@ export function makeSpawnEffect(scene, pixelGeometry, mint, cream) {
       started = time;
       effect.visible = true;
     },
-    paint(player, time, skip) {
+    paint(player, time, reducedMotion, obscured = false) {
       const age = Math.max(0, time - started);
-      if (!effect.visible || skip || age >= duration) {
+      if (!effect.visible || obscured || age >= duration) {
         effect.visible = false;
         return 0;
       }
 
       const progress = age / duration;
-      ring.scale.setScalar(0.72 + (1 - (1 - progress) ** 2) * 1.1);
-      ringMaterial.opacity = 0.95 * (1 - progress);
-      pixelMaterial.opacity = 0.9 * (1 - progress);
+      const fade = Math.min(1, (duration - age) / 0.6);
+      ring.scale.setScalar(reducedMotion ? 1.05 : 0.86 + (1 - (1 - progress) ** 2) * 1.02);
+      ringMaterial.opacity = 0.95 * fade;
+      sparks.visible = !reducedMotion;
+      if (reducedMotion) return 0;
+
+      pixelMaterial.opacity = 0.9 * fade;
       for (const { mesh, x, z, delay } of pixels) {
         const drift = Math.max(0, progress - delay);
         const radius = 0.37 + drift * 0.7;
@@ -143,9 +149,9 @@ export function makeSpawnEffect(scene, pixelGeometry, mint, cream) {
         mesh.scale.setScalar(0.105 * (1 - drift * 0.75));
       }
 
-      // The effect stays on the lawn if the player starts moving before it fades.
+      // The effect stays where the player appeared if they start moving before it fades.
       const atSpawn = player.x === effect.position.x && player.z === effect.position.z;
-      return atSpawn ? 0.38 * Math.max(0, 1 - age / 0.29) ** 2 : 0;
+      return atSpawn ? 0.45 * Math.max(0, 1 - age / 0.38) ** 2 : 0;
     },
   };
 }

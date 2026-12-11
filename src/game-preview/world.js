@@ -9,6 +9,8 @@ export const trafficZones = {
   fleet: { x: -22.7, z: -11.15, scale: 1, width: 13.4, depth: 10.2 },
 };
 
+export const musicWalkway = [-21.7, 5.8, -17.35, 5.8, 1.45];
+
 export const walkways = [
   [-27, 2.5, 29, 2.5, 2.94],
   [3.2, 2.5, 3.2, -4.8, 1.7], [21, 2.5, 21, -5.4, 1.5],
@@ -16,11 +18,11 @@ export const walkways = [
   [27, -9.2, 31.2, -9.2, 1.45],
   [-13.15, 2.5, -13.15, 10.35, 1.6], [-15.15, 10.35, -5.8, 10.35, 1.45],
   [-5.8, 10.35, -5.8, 13.4, 1.45], [-21.7, 2.5, -21.7, 6.05, 1.45],
-  [-21.7, 5.8, -17.9, 5.8, 1.45], [-13.1, 2.5, -13.1, -8.25, 1.55],
-  [-13.1, -8.25, -17.4, -8.25, 1.42],
+  musicWalkway, [-13.1, 2.5, -13.1, -9.025, 1.55],
+  [-12.325, -8.25, -17.9, -8.25, 1.55],
   [-5.1, 2.5, -5.1, -2.65, 1.4],
   [-3.05, 2.5, -3.05, 0, 1.2],
-  [-4, 4.52, 0.8, 4.52, 1.8],
+  [-4.9, 4.42, 1.7, 4.42, 1.45],
 ];
 
 function location(x, z, name, options) {
@@ -46,7 +48,7 @@ export const sites = {
   fleet: location(-17.4, -8.25, 'Fleet coordination', { labelY: 1.62, radius: 1.5 }),
   merge: location(31.2, -9.2, 'Ramp merging', { labelY: 1.62, radius: 1.55 }),
   crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
-  shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
+  shuttle: location(3.85, 6.58, 'Shuttle trial', { labelY: 1.55, labelZ: 6.67, radius: 1.32 }),
   papers: area(-4, 4.75, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
   projects: area(-1.6, 4.75, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
   news: area(0.8, 4.75, 'News', 'news-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),

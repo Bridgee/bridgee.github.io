@@ -96,6 +96,7 @@ export async function runPreview() {
   let lastMove = 0;
   let lastPaint = 0;
   let needsRender = true;
+  let spawnPending = true;
   let operational = true;
   let resetFleet;
   let trafficControls;
@@ -906,6 +907,11 @@ export async function runPreview() {
   function animate(now) {
     const elapsed = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
+    if (spawnPending && !document.hidden) {
+      graphics.startSpawn(player, now / 1000);
+      spawnPending = false;
+      needsRender = true;
+    }
     const boost = speedBoostSeconds(now);
     if (boost !== shownBoost) {
       boostStatus.hidden = boost === 0;
@@ -958,9 +964,7 @@ export async function runPreview() {
   }
 
   refreshPrompt();
-  const readyAt = performance.now() / 1000;
-  if (!restored.hasSavedPosition && !reducedMotion.matches) graphics.startSpawn(player, readyAt);
-  graphics.render(player, false, 0, readyAt, signal, null, collected);
+  graphics.render(player, false, 0, performance.now() / 1000, signal, null, collected);
   paintMarkers();
   loading.hidden = true;
   frame = requestAnimationFrame(animate);

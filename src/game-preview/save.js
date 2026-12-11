@@ -39,7 +39,6 @@ export function readProgress(source) {
   const ramp = records?.ramp;
   return {
     position: hasSavedPosition ? { x: position.x, z: position.z, facing } : { ...spawn },
-    hasSavedPosition,
     visited, collected, completed, pin: waypoint,
     exploration: { level, xp, xpToNextLevel, achievements: ids(exploration?.achievements, id => /^[A-Z0-9_]+$/.test(id)) },
     records: {

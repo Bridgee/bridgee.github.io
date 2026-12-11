@@ -3,7 +3,7 @@ import {
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { bounds, districtFences, footprints, sites, trafficZones, walkways } from './world.js';
+import { bounds, districtFences, footprints, musicWalkway, sites, trafficZones, walkways } from './world.js';
 import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
 import { drawPixels, makeCrossingScreens, makeGroundTrail, makeSpawnEffect, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
@@ -95,6 +95,11 @@ export function createScene(canvas, view, reducedMotion) {
     box(color, x, height / 2, z, w, height, d);
   }
 
+  function paving(x, z, width, depth) {
+    tile(colors.moss, x, z, width + 0.4, depth + 0.4, 0.059);
+    tile(colors.pavement, x, z, width + 0.06, depth + 0.06, 0.074);
+  }
+
   function signGlyph(id, color, x, y, z, pixelSize) {
     drawPixels(stationGlyphs[id], (col, row) => {
       box(color, x + (col - 2) * pixelSize, y + (2 - row) * pixelSize, z, pixelSize, pixelSize, 0.023, true);
@@ -118,8 +123,7 @@ export function createScene(canvas, view, reducedMotion) {
     const z = (fromZ + toZ) / 2;
     const width = Math.abs(toX - fromX) || pathWidth;
     const depth = Math.abs(toZ - fromZ) || pathWidth;
-    tile(colors.moss, x, z, width + 0.40, depth + 0.40, 0.059);
-    tile(colors.pavement, x, z, width + 0.06, depth + 0.06, 0.074);
+    paving(x, z, width, depth);
   }
   for (let x = -25.8; x < 28.35; x += 1.12) {
     tile(colors.lightTile, x, 3.47, 1.06, 0.34, 0.081);
@@ -264,7 +268,14 @@ export function createScene(canvas, view, reducedMotion) {
   ]) {
     const { x, z, width: w, depth: d, height } = footprints[id];
     const front = z + d / 2;
-    tile(colors.lightTile, x, front + 0.58, w + 0.52, 1.28, 0.083);
+    if (id === 'music') {
+      const [, pathZ, , , pathWidth] = musicWalkway;
+      const start = front - 0.06;
+      const end = pathZ + pathWidth / 2;
+      paving(x, (start + end) / 2, w + 0.52, end - start);
+    } else {
+      tile(colors.lightTile, x, front + 0.58, w + 0.52, 1.28, 0.083);
+    }
     box(wall, x, height / 2, z, w, height, d);
     box(roof, x, 0.22, z, w + 0.09, 0.35, d + 0.11);
     box(roof, x, height, z, w + 0.35, 0.26, d + 0.3);
@@ -279,14 +290,15 @@ export function createScene(canvas, view, reducedMotion) {
 
   for (const [id, accent] of [['papers', 0xc8c1a5], ['projects', colors.mint], ['news', colors.amber]]) {
     const { x, z } = sites[id];
-    tile(colors.lightTile, x, z - 0.25, 1.43, 1.04, 0.084);
-    box(colors.trim, x, 0.62, z - 0.62, 0.13, 1.1, 0.18);
-    box(colors.trim, x, 1.02, z - 0.62, 1.18, 0.78, 0.17);
-    box(colors.darkTeal, x, 1.02, z - 0.516, 0.97, 0.59, 0.04);
-    box(accent, x - 0.41, 1.02, z - 0.488, 0.038, 0.56, 0.022, true);
-    signGlyph(id, accent, x, 1.02, z - 0.465, 0.069);
-    pickBox(id, x, 1.02, z - 0.59, 1.21, 0.81, 0.26);
-    pickBox(id, x, 0.42, z - 0.62, 0.18, 0.79, 0.21);
+    const postZ = z - 0.62;
+    tile(colors.lightTile, x, postZ, 1.4, 0.8, 0.084);
+    box(colors.trim, x, 0.62, postZ, 0.13, 1.1, 0.18);
+    box(colors.trim, x, 1.02, postZ, 1.18, 0.78, 0.17);
+    box(colors.darkTeal, x, 1.02, postZ + 0.104, 0.97, 0.59, 0.04);
+    box(accent, x - 0.41, 1.02, postZ + 0.132, 0.038, 0.56, 0.022, true);
+    signGlyph(id, accent, x, 1.02, postZ + 0.155, 0.069);
+    pickBox(id, x, 1.02, postZ + 0.03, 1.21, 0.81, 0.26);
+    pickBox(id, x, 0.42, postZ, 0.18, 0.79, 0.21);
   }
 
   const planter = footprints.planter;
@@ -476,7 +488,7 @@ export function createScene(canvas, view, reducedMotion) {
     playerActor.model.rotation.y = player.facing;
     if (walkMarker.visible) walkMarker.scale.setScalar(reducedMotion.matches ? 1 : 1 + Math.sin(time * 5) * 0.13);
     const motion = !reducedMotion.matches && moving;
-    const landingLift = spawnEffect.paint(player, time, reducedMotion.matches || Boolean(trial || experiment));
+    const landingLift = spawnEffect.paint(player, time, reducedMotion.matches, Boolean(trial || experiment));
     playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : landingLift;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
