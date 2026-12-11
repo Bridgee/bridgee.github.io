@@ -42,7 +42,6 @@ export async function runPreview() {
   const sceneMarkers = [...view.querySelectorAll('[data-site]')];
   const markerById = Object.fromEntries(sceneMarkers.map(marker => [marker.dataset.site, marker]));
   const markerSizes = new Map();
-  const routeStops = [...document.querySelectorAll('[data-stop]')];
   const buttons = [...document.querySelectorAll('[data-direction]')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fleetDialog = document.querySelector('#dialog-fleet');
@@ -73,7 +72,7 @@ export async function runPreview() {
   const resetConfirmation = document.querySelector('#reset-progress-confirmation');
   const boostStatus = document.querySelector('#speed-boost');
   const markerExclusions = [...shell.querySelectorAll(
-    '.wayfinder-intro, .mode-links, .route-map, .district-instruments, .desktop-controls, .movement-controls button, .action-prompt :is(p, button)',
+    '.wayfinder-intro, .mode-links, .district-instruments > *, .desktop-controls, .movement-controls button, .action-prompt :is(p, button)',
   )];
   let excludedRects = [];
   const fieldButton = document.querySelector('#open-field-log');
@@ -423,7 +422,6 @@ export async function runPreview() {
       if (marker.getAttribute('aria-disabled') !== 'true') activateSite(marker.dataset.site, marker);
     });
   }
-  for (const stop of routeStops) stop.addEventListener('click', () => activateSite(stop.dataset.stop, stop));
   fieldButton.addEventListener('click', () => openSite('field'));
   for (const button of pinButtons) button.addEventListener('click', () => {
     const id = button.dataset.pin;
@@ -755,10 +753,11 @@ export async function runPreview() {
     measureMarkerExclusions();
     needsRender = true;
   }).observe(view);
-  new ResizeObserver(() => {
+  const markerExclusionResize = new ResizeObserver(() => {
     measureMarkerExclusions();
     needsRender = true;
-  }).observe(nearbyAction.parentElement);
+  });
+  for (const element of markerExclusions) markerExclusionResize.observe(element);
   const markerResize = new ResizeObserver(entries => {
     for (const { target } of entries) markerSizes.delete(target);
     needsRender = true;
@@ -826,7 +825,7 @@ export async function runPreview() {
     if (!operational) return;
     // Space is the nearby action in the district, even if a destination still has focus.
     const target = event.target;
-    const worldSpace = key === ' ' && (!target.closest?.('button, a') || target.closest?.('[data-site], [data-stop]'));
+    const worldSpace = key === ' ' && (!target.closest?.('button, a') || target.closest?.('[data-site]'));
     if (trial && key === 'escape') {
       event.preventDefault();
       leaveTrial();

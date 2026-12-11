@@ -68,33 +68,21 @@ const directoryGroups = [
           <a class="compare-link" href={modeConfig.interactive.classicPath} aria-label="Open Classic 2D">Classic 2D</a>
         </div>
         <button type="button" id="exit-drive" class="compare-link" hidden>Exit trial</button>
+        <aside class="district-instruments" aria-label="Exploration progress">
+          <button type="button" id="open-district-map" class="district-minimap" aria-label="Open district map">
+            <span>Map</span>
+            <DistrictMap />
+          </button>
+          <div class="district-progress">
+            <span id="level">LEVEL: 1</span><span id="score">XP: 0/100</span>
+            <span id="achievements">🏆 0/{stops.filter(([, stop]) => "item" in stop).length}</span>
+            <span id="speed-boost" hidden></span>
+          </div>
+          <button type="button" id="open-field-log" class="field-log-link" aria-label="Open traffic challenges">
+            <span aria-hidden="true">Challenges</span><span id="field-count" aria-hidden="true">0/{Object.keys(fieldTasks).length}</span>
+          </button>
+        </aside>
       </header>
-
-      <div class="route-map">
-        <nav class="place-shortcuts" aria-label="Place shortcuts">
-          {stops.filter(([, stop]) => "route" in stop).map(([id, stop]) => (
-            <button type="button" data-stop={id} class="route-stop" aria-label={stop.name}>
-              <span class="stop-long">{stop.name}</span>
-              <span class="stop-short" aria-hidden="true">{id === "home" ? "Home" : "Lab"}</span>
-            </button>
-          ))}
-        </nav>
-        <button type="button" id="open-field-log" class="route-stop field-log-link" aria-label="Open traffic challenges">
-          <span aria-hidden="true">Challenges</span><span id="field-count" aria-hidden="true">0/{Object.keys(fieldTasks).length}</span>
-        </button>
-      </div>
-
-      <aside class="district-instruments" aria-label="Exploration progress">
-        <button type="button" id="open-district-map" class="district-minimap" aria-label="Open district map">
-          <span>Map</span>
-          <DistrictMap />
-        </button>
-        <div class="district-progress">
-          <span id="level">LEVEL: 1</span><span id="score">XP: 0/100</span>
-          <span id="achievements">🏆 0/{stops.filter(([, stop]) => "item" in stop).length}</span>
-          <span id="speed-boost" hidden></span>
-        </div>
-      </aside>
 
       <p id="desktop-controls" class="desktop-controls">
         Click ground or use <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> <span aria-hidden="true">·</span> <kbd>Space</kbd> interact

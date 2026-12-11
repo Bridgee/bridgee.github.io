@@ -42,9 +42,9 @@ const collectiblePositions = [[-8.15, 4.4], [-4.1, -2.65], [11.8, 1.95], [26.65,
 const collectibleNames = { xp: 'XP token', achievement: 'Trophy', powerup: 'Speed boost' };
 
 export const sites = {
-  home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3, route: true }),
+  home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3 }),
   pixel: character(-3.05, 0, 'Pixel', 0x657f6c, { labelY: 1.85, radius: 1.65 }),
-  lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, route: true }),
+  lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05 }),
   ring: location(-15.15, 10.5, 'Ring road', { labelY: 1.62, radius: 1.55 }),
   fleet: location(-17.4, -8.25, 'Fleet coordination', { labelY: 1.62, radius: 1.5 }),
   merge: location(31.2, -8.45, 'Ramp merging', { labelY: 1.62, labelZ: -8.36, radius: 1.55 }),
