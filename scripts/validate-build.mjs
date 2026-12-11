@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { personal, publications, research } from '../src/data/index.js';
+import { modeConfig, personal, projectCardHref, projectCards, publications, research, selectedNews } from '../src/data/index.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distRoot = path.join(repoRoot, 'dist');
@@ -105,7 +105,51 @@ for (const file of htmlFiles) {
 }
 
 const blogHtml = fs.readFileSync(pageForRoute('/blog'), 'utf8');
-const gameHtml = fs.readFileSync(pageForRoute('/game'), 'utf8');
+const homeHtml = fs.readFileSync(pageForRoute('/'), 'utf8');
+const previewHtml = fs.readFileSync(pageForRoute(modeConfig.interactive.path), 'utf8');
+const gameHtml = fs.readFileSync(pageForRoute(modeConfig.interactive.classicPath), 'utf8');
+const htmlEntities = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+const decodeHtml = value => value.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (_, code) => {
+  if (/^#x/i.test(code)) return String.fromCodePoint(Number.parseInt(code.slice(2), 16));
+  if (code.startsWith('#')) return String.fromCodePoint(Number(code.slice(1)));
+  return htmlEntities[code.toLowerCase()];
+});
+const linkTargets = html => new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)].map(([, href]) => decodeHtml(href)));
+
+for (const [id, destination] of [['blogBtn', modeConfig.portfolio.path], ['gameBtn', modeConfig.interactive.path]]) {
+  const card = homeHtml.match(new RegExp(`<a\\b[^>]*\\sid="${id}"[^>]*>`))?.[0] ?? '';
+  if (!linkTargets(card).has(destination)) errors.push(`Home card ${id} must lead to ${destination}.`);
+}
+const portfolioLinks = linkTargets(blogHtml);
+const previewLinks = linkTargets(previewHtml);
+if (!portfolioLinks.has(modeConfig.interactive.path) || !previewLinks.has(modeConfig.portfolio.path)) {
+  errors.push('Portfolio and the Three.js district must link to each other.');
+}
+if (!previewLinks.has(modeConfig.interactive.classicPath)) errors.push('The Three.js district must offer an explicit Classic 2D link.');
+for (const file of htmlFiles) {
+  if (file === pageForRoute(modeConfig.interactive.path)) continue;
+  const links = linkTargets(fs.readFileSync(file, 'utf8'));
+  if (links.has(modeConfig.interactive.classicPath) || links.has(modeConfig.interactive.classicPath.slice(0, -1))) {
+    errors.push(`${path.relative(distRoot, file)} links directly to Classic 2D.`);
+  }
+}
+
+const portfolioText = decodeHtml(blogHtml.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+for (const record of [...research.interests, ...research.framework.modules, ...publications, ...projectCards, ...selectedNews]) {
+  if (!portfolioText.includes(record.title)) errors.push(`Portfolio is missing the shared entry "${record.title}".`);
+}
+for (const item of selectedNews) {
+  if (!blogHtml.includes(`datetime="${item.date}"`) || !portfolioText.includes(item.description)) {
+    errors.push(`Portfolio is missing the shared date or description for "${item.title}".`);
+  }
+}
+const sharedLinks = [
+  personal.links.cv, personal.links.googleScholar, ...publications.map(paper => paper.link),
+  ...projectCards.map(projectCardHref), ...selectedNews.flatMap(item => item.href ?? []),
+];
+for (const link of sharedLinks) {
+  if (!portfolioLinks.has(link)) errors.push(`Portfolio is missing the canonical link ${link}.`);
+}
 for (const [label, expected] of [
   ['current role', personal.currentRole.title],
   ['current institution', personal.currentRole.institution],

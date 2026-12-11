@@ -10,8 +10,9 @@ export const modeConfig = {
   interactive: {
     id: "interactive",
     label: "Interactive Mode",
-    path: "/game",
+    path: "/game-preview/",
+    classicPath: "/game/",
     icon: "/images/icons/game_mode_icon.png",
-    description: "Explore the same profile and shared content in an interactive 8-bit world."
+    description: "Explore the same profile and research in a retro 3D district."
   }
 };

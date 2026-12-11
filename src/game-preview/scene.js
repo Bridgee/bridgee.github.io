@@ -3,7 +3,7 @@ import {
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { bounds, districtFences, footprints, sites, spawn, trafficZones, walkways } from './world.js';
+import { bounds, districtFences, footprints, sites, trafficZones, walkways } from './world.js';
 import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
 import { drawPixels, makeCrossingScreens, makeGroundTrail, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
@@ -593,7 +593,6 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   resize();
-  focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
   return {
     resize, render, project, targetAt, setWalkTarget, setGroundTrail, setStationLights, pickRingCar,

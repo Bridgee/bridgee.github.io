@@ -4,7 +4,7 @@ import {
     dialogueSpeaker, dialogueText, dialogueBox, getAchievements, setDialogueState, setCurrentInteraction, setPopupState
 } from './engine.js';
 import { gainXP, triggerAchievement } from './entities.js';
-import { formatNewsDate, gameData, personal, projectCards, publications, research, selectedNews } from '../data/index.js';
+import { formatNewsDate, gameData, personal, projectCardHref, projectCardSummary, projectCards, publications, research, selectedNews } from '../data/index.js';
 import { closeDialog, closeDialogById, openDialog } from './dialogs.js';
 
 // Track interactions for achievements
@@ -478,7 +478,7 @@ function showProjectDetails(project) {
             
             <div style="text-align: left; margin: 20px 0;">
                 <h3 style="color: var(--secondary); font-size: 12px; margin-bottom: 15px;">📋 PROJECT OVERVIEW:</h3>
-                <p style="font-size: 11px; line-height: 1.6; margin-bottom: 15px; background: var(--highlight); padding: 15px; border-radius: 5px;">${project.overview?.summary || project.description}</p>
+                <p style="font-size: 11px; line-height: 1.6; margin-bottom: 15px; background: var(--highlight); padding: 15px; border-radius: 5px;">${projectCardSummary(project)}</p>
                 
                 ${project.overview?.bullets ? `
                 <div style="margin-bottom: 20px;">
@@ -515,7 +515,7 @@ function showProjectDetails(project) {
                         style="padding: 10px 20px; background: var(--highlight); 
                                border: 2px solid var(--secondary); color: var(--secondary); 
                                font-family: inherit; cursor: pointer; margin-right: 10px;">CLOSE</button>
-                <a href="/projects/${project.slug}"
+                <a href="${projectCardHref(project)}"
                         style="padding: 10px 20px; background: transparent; 
                                border: 2px solid var(--secondary); color: var(--secondary); 
                                font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">🔗 EXPLORE PROJECT</a>
@@ -535,6 +535,7 @@ function showProjectDetails(project) {
 
 // Global function for research roadmap popup  
 function showResearchRoadmap() {
+    const framework = research.framework;
     // Create roadmap modal using standard popup style
     const roadmapModal = document.createElement('div');
     roadmapModal.id = 'roadmap-modal';
@@ -555,37 +556,21 @@ function showResearchRoadmap() {
             
             <div style="text-align: center; margin: 20px 0;">
                 <p style="font-size: 11px; line-height: 1.6; margin-bottom: 20px; background: var(--highlight); padding: 15px; border-radius: 5px;">
-                    Human-centered AI connecting behavior and interaction to trajectories, mobility choices, intelligent agents and fleets, transportation networks, and system-level operations.
+                    ${framework.description}
                 </p>
                 
-                <div style="background: white; padding: 20px; border-radius: 5px; margin: 20px 0;">
-                    <img src="/images/research_framework.png" 
-                         alt="Research Framework" 
+                <figure style="background: white; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                    <img src="${framework.image}"
+                         alt="${framework.alt}"
                          style="max-width: 100%; height: auto; display: block; margin: 0 auto;"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                    
-                    <!-- Fallback content if image doesn't exist -->
-                    <div style="display: none; text-align: center; padding: 20px; color: #666; font-size: 12px; line-height: 1.6;">
-                        <div style="font-size: 32px; margin-bottom: 15px;">🗺️</div>
-                        <h3 style="margin-bottom: 15px; color: #333;">Research Framework Overview</h3>
-                        
-                        <div style="text-align: left;">
-                            <div style="margin-bottom: 15px;">
-                                <h4 style="color: #4A90E2; margin-bottom: 5px;">👥 Human Behavior &amp; Interaction</h4>
-                                <p style="font-size: 10px;">Multimodal and context-aware modeling of how people behave, react, decide, and interact</p>
-                            </div>
-                            
-                            <div style="margin-bottom: 15px;">
-                                <h4 style="color: #7B68EE; margin-bottom: 5px;">🧠 Intelligent Agents &amp; Coordination</h4>
-                                <p style="font-size: 10px;">Prediction, planning, personalization, and coordination for agents, vehicles, and fleets</p>
-                            </div>
-                            
-                            <div style="margin-bottom: 15px;">
-                                <h4 style="color: #FF6B6B; margin-bottom: 5px;">🚦 Transportation Systems &amp; Digital Twins</h4>
-                                <p style="font-size: 10px;">Network optimization, system operations, simulation, and digital twins for safety, sustainability, and mobility</p>
-                            </div>
-                        </div>
-                    </div>
+                         onerror="this.parentElement.hidden=true;">
+                    <figcaption style="margin-top: 10px; color: #333;">${framework.caption}</figcaption>
+                </figure>
+                <div style="text-align: left;">
+                    ${framework.modules.map(module => `
+                        <h3>${module.title}</h3>
+                        <p>${module.description}</p>
+                    `).join('')}
                 </div>
             </div>
             
@@ -663,7 +648,7 @@ function updateProjectBoardDisplay() {
                 </div>
                 <div class="project-board-action-row">
                     ${'url' in project
-                        ? `<a class="project-board-action" href="${project.url}">LEARN MORE ↗</a>`
+                        ? `<a class="project-board-action" href="${projectCardHref(project)}">LEARN MORE ↗</a>`
                         : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
                 </div>
             </div>

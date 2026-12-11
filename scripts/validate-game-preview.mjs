@@ -11,6 +11,9 @@ assert.deepEqual(places.flatMap(site => site.area ?? []).sort(), Object.keys(gam
 assert.deepEqual(places.flatMap(site => site.npc ?? []).map(npc => npc.name).sort(), gameData.npcs.map(npc => npc.name).sort());
 assert.deepEqual(places.flatMap(site => site.item ?? []), gameData.collectibles);
 assert.equal(districtFences.length, gameData.fences.length);
+assert.deepEqual(readProgress(null).position, spawn);
+assert.equal(nearestSite(spawn), 'home');
+assert.ok(spawn.z > sites.home.z && spawn.facing === Math.PI, 'A new player should face the Home Base entrance');
 
 for (const [id, site] of Object.entries(sites)) {
   assert.ok(canOccupy(site.x, site.z), `${id} should have a walkable approach`);

@@ -362,6 +362,8 @@ kbd {
   border-color: #749485;
 }
 .action-prompt button:hover { border-color: var(--mint); }
+.action-prompt #walking-hint:has(+ #nearby-action:not([hidden])) { margin-bottom: 0.28rem; }
+.preview-shell[data-conversing] :is(.action-prompt, .movement-controls) { visibility: hidden; }
 #walking-hint[data-signal="walk"] { border-color: #8cba91; color: #d4f6c2; font-variant-numeric: tabular-nums; }
 #walking-hint:is([data-signal="requested"], [data-signal="clear"]) { border-color: #9c7950; color: var(--amber); }
 

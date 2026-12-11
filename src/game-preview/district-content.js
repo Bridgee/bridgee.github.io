@@ -177,6 +177,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     startDialogue(marker);
     dialogue.append(action);
     shell.inert = true;
+    shell.setAttribute('data-conversing', '');
     updateDialogueControls();
     action.toggleAttribute('data-dialog-initial-focus', action.getClientRects().length > 0);
     nextLine.toggleAttribute('data-dialog-initial-focus', !action.hasAttribute('data-dialog-initial-focus'));
@@ -201,6 +202,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     movementControls.append(action);
     activeNpc = null;
     shell.inert = false;
+    shell.removeAttribute('data-conversing');
     onConversationEnd();
   }
 

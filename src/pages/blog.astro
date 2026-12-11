@@ -7,7 +7,7 @@ import SubsectionModule from '../components/SubsectionModule.astro';
 import Card from '../components/Card.astro';
 import Icon from '../components/Icon.astro';
 import InfoTag from '../components/InfoTag.astro';
-import { formatNewsDate, projectCards, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
+import { formatNewsDate, projectCardHref, projectCardSummary, projectCards, publications, personal, research, selectedNews, siteConfig } from "../data/index.js";
 import { getTagVariant } from '../utils/tags.js';
 ---
 
@@ -100,33 +100,27 @@ import { getTagVariant } from '../utils/tags.js';
                 <Card variant="research" iconSrc="/images/icons/map_icon.png" title="Roadmap & Framework" class="roadmap-card">
                     <div style="text-align: center; margin-bottom: 2rem;">
                         <img id="framework-image" 
-                             src="/images/research_framework.png" 
-                             alt="Human-Centered AI Research Framework" 
+                             src={research.framework.image}
+                             alt={research.framework.alt}
                              style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" />
                         <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
-                            Human-Centered AI: from behavior and interaction to transportation system design
+                            {research.framework.caption}
                         </p>
                     </div>
                     
                     <p style="margin-bottom: 1rem; line-height: 1.6;">
-                        The framework connects observations of people and context to models of behavior, trajectories, and choices; those models then support intelligent agents, coordinated fleets, transportation networks, and system-level operations. Simulation and digital twins provide a bridge between algorithm development and real-world evaluation.
+                        {research.framework.description}
                     </p>
                     
                     <!-- Core Modules Subsubsection -->
                     <SubsectionModule title="Core Modules:" variant="research">
                         <div class="core-modules-grid">
-                            <div>
-                                <h5 class="module-title module-sensing">Behavior &amp; Context</h5>
-                                <p class="module-description">Naturalistic, multimodal, and experimental data for understanding people, environments, and interactions</p>
-                            </div>
-                            <div>
-                                <h5 class="module-title module-behavior">Prediction, Planning &amp; Coordination</h5>
-                                <p class="module-description">Human-centered learning and decision methods for intelligent agents, vehicles, and fleets</p>
-                            </div>
-                            <div>
-                                <h5 class="module-title module-system">System Design &amp; Evaluation</h5>
-                                <p class="module-description">Network optimization, simulation, and digital twins for safety, sustainability, and mobility</p>
-                            </div>
+                            {research.framework.modules.map(module => (
+                                <div>
+                                    <h5 class={`module-title module-${module.id}`}>{module.title}</h5>
+                                    <p class="module-description">{module.description}</p>
+                                </div>
+                            ))}
                         </div>
                     </SubsectionModule>
                 </Card>
@@ -193,14 +187,14 @@ import { getTagVariant } from '../utils/tags.js';
                                     width={project.thumbnail.width} height={project.thumbnail.height} loading="lazy" decoding="async" />
                             )}
                             <div>
-                                <p>{'url' in project ? project.description : project.overview?.summary}</p>
+                                <p>{projectCardSummary(project)}</p>
                                 <div class="project-meta">
                                     {project.scope_tags && project.scope_tags.map(tag => (
                                         <InfoTag tag={tag} variant={getTagVariant(tag)} />
                                     ))}
                                 </div>
                                 <p style="margin-top: 1rem;">
-                                    <a class="card-action" href={'url' in project ? project.url : `/projects/${project.slug}`}>
+                                    <a class="card-action" href={projectCardHref(project)}>
                                         <strong>Learn More →</strong>
                                     </a>
                                 </p>

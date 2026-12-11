@@ -711,3 +711,9 @@ const campusDigitalTwin = {
 };
 
 export const projectCards = [projects[0], campusDigitalTwin, ...projects.slice(1)];
+
+/** @param {(typeof projectCards)[number]} project */
+export const projectCardHref = project => 'url' in project ? project.url : `/projects/${project.slug}`;
+
+/** @param {(typeof projectCards)[number]} project */
+export const projectCardSummary = project => 'url' in project ? project.description : project.overview?.summary ?? project.description;

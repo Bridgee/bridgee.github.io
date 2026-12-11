@@ -5,7 +5,7 @@ export { modeConfig } from './config/modes.js';
 export { gameData } from './config/game.js';
 
 export { publications } from './content/publications.js';
-export { projectCards, projects } from './content/projects.js';
+export { projectCardHref, projectCardSummary, projectCards, projects } from './content/projects.js';
 export { research } from './content/research.js';
 export { personal } from './content/personal.js';
 export { formatNewsDate, selectedNews } from './content/news.js';

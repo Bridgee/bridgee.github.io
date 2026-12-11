@@ -1,3 +1,5 @@
+import { research } from './research.js';
+
 // Canonical identity, career, contact, links, and creative media.
 // Portfolio and Interactive modes both consume this module.
 const identity = {
@@ -6,16 +8,20 @@ const identity = {
   preferredName: "Bridge"
 };
 
+const shortTitle = "Assistant Professor";
+const department = "Electrical and Computer Engineering";
+const departmentShort = "LMU Electrical & Computer Engineering";
+
 const currentRole = {
-  title: "Assistant Professor of Electrical and Computer Engineering",
-  shortTitle: "Assistant Professor",
+  title: `${shortTitle} of ${department}`,
+  shortTitle,
   institution: "Loyola Marymount University",
   institutionShort: "LMU",
-  department: "Electrical and Computer Engineering",
-  departmentShort: "LMU Electrical & Computer Engineering",
+  department,
+  departmentShort,
   startDate: "August 2026",
-  labRole: "Lead, HAITS Lab",
-  headline: "Assistant Professor • LMU Electrical & Computer Engineering • HAITS Lab"
+  labRole: `Lead, ${research.lab.shortName}`,
+  headline: [shortTitle, departmentShort, research.lab.shortName].join(" • ")
 };
 
 const links = {
@@ -147,8 +153,8 @@ export const personal = {
   },
 
   bio: {
-    homeIntroduction: `Welcome! I'm ${identity.preferredName}, an ${currentRole.title} at ${currentRole.institution}, where I lead the HAITS Lab.`,
-    careerSummary: `I completed a PhD in Electrical Engineering at ${career.ucr.institutionShort}, then joined the ${career.mit.units[0]} and ${career.mit.units[1]} as a ${career.mit.role}. I am now at ${currentRole.institutionShort}, where I lead the HAITS Lab.`,
+    homeIntroduction: `Welcome! I'm ${identity.preferredName}, an ${currentRole.title} at ${currentRole.institution}, where I lead the ${research.lab.shortName}.`,
+    careerSummary: `I completed a ${education.doctorate.degree} at ${career.ucr.institutionShort}, then joined the ${career.mit.units[0]} and ${career.mit.units[1]} as a ${career.mit.role}. I am now at ${currentRole.institutionShort}, where I lead the ${research.lab.shortName}.`,
     creativeSummary: "Beyond academia, I enjoy photography, sound design, music composition, and synthesizer design."
   },
 
@@ -158,7 +164,7 @@ export const personal = {
 
   affiliations: [
     { label: "LMU ECE", url: links.lmuEce, current: true },
-    { label: "HAITS Lab", url: links.haitsLab, current: true },
+    { label: research.lab.shortName, url: links.haitsLab, current: true },
     { label: "MIT AgeLab", url: links.mitAgeLab, current: false },
     { label: "MIT CTL", url: links.mitCtl, current: false },
     { label: "UC Riverside", url: links.ucrEce, current: false }

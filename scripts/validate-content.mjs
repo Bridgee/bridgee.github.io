@@ -6,6 +6,8 @@ import {
   gameData,
   modeConfig,
   personal,
+  projectCardHref,
+  projectCardSummary,
   projectCards,
   projects,
   publications,
@@ -49,20 +51,25 @@ assert(personal.academicProfiles.some(profile => profile.url === personal.links.
 assert(!Object.hasOwn(personal.media.music, 'currentTrack'), 'Transient music selection must not be stored in shared content data.');
 
 assert(modeConfig.portfolio.path === '/blog', 'Portfolio Mode must route to /blog.');
-assert(modeConfig.interactive.path === '/game', 'Interactive Mode must route to /game.');
+assert(modeConfig.interactive.path === '/game-preview/', 'Interactive Mode must route to the Three.js district.');
+assert(modeConfig.interactive.classicPath === '/game/', 'Classic 2D must keep its dedicated route.');
 assertUnique(Object.values(modeConfig).map(mode => mode.id), 'Mode IDs');
 
 assertUnique(research.interests.map(area => area.id), 'Research area IDs');
+assertUnique(research.framework.modules.map(module => module.id), 'Research framework module IDs');
 assert(research.agendaChain.length >= 6, 'The research agenda must preserve the full multi-scale chain.');
 assert(research.lab.expandedName === 'Human-Centered Artificial Intelligence for Intelligent Transportation Systems', 'The HAITS expansion must preserve Intelligent Transportation Systems.');
 
 assertUnique(publications.map(publication => publication.title), 'Publication titles');
 assertUnique(projects.map(project => project.slug), 'Project slugs');
+assertUnique(projectCards.map(projectCardHref), 'Project card destinations');
+assert(projectCards.every(project => projectCardSummary(project)?.length), 'Every shared project card must have a summary.');
 assert(publications.every((publication, index) => index === 0 || publication.year <= publications[index - 1].year), 'Publications must be ordered by descending year.');
 assert(selectedNews.every((item, index) => index === 0 || item.date <= selectedNews[index - 1].date), 'News must be ordered newest first.');
 
 assertLocalAsset(personal.links.cv, 'Current CV');
 assertLocalAsset(personal.links.dissertation, 'Dissertation');
+assertLocalAsset(research.framework.image, 'Research framework');
 personal.media.photos.forEach(photo => assertLocalAsset(`/images/${photo.filename}`, `Photo ${photo.title}`));
 publications.forEach(publication => assertLocalAsset(publication.link, `Publication ${publication.title}`));
 projectCards.forEach(project => assertLocalAsset(project.thumbnail?.src, `Project thumbnail ${project.title}`));
@@ -74,6 +81,8 @@ const gameAreaContent = Object.values(gameData.areas).map(area => area.content).
 assert(gameAreaContent.includes(personal.currentRole.institution), 'Interactive Mode must render the canonical current institution.');
 assert(gameAreaContent.includes(research.lab.shortName), 'Interactive Mode must render the canonical lab name.');
 assert(gameAreaContent.includes(research.summary), 'Interactive Mode must render the canonical research summary.');
+assert(gameData.areas['about-area'].content.includes(personal.links.cv), 'Interactive Mode must link to the canonical CV.');
+assert(gameData.areas['papers-board'].content.includes(personal.links.googleScholar), 'Papers must link to the canonical Google Scholar profile.');
 assert(gameAreaContent.includes(`${publications.length} selected publications`), 'Interactive Mode publication count must be data-driven.');
 assert(gameData.areas['projects-board'].content.includes(`Project 1 of ${projectCards.length}`), 'Interactive Mode project count must include every shared project card.');
 assert((gameAreaContent.match(/data-track=/g) || []).length === personal.media.music.tracks.length, 'Interactive Mode music controls must be generated from shared track data.');
@@ -86,12 +95,13 @@ assert(fs.existsSync(path.join(publicRoot, 'googleb988f0ae90c1aeb8.html')), 'Goo
 
 const sharedUsageChecks = [
   ['src/pages/index.astro', ['personal.currentRole.headline', 'research.summary', 'modeConfig.portfolio', 'modeConfig.interactive']],
-  ['src/pages/blog.astro', ['personal.currentRole.title', 'research.lab.shortName', 'research.interests', 'selectedNews']],
+  ['src/pages/blog.astro', ['personal.currentRole.title', 'research.lab.shortName', 'research.interests', 'research.framework', 'selectedNews', 'projectCardHref', 'projectCardSummary']],
   ['src/layouts/BlogLayout.astro', ['personal.identity.displayName', 'personal.currentRole.headline', 'personal.academicProfiles', 'modeConfig.interactive']],
   ['src/data/config/game.js', ['personal.bio.homeIntroduction', 'research.summary', 'modeConfig.portfolio']],
   ['src/pages/game.astro', ['gameData.fences', 'gameData.areas', 'gameData.npcs', 'gameData.world.minimap']],
   ['src/game/engine.js', ['gameData.fences', 'gameData.world.width']],
-  ['src/game/ui.js', ['areaViewState', 'syncAreaView', 'openDialog', 'closeDialog', 'data-game-action', 'selectedNews']],
+  ['src/game/ui.js', ['areaViewState', 'syncAreaView', 'openDialog', 'closeDialog', 'data-game-action', 'selectedNews', 'research.framework', 'projectCardHref', 'projectCardSummary']],
+  ['src/game-preview/district-content.js', ['gameData', '../game/ui.js', 'enterArea', 'startDialogue']],
   ['src/game/dialogs.js', ['aria-modal', 'returnFocus', 'trapFocus']]
 ];
 

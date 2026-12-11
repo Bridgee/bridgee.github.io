@@ -41,7 +41,7 @@ const directoryGroups = [
         <div id="world-loading" class="world-message">Loading the district…</div>
         <div id="world-fallback" class="world-message" hidden>
           <p>The 3D world could not start. The 2D world is ready to play.</p>
-          <a class="preview-button" href="/game/">Open classic 2D</a>
+          <a class="preview-button" href={modeConfig.interactive.classicPath}>Open classic 2D</a>
         </div>
         {stops.map(([id, stop]) => (
           <button type="button" class:list={["world-marker", `marker-${id}`, { "marker-item": "item" in stop, "marker-npc": "npc" in stop }]} data-site={id}
@@ -66,7 +66,7 @@ const directoryGroups = [
         </div>
         <div class="mode-links">
           <a class="compare-link" href={modeConfig.portfolio.path} aria-label="Open Portfolio Mode">Portfolio</a>
-          <a class="compare-link" href="/game/" aria-label="Open classic 2D for comparison">Classic 2D</a>
+          <a class="compare-link" href={modeConfig.interactive.classicPath} aria-label="Open classic 2D for comparison">Classic 2D</a>
         </div>
         <button type="button" id="exit-drive" class="compare-link" hidden>Exit trial</button>
       </header>

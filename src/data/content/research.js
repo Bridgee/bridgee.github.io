@@ -41,6 +41,29 @@ export const research = {
   methods,
   outcomes,
 
+  framework: {
+    image: "/images/research_framework.png",
+    alt: "Human-Centered AI Research Framework",
+    caption: "Human-Centered AI: from behavior and interaction to transportation system design",
+    description: "The framework connects observations of people and context to models of behavior, trajectories, and choices; those models then support intelligent agents, coordinated fleets, transportation networks, and system-level operations. Simulation and digital twins provide a bridge between algorithm development and real-world evaluation.",
+    modules: [
+      {
+        id: "sensing",
+        title: "Behavior & Context",
+        description: "Naturalistic, multimodal, and experimental data for understanding people, environments, and interactions"
+      },
+      {
+        id: "behavior",
+        title: "Prediction, Planning & Coordination",
+        description: "Human-centered learning and decision methods for intelligent agents, vehicles, and fleets"
+      },
+      {
+        id: "system",
+        title: "System Design & Evaluation",
+        description: "Network optimization, simulation, and digital twins for safety, sustainability, and mobility"
+      }
+    ]
+  },
   interests: [
     {
       id: "behavior",

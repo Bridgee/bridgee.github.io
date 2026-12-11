@@ -39,7 +39,7 @@ export function readProgress(source) {
   return {
     position: Number.isFinite(position?.x) && Number.isFinite(position?.z) && canOccupy(position.x, position.z)
       ? { x: position.x, z: position.z, facing }
-      : { ...spawn, facing: 0 },
+      : { ...spawn },
     visited, collected, completed, pin: waypoint,
     exploration: { level, xp, xpToNextLevel, achievements: ids(exploration?.achievements, id => /^[A-Z0-9_]+$/.test(id)) },
     records: {

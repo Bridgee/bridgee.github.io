@@ -9,7 +9,6 @@ export const trafficZones = {
   fleet: { x: -22.7, z: -11.15, scale: 1, width: 13.4, depth: 10.2 },
 };
 
-export const spawn = { x: -9.7, z: 3.65 };
 export const walkways = [
   [-27, 2.5, 29, 2.5, 2.94],
   [3.2, 2.5, 3.2, -4.8, 1.7], [21, 2.5, 21, -5.4, 1.5],
@@ -63,6 +62,8 @@ export const sites = {
     `item-${index}`, location(...collectiblePositions[index], `Pick up ${collectibleNames[item.type]}`, { item, labelY: 1.05, radius: 0.95 }),
   ])),
 };
+
+export const spawn = { x: sites.home.x, z: sites.home.z + 1.1, facing: Math.PI };
 
 export const fieldTasks = {
   crossing: { site: 'crossing', name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
@@ -240,7 +241,7 @@ export function nearestSite(player, collected) {
     if (collected?.has(id)) continue;
     const approach = siteApproach(site, player);
     const candidate = Math.hypot(player.x - approach.x, player.z - approach.z);
-    if (candidate <= site.radius && candidate < distance) {
+    if (candidate <= site.radius && candidate < distance && clearPath(player, approach)) {
       distance = candidate;
       closest = id;
     }
