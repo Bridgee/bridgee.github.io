@@ -62,7 +62,7 @@ button:focus-visible, a:focus-visible {
 }
 .world-vignette {
   pointer-events: none;
-  background: linear-gradient(0deg, #0c1923d9, transparent 26%, transparent 67%, #0c19238c),
+  background: linear-gradient(0deg, #0c1923b8, transparent 26%, transparent 67%, #0c19238c),
               radial-gradient(ellipse at 52% 50%, transparent 48%, #0b17225e);
 }
 
@@ -307,6 +307,8 @@ button:focus-visible, a:focus-visible {
 .marker-ring, .marker-fleet, .marker-merge { border-color: #8eb69a; }
 .marker-crossing[data-phase="requested"] { border-color: var(--amber); color: var(--amber); }
 .marker-crossing[data-phase="walk"] { border-color: var(--mint); background: #24483f; color: #d2f4d6; }
+.marker-crossing[data-phase="clear"] { border-color: var(--amber); background: #372f25; color: #f3cd92; }
+.marker-crossing[aria-disabled="true"] { cursor: default; }
 .world-marker::after {
   content: "";
   position: absolute;
@@ -360,6 +362,8 @@ kbd {
   border-color: #749485;
 }
 .action-prompt button:hover { border-color: var(--mint); }
+#walking-hint[data-signal="walk"] { border-color: #8cba91; color: #d4f6c2; font-variant-numeric: tabular-nums; }
+#walking-hint:is([data-signal="requested"], [data-signal="clear"]) { border-color: #9c7950; color: var(--amber); }
 
 .world-view[data-unavailable] ~ .action-prompt { display: none; }
 .movement-controls { display: none; }
@@ -450,12 +454,17 @@ kbd {
   gap: 0.53rem;
   padding: 0.68rem;
   border: 1px solid var(--line);
+  border-left: 2px solid #526e63;
   background: #20363a;
   font-size: 0.77rem;
 }
+.field-list li:has([aria-pressed="true"]) { border-left-color: var(--amber); }
+.field-list li.is-complete { border-left-color: var(--mint); background: #1e3634; }
 .field-list li p { margin: 0.27rem 0 0; font-size: 0.71rem; }
 .field-actions { display: grid; justify-items: end; gap: 0.25rem; }
 .field-check, .field-state { color: var(--muted); }
+.field-check { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border: 1px dashed #74897f; line-height: 1; }
+.field-list .is-complete .field-check { border-style: solid; border-color: #64977b; background: #294942; }
 .field-state { font-size: 0.63rem; white-space: nowrap; }
 .field-list .is-complete .field-check, .field-list .is-complete .field-state { color: var(--mint); }
 .pin-task {

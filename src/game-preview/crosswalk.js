@@ -13,7 +13,17 @@ const endLength = track.south - track.north;
 export const shuttleLap = 2 * (topLength + endLength);
 export const shuttleStop = crossing.x - track.left - 0.98;
 const cruise = 3.15;
-const walkSeconds = 7;
+export const walkSeconds = 7;
+
+export function crossingCue(state) {
+  if (state.phase === 'requested') return { phase: 'requested', seconds: null, label: 'Waiting for WALK' };
+  if (state.phase === 'walk') {
+    if (state.remaining <= 0) return { phase: 'clear', seconds: 0, label: 'Clear the crossing' };
+    const seconds = Math.ceil(state.remaining);
+    return { phase: 'walk', seconds, label: `WALK · ${seconds} s` };
+  }
+  return { phase: 'idle', seconds: null, label: 'Pedestrian signal' };
+}
 
 export function makeCrosswalk() {
   return { distance: 0, speed: cruise, phase: 'idle', remaining: 0, approach: null, cleared: false };

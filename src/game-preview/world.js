@@ -24,12 +24,12 @@ export const sites = {
   lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, number: '02', route: true }),
   ring: { x: -8.05, z: 5.16, labelX: -8.05, labelY: 1.3, labelZ: 5.95, radius: 1.55, name: 'Ring test pad' },
   fleet: { x: -4.5, z: 0.02, labelX: -4.5, labelY: 1.65, labelZ: -1.5, radius: 1.5, name: 'Signal timing' },
-  merge: { x: 11.65, z: 4.38, labelX: 11.65, labelY: 1.3, labelZ: 6.2, radius: 1.42, name: 'Merge pad' },
-  crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 1.44, labelZ: 4.8, radius: 1.26, name: 'Pedestrian signal' },
+  merge: { x: 11.65, z: 4.38, labelX: 11.65, labelY: 1.58, labelZ: 4.49, radius: 1.42, name: 'Merge pad' },
+  crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
   shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
-  papers: area(1.4, 0.88, 'Papers', 'papers-board'),
-  projects: area(3.45, 0.86, 'Projects', 'projects-board'),
-  news: area(3.15, -2.7, 'News', 'news-board'),
+  papers: area(1.4, 0.88, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 0.34 }),
+  projects: area(3.45, 0.86, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 0.32 }),
+  news: area(3.15, -2.7, 'News', 'news-board', { labelY: 1.98, labelZ: -3.24 }),
   gallery: area(16.0, -3.1, 'Photo Gallery', 'gallery-area', { labelY: 3.25, labelZ: -3.9, radius: 2.2 }),
   music: area(-15.3, 7.6, 'Music Studio', 'music-area', { labelY: 3.25, labelZ: 6.55, radius: 2.2 }),
   about: area(16.4, 5.1, 'About Me', 'about-area', { labelY: 3, labelZ: 4.35, radius: 2.05 }),
@@ -50,6 +50,12 @@ export const fieldTasks = {
   ramp: { site: 'merge', name: 'Coordinate a merge', detail: 'Get three ramp vehicles onto the mainline at the merge pad.' },
   fleet: { site: 'fleet', name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
 };
+
+export function siteApproach(site, player) {
+  const alternate = site.oppositeCurb;
+  return alternate && Math.hypot(player.x - alternate.x, player.z - alternate.z) < Math.hypot(player.x - site.x, player.z - site.z)
+    ? alternate : site;
+}
 
 export const footprints = {
   home: { x: -9.45, z: -2.35, width: 5.5, depth: 3.75, height: 2.45 },
@@ -203,7 +209,8 @@ export function nearestSite(player, collected) {
   let distance = Infinity;
   for (const [id, site] of Object.entries(sites)) {
     if (collected?.has(id)) continue;
-    const candidate = Math.hypot(player.x - site.x, player.z - site.z);
+    const approach = siteApproach(site, player);
+    const candidate = Math.hypot(player.x - approach.x, player.z - approach.z);
     if (candidate <= site.radius && candidate < distance) {
       distance = candidate;
       closest = id;

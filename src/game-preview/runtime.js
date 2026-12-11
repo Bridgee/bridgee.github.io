@@ -1,10 +1,10 @@
-import { advanceCrosswalk, makeCrosswalk, requestCrossing } from './crosswalk.js';
+import { advanceCrosswalk, crossingCue, makeCrosswalk, requestCrossing } from './crosswalk.js';
 import { connectDistrictContent } from './district-content.js';
 import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, sites, walkingRoute } from './world.js';
+import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -159,6 +159,7 @@ export async function runPreview() {
     }
     for (const marker of sceneMarkers) marker.classList.toggle('is-pinned', marker.dataset.site === waypoint);
     for (const marker of mapSites) marker.classList.toggle('is-pinned', marker.dataset.mapSite === waypoint);
+    updateStationLights();
     clearWaypoint.hidden = waypoint === null;
     walkToPin.hidden = waypoint === null;
     updateObjective();
@@ -191,16 +192,23 @@ export async function runPreview() {
       completed.add(id);
       showCompletedTask(id);
       updateFieldCount();
+      updateStationLights();
+      showGameNotification(`Field log updated · ${fieldTasks[id].name}`, { duration: 2200 });
       scheduleProgressSave();
     }
     if (pinned === id) pinDestination(null);
     else updateObjective();
   }
 
+  function updateStationLights() {
+    graphics?.setStationLights(new Set([...completed].map(id => fieldTasks[id].site)), waypoint);
+  }
+
   function signalPrompt() {
     if (signal.phase === 'requested') return 'Shuttle approaching. Wait for WALK.';
+    if (signal.phase === 'walk' && signal.remaining <= 0) return 'Finish crossing. The shuttle is waiting.';
     if (signal.phase === 'walk' && (!signal.cleared || !completed.has('crossing'))) return 'WALK. Cross the stripes.';
-    if (signal.cleared) return signal.phase === 'walk' ? 'Crossing logged. Clear the lane.' : 'Crossing logged. Request WALK again.';
+    if (signal.cleared) return signal.phase === 'walk' ? 'Crossing logged. Signal still active.' : 'Crossing logged. Request WALK again.';
     return 'Request WALK at the pedestrian signal';
   }
 
@@ -215,18 +223,22 @@ export async function runPreview() {
       for (const route of mapRoutes) route.removeAttribute('points');
     } else if (waypoint && waypoint !== current) {
       if (!waypointOrigin || Math.hypot(player.x - waypointOrigin.x, player.z - waypointOrigin.z) > 0.62) {
-        waypointRoute = walkingRoute(player, sites[waypoint]);
+        waypointRoute = walkingRoute(player, siteApproach(sites[waypoint], player));
         waypointOrigin = { x: player.x, z: player.z };
-        const points = [player, ...waypointRoute].map(point => `${point.x},${point.z}`).join(' ');
+        const path = [player, ...waypointRoute];
+        graphics?.setGroundTrail(path, false);
+        const points = path.map(point => `${point.x},${point.z}`).join(' ');
         for (const route of mapRoutes) route.setAttribute('points', points);
       }
-      const next = waypointRoute[0] ?? sites[waypoint];
+      const next = waypointRoute[0] ?? siteApproach(sites[waypoint], player);
       const dx = next.x - player.x;
       const dz = next.z - player.z;
       guidance = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? '→ Walk east' : '← Walk west')
         : (dz > 0 ? '↓ Walk south' : '↑ Walk north');
     } else {
       for (const route of mapRoutes) route.removeAttribute('points');
+      waypointOrigin = null;
+      graphics?.setGroundTrail([], false);
     }
     if (hint.textContent !== guidance) hint.textContent = guidance;
     const hasAction = Boolean(walk || (current && (!waypoint || waypoint === current) && (current !== 'crossing' || signal.phase === 'idle')));
@@ -235,9 +247,18 @@ export async function runPreview() {
     const promptDisplay = hasAction ? nearbyAction : walkingHint;
     const displayText = walk ? 'Stop walking' : guidance;
     if (promptDisplay.textContent !== displayText) promptDisplay.textContent = displayText;
-    action.setAttribute('aria-label', current ? prompt : 'Interact');
-    action.dataset.ready = String(Boolean(current));
+    updateSignalReadout(crossingCue(signal));
+    const available = canInteract();
+    action.setAttribute('aria-label', available ? prompt : 'Interact');
+    action.dataset.ready = String(available);
     for (const button of sceneMarkers) button.dataset.nearby = String(button.dataset.site === current);
+  }
+
+  function updateSignalReadout(cue) {
+    const atSignal = current === 'crossing' && !walk && (!waypoint || waypoint === current);
+    const phase = atSignal ? cue.phase : 'idle';
+    if (walkingHint.dataset.signal !== phase) walkingHint.dataset.signal = phase;
+    if (phase === 'walk' && walkingHint.textContent !== cue.label) walkingHint.textContent = cue.label;
   }
 
   function clearInput() {
@@ -316,7 +337,11 @@ export async function runPreview() {
 
   function interact(opener) {
     if (content.conversing) content.advanceConversation();
-    else if (current && operational) activateSite(current, opener);
+    else if (operational && canInteract()) activateSite(current, opener);
+  }
+
+  function canInteract() {
+    return Boolean(current && (current !== 'crossing' || signal.phase === 'idle'));
   }
 
   function activateSite(id, opener = document.activeElement) {
@@ -360,7 +385,9 @@ export async function runPreview() {
   }
 
   for (const marker of sceneMarkers) {
-    marker.addEventListener('click', () => activateSite(marker.dataset.site, marker));
+    marker.addEventListener('click', () => {
+      if (marker.getAttribute('aria-disabled') !== 'true') activateSite(marker.dataset.site, marker);
+    });
   }
   for (const stop of routeStops) stop.addEventListener('click', () => activateSite(stop.dataset.stop, stop));
   fieldButton.addEventListener('click', () => openSite('field'));
@@ -374,7 +401,7 @@ export async function runPreview() {
   nextTaskButton.addEventListener('click', () => {
     const unfinished = Object.entries(fieldTasks).filter(([id]) => !completed.has(id));
     const paths = unfinished.map(([id, task]) => {
-      const route = walkingRoute(player, sites[task.site]);
+      const route = walkingRoute(player, siteApproach(sites[task.site], player));
       const distance = route.reduce((total, point, i) => {
         const from = route[i - 1] ?? player;
         return total + Math.hypot(point.x - from.x, point.z - from.z);
@@ -399,7 +426,7 @@ export async function runPreview() {
     document.querySelector('#open-field-from-map').focus();
   });
   walkToPin.addEventListener('click', () => {
-    const destination = sites[waypoint];
+    const destination = siteApproach(sites[waypoint], player);
     closeAndWalk();
     startWalking(destination);
   });
@@ -466,6 +493,8 @@ export async function runPreview() {
     driveExit.hidden = !driving;
     driveControls.hidden = !driving;
     shell.toggleAttribute('data-driving', driving);
+    if (driving) graphics?.setGroundTrail([], false);
+    else waypointOrigin = null;
     buttons.find(button => button.dataset.direction === 'up').setAttribute('aria-label', driving ? 'Accelerate' : 'Move up');
     buttons.find(button => button.dataset.direction === 'down').setAttribute('aria-label', driving ? 'Brake' : 'Move down');
     needsRender = true;
@@ -577,6 +606,8 @@ export async function runPreview() {
   try {
     const { createScene } = await import('./scene.js');
     graphics = createScene(canvas, view, reducedMotion);
+    updateStationLights();
+    waypointOrigin = null;
   } catch (error) {
     console.warn('The preview could not initialize WebGL.', error);
     revealFallback();
@@ -709,10 +740,14 @@ export async function runPreview() {
   function paintMarkers() {
     const maxX = view.clientWidth;
     const maxY = view.clientHeight;
+    const cue = crossingCue(signal);
     for (const button of sceneMarkers) {
-      const { x, y } = graphics.project(sites[button.dataset.site]);
+      const site = sites[button.dataset.site];
+      const approach = site === sites.crossing ? siteApproach(site, player) : site;
+      const { x, y } = graphics.project(approach === site ? site : { labelX: approach.x, labelY: site.labelY, labelZ: approach.z });
       const edge = button.classList.contains('marker-item') ? 24 : 68;
       button.hidden = Boolean(trial) || collected.has(button.dataset.site)
+        || (button === signalMarker && current === 'crossing' && !walk && (!waypoint || waypoint === current) && cue.phase !== 'idle')
         || x < edge || x > maxX - edge || y < 28 || y > maxY - 35
         || excludedRects.some(rect => x > rect.left - edge && x < rect.right + edge && y > rect.top - 24 && y < rect.bottom + 24);
       if (!button.hidden) {
@@ -720,11 +755,14 @@ export async function runPreview() {
         button.style.top = `${Math.round(y)}px`;
       }
     }
-    const label = signal.phase === 'requested' ? 'Waiting for WALK' : signal.phase === 'walk'
-      ? (signal.remaining > 0 ? `WALK · ${Math.ceil(signal.remaining)} s` : 'Clear the crossing')
-      : 'Pedestrian signal';
-    if (signalLabel.textContent !== label) signalLabel.textContent = label;
-    if (signalMarker.dataset.phase !== signal.phase) signalMarker.dataset.phase = signal.phase;
+    if (signalLabel.textContent !== cue.label) signalLabel.textContent = cue.label;
+    if (signalMarker.dataset.phase !== cue.phase) {
+      signalMarker.dataset.phase = cue.phase;
+      signalMarker.setAttribute('aria-disabled', String(cue.phase !== 'idle'));
+    }
+    const signalTitle = cue.phase === 'idle' ? 'Request WALK at the pedestrian signal' : cue.label;
+    if (signalMarker.getAttribute('aria-label') !== signalTitle) signalMarker.setAttribute('aria-label', signalTitle);
+    updateSignalReadout(cue);
     paintMapPosition();
   }
 
@@ -744,9 +782,12 @@ export async function runPreview() {
   function paintWalkRoute() {
     if (!walk) {
       for (const path of mapWalks) path.removeAttribute('points');
+      graphics?.setGroundTrail([], false);
       return;
     }
-    const points = [player, ...walk.points.slice(walk.next)].map(point => `${point.x.toFixed(3)},${point.z.toFixed(3)}`).join(' ');
+    const path = [player, ...walk.points.slice(walk.next)];
+    graphics.setGroundTrail(path, true);
+    const points = path.map(point => `${point.x.toFixed(3)},${point.z.toFixed(3)}`).join(' ');
     for (const path of mapWalks) path.setAttribute('points', points);
   }
 
@@ -787,10 +828,11 @@ export async function runPreview() {
     }
     if (!trial && !worldPaused()) {
       const phase = signal.phase;
+      const timeRemaining = signal.remaining;
       const wasCleared = signal.cleared;
       advanceCrosswalk(signal, player, elapsed, !reducedMotion.matches);
       if (signal.cleared && !wasCleared) markTask('crossing');
-      if (phase !== signal.phase || wasCleared !== signal.cleared) {
+      if (phase !== signal.phase || wasCleared !== signal.cleared || (timeRemaining > 0 && signal.remaining === 0)) {
         refreshPrompt();
         needsRender = true;
       }

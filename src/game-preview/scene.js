@@ -4,12 +4,13 @@ import {
   Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { bounds, districtFences, footprints, sites, spawn } from './world.js';
-import { crossing, shuttlePose, shuttleStop } from './crosswalk.js';
+import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
+import { drawPixels, makeCrossingScreens, makeGroundTrail, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
 
 const colors = {
-  sky: 0x122331, soil: 0x293e45, grass: 0x4a6459, paleGrass: 0x577663,
-  darkGrass: 0x3d544d, pavement: 0x9b9a80, lightTile: 0xb1ab8d,
+  sky: 0x122331, soil: 0x293e45, grass: 0x416954, paleGrass: 0x61815d,
+  darkGrass: 0x365442, pavement: 0x9b9a80, lightTile: 0xb1ab8d,
   moss: 0x71806a, stone: 0x586869, darkStone: 0x303c47, curb: 0x8e9b83,
   amber: 0xf6be68, cream: 0xdac7a0, brick: 0xa75c47, trim: 0x413d45,
   teal: 0x426a71, darkTeal: 0x284451, glass: 0x67a7ae, mint: 0x9adeba,
@@ -80,6 +81,12 @@ export function createScene(canvas, view, reducedMotion) {
 
   function tile(color, x, z, w, d, height = 0.04) {
     box(color, x, height / 2, z, w, height, d);
+  }
+
+  function signGlyph(id, color, x, y, z, pixelSize) {
+    drawPixels(stationGlyphs[id], (col, row) => {
+      box(color, x + (col - 2) * pixelSize, y + (2 - row) * pixelSize, z, pixelSize, pixelSize, 0.023, true);
+    });
   }
 
   tile(colors.soil, 0, 0, 320, 320, 0.005);
@@ -154,17 +161,34 @@ export function createScene(canvas, view, reducedMotion) {
     box(color, x, 0.6, z, 0.14, 0.12, 0.12, true);
   }
   for (let i = 0; i < 7; i++) tile(colors.lightTile, 10.18 + i * 0.42, 6.72 - i * 0.16, 0.21, 0.076, 0.083);
-  for (const [id, color] of [['ring', colors.amber], ['fleet', colors.amber], ['merge', colors.mint], ['shuttle', colors.amber]]) {
+  const stations = Object.entries({ ring: colors.amber, fleet: colors.cream, merge: colors.mint, shuttle: 0x9bc9d3 });
+  for (const [id, accent] of stations) {
     const { x, z } = sites[id];
-    tile(colors.curb, x, z + 0.09, 0.63, 0.57, 0.083);
-    box(colors.darkTeal, x, 0.31, z + 0.09, 0.18, 0.53, 0.16);
-    box(color, x, 0.62, z + 0.09, 0.32, 0.13, 0.23, true);
+    tile(colors.curb, x, z + 0.09, 0.71, 0.67, 0.096);
+    box(colors.darkTeal, x, 0.31, z + 0.09, 0.32, 0.56, 0.25);
+    box(colors.black, x, 0.68, z + 0.09, 0.55, 0.4, 0.28);
+    box(colors.teal, x, 0.68, z + 0.238, 0.47, 0.32, 0.03);
+    signGlyph(id, accent, x, 0.68, z + 0.266, 0.048);
   }
 
-  const pole = { x: crossing.x + 0.64, z: 4.38 };
-  box(colors.curb, pole.x, 0.105, pole.z, 0.28, 0.16, 0.28);
-  box(colors.trim, pole.x, 0.67, pole.z, 0.088, 1.35, 0.094);
-  box(colors.black, pole.x, 1.34, pole.z, 0.31, 0.26, 0.23);
+  const poles = [{ x: crossing.x + 0.70, z: 4.36 }, { x: crossing.x - 0.77, z: 6.19 }];
+  for (const pole of poles) {
+    box(colors.curb, pole.x, 0.105, pole.z, 0.28, 0.16, 0.28);
+    box(colors.trim, pole.x, 0.67, pole.z, 0.088, 1.35, 0.094);
+    box(colors.black, pole.x, 1.31, pole.z, 0.75, 0.54, 0.23);
+    box(colors.amber, pole.x, 0.61, pole.z + 0.078, 0.13, 0.14, 0.068, true);
+  }
+  const sidewalkLamps = [];
+  for (const z of [crossing.north - 0.08, crossing.south + 0.08]) {
+    for (const offset of [-0.47, 0, 0.47]) {
+      tile(colors.curb, crossing.x + offset, z, 0.26, 0.23, 0.09);
+      const lamp = new Mesh(cube, palette(colors.darkTeal));
+      lamp.position.set(crossing.x + offset, 0.106, z);
+      lamp.scale.set(0.155, 0.035, 0.134);
+      scene.add(lamp);
+      sidewalkLamps.push(lamp);
+    }
+  }
 
   const home = footprints.home;
   box(colors.cream, home.x, 1.08, home.z, home.width, 2.05, home.depth);
@@ -255,8 +279,9 @@ export function createScene(canvas, view, reducedMotion) {
     tile(colors.lightTile, x, z - 0.25, 1.43, 1.04, 0.084);
     box(colors.trim, x, 0.62, z - 0.62, 0.13, 1.1, 0.18);
     box(colors.trim, x, 1.02, z - 0.62, 1.18, 0.78, 0.17);
-    box(accent, x, 1.02, z - 0.516, 0.97, 0.59, 0.04);
-    for (const y of [0.89, 1.02, 1.15]) box(colors.trim, x, y, z - 0.48, 0.64, 0.028, 0.015);
+    box(colors.darkTeal, x, 1.02, z - 0.516, 0.97, 0.59, 0.04);
+    box(accent, x - 0.41, 1.02, z - 0.488, 0.038, 0.56, 0.022, true);
+    signGlyph(id, accent, x, 1.02, z - 0.465, 0.069);
   }
 
   const planter = footprints.planter;
@@ -309,13 +334,22 @@ export function createScene(canvas, view, reducedMotion) {
     scene.add(mesh);
   }
 
-  const lamp = new Mesh(cube, palette(0xeb7c69, true));
-  lamp.position.set(pole.x, 1.34, pole.z - 0.123);
-  lamp.scale.set(0.18, 0.115, 0.034);
-  scene.add(lamp);
-  const frontLamp = lamp.clone();
-  frontLamp.position.z = pole.z + 0.123;
-  scene.add(frontLamp);
+  const paintCrossing = makeCrossingScreens(scene, poles);
+  const setGroundTrail = makeGroundTrail(scene);
+  const stationLamps = Object.fromEntries(stations.map(([id, color]) => {
+    const { x, z } = sites[id];
+    const lamp = new Mesh(cube, palette(color, true));
+    lamp.position.set(x, 0.935, z + 0.09);
+    lamp.scale.set(0.30, 0.09, 0.18);
+    scene.add(lamp);
+    return [id, { lamp, color }];
+  }));
+
+  function setStationLights(completed, pinned) {
+    for (const [id, { lamp, color }] of Object.entries(stationLamps)) {
+      lamp.material = palette(id === pinned ? colors.amber : completed.has(id) ? colors.mint : color, true);
+    }
+  }
 
   const shuttle = new Group();
   shadow(shuttle, 0, 0.08, 0, 0.36, 0.52);
@@ -454,15 +488,18 @@ export function createScene(canvas, view, reducedMotion) {
     const turn = pose.angle - shuttle.rotation.y;
     shuttle.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn))
       * (reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-11 * dt));
-    const pedestrianPhase = trial ? (trial.phase === 'yield' ? 'walk' : 'idle') : signal.phase;
-    const color = pedestrianPhase === 'walk' ? colors.mint : pedestrianPhase === 'requested' ? colors.amber : 0xeb7c69;
-    frontLamp.material = lamp.material = palette(color, true);
-    pedestrian.root.visible = Boolean(trial && (trial.phase === 'approach' || trial.phase === 'yield'));
+    const yielding = trial?.phase === 'yield';
+    const cue = trial ? crossingCue(yielding ? { phase: 'walk', remaining: trial.remaining } : { phase: 'idle' }) : crossingCue(signal);
+    paintCrossing(cue);
+    const curbColor = cue.phase === 'walk' ? colors.mint : cue.phase === 'idle' ? colors.darkTeal : colors.amber;
+    for (const lamp of sidewalkLamps) lamp.material = palette(curbColor, cue.phase !== 'idle');
+    pedestrian.root.visible = trial ? trial.phase === 'approach' || yielding : signal.phase !== 'idle';
     if (pedestrian.root.visible) {
-      const progress = 1 - trial.remaining / yieldSeconds;
+      const progress = trial ? 1 - trial.remaining / yieldSeconds
+        : signal.phase === 'walk' ? Math.min(1, (walkSeconds - signal.remaining) / 1.8) : 0;
       const startZ = crossing.north - 0.18;
-      pedestrian.root.position.set(crossing.x, 0, startZ + progress * (crossing.south + 0.18 - startZ));
-      const stride = color === colors.mint && !reducedMotion.matches ? Math.sin(time * 11) * 0.38 : 0;
+      pedestrian.root.position.set(crossing.x + (trial ? 0 : 0.48), 0, startZ + progress * (crossing.south + 0.18 - startZ));
+      const stride = progress > 0 && progress < 1 && !reducedMotion.matches ? Math.sin(time * 11) * 0.38 : 0;
       pedestrian.legs[0].rotation.x = stride;
       pedestrian.legs[1].rotation.x = -stride;
     }
@@ -510,5 +547,5 @@ export function createScene(canvas, view, reducedMotion) {
   resize();
   focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
-  return { resize, render, project, groundAt, setWalkTarget };
+  return { resize, render, project, groundAt, setWalkTarget, setGroundTrail, setStationLights };
 }
