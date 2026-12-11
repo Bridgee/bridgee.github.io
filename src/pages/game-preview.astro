@@ -2,14 +2,13 @@
 import "../css/game/palette.css";
 import "../css/game/layout.css";
 import "../css/game/preview.css";
+import DistrictMap from "../components/DistrictMap.astro";
 import TrafficLab from "../components/TrafficLab.astro";
-import { bounds, districtFences, fieldTasks, footprints, sites } from "../game-preview/world.js";
+import { fieldTasks, sites } from "../game-preview/world.js";
 import { modeConfig } from "../data/config/modes.js";
 
 const stops = Object.entries(sites);
 const destinations = stops.filter(([, site]) => "area" in site || "npc" in site);
-const width = bounds.right - bounds.left;
-const depth = bounds.front - bounds.back;
 ---
 <!doctype html>
 <html lang="en">
@@ -77,14 +76,7 @@ const depth = bounds.front - bounds.back;
       <aside class="district-instruments" aria-label="Exploration progress">
         <button type="button" id="open-district-map" class="district-minimap" aria-label="Open district map">
           <span>Map</span>
-          <svg viewBox={`${bounds.left} ${bounds.back} ${width} ${depth}`} aria-hidden="true">
-            <path d="M-18 2.5H18 M3.3 2.5V-6 M-13.3 2.5V10 M14 2.5V-6" class="minimap-path" />
-            {Object.values(footprints).map(site => <rect x={site.x - site.width / 2} y={site.z - site.depth / 2} width={site.width} height={site.depth} class="minimap-building" />)}
-            {districtFences.map(fence => <rect x={fence.x - fence.width / 2} y={fence.z - fence.depth / 2} width={fence.width} height={fence.depth} class="minimap-fence" />)}
-            <polyline id="district-map-route" />
-            {stops.filter(([, stop]) => !("item" in stop)).map(([id, stop]) => <circle cx={stop.x} cy={stop.z} r="0.52" data-map-site={id} class:list={["minimap-dot", { "minimap-person": "npc" in stop }]} />)}
-            <circle id="district-map-player" cx="-9.7" cy="3.65" r="0.88" />
-          </svg>
+          <DistrictMap />
         </button>
         <div class="district-progress">
           <span id="level">LEVEL: 1</span><span id="score">XP: 0/100</span>
@@ -134,12 +126,14 @@ const depth = bounds.front - bounds.back;
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close shuttle trial" autofocus>×</button></form>
       <h2 id="shuttle-title">Shuttle trial</h2>
       <p>Drive one loop on the test track. Use throttle to move and brake in the marked approach before the pedestrian stripes. Hold still for green, then finish the loop and stop inside the yellow bay.</p>
+      <p id="shuttle-best" class="fleet-best" hidden></p>
       <button type="button" id="start-drive" class="preview-button">Take the wheel</button>
     </dialog>
 
     <dialog id="dialog-drive-result" class="preview-dialog" aria-labelledby="drive-result-title">
       <h2 id="drive-result-title">Trial complete</h2>
       <p id="drive-result-detail"></p>
+      <p id="drive-record" class="fleet-best" hidden></p>
       <div class="drive-result-actions">
         <button type="button" id="retry-drive" class="preview-button">Try again</button>
         <button type="button" id="leave-drive-result" class="preview-button">Back to the district</button>
@@ -164,6 +158,17 @@ const depth = bounds.front - bounds.back;
     <dialog id="dialog-district" class="preview-dialog district-directory" aria-labelledby="district-title">
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close district map" autofocus>×</button></form>
       <h2 id="district-title">District map</h2>
+      <div class="district-map-panel">
+        <DistrictMap expanded />
+        <div class="district-legend" aria-label="Map legend">
+          <span data-legend="player">You</span><span data-legend="pin">Pinned route</span>
+          <span data-legend="station">Station</span><span data-legend="done">Done</span>
+        </div>
+        <div class="district-map-actions">
+          <button type="button" id="open-field-from-map" class="pin-task">Field log</button>
+          <button type="button" id="clear-waypoint" class="pin-task" hidden>Clear route</button>
+        </div>
+      </div>
       <div class="district-index">
         {[["Places", "area"], ["People", "npc"]].map(([heading, type]) => (
           <section aria-label={heading}>
@@ -177,6 +182,17 @@ const depth = bounds.front - bounds.back;
           </section>
         ))}
       </div>
+      <div class="district-save-bar">
+        <p id="save-status" role="status">Progress is saved in this browser.</p>
+        <button type="button" id="show-reset-progress" class="pin-task">Reset progress</button>
+      </div>
+      <section id="reset-progress-confirmation" hidden>
+        <p>Start over from Home Base? Your saved exploration, Field log, and records will be erased in this browser.</p>
+        <div class="drive-result-actions">
+          <button type="button" id="cancel-reset-progress" class="preview-button">Cancel</button>
+          <button type="button" id="reset-progress" class="pin-task">Erase and start over</button>
+        </div>
+      </section>
     </dialog>
 
     <dialog id="dialog-fleet" class="preview-dialog fleet-dialog" aria-labelledby="fleet-title">
@@ -217,6 +233,10 @@ const depth = bounds.front - bounds.back;
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close field log" autofocus>×</button></form>
       <p class="preview-eyebrow"><span class="signal-dot"></span> Research district</p>
       <h2 id="field-title">Field log</h2>
+      <div class="field-next-row">
+        <button type="button" id="pin-next-task" class="preview-button">Pin nearest unfinished task</button>
+        <p id="field-log-complete" hidden>All field tasks complete.</p>
+      </div>
       <ul class="field-list">
         {Object.entries(fieldTasks).map(([id, task]) => (
           <li data-field-task={id}>

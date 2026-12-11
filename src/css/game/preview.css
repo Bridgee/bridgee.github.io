@@ -162,11 +162,36 @@ button:focus-visible, a:focus-visible {
 .minimap-path { fill: none; stroke: #657b70; stroke-width: 1.25; stroke-linecap: round; }
 .minimap-building { fill: #42665d; }
 .minimap-fence { fill: #8b9d94; }
-#district-map-route { fill: none; stroke: var(--amber); stroke-width: 0.46; stroke-linejoin: round; }
+[data-map-route] { fill: none; stroke: var(--amber); stroke-width: 0.46; stroke-linejoin: round; }
 .minimap-dot { fill: var(--muted); }
 .minimap-person { fill: var(--mint); }
+.minimap-station { fill: #e3a586; stroke: #193234; stroke-width: 0.21; }
+.minimap-station.is-done { fill: var(--mint); stroke: #193234; }
 .minimap-dot.is-pinned { fill: var(--amber); stroke: var(--amber); stroke-width: 0.6; }
-#district-map-player { fill: var(--ink); stroke: #182e2b; stroke-width: 0.35; }
+[data-map-player] { fill: var(--ink); stroke: #182e2b; stroke-width: 0.35; }
+
+.district-map-panel {
+  position: relative;
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--line);
+  background: #172c2e;
+}
+.district-map-panel svg { display: block; width: 100%; height: min(24dvh, 10.5rem); }
+.district-legend, .district-map-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 0.72rem; align-items: center; padding: 0.38rem 0.55rem; }
+.district-legend { border-block: 1px solid var(--line); color: var(--muted); font-size: 0.67rem; }
+.district-legend span { display: inline-flex; gap: 0.25rem; align-items: center; }
+.district-legend span::before { content: ""; inline-size: 0.45rem; block-size: 0.45rem; background: var(--legend-mark); }
+[data-legend="player"] { --legend-mark: var(--ink); }
+[data-legend="pin"] { --legend-mark: var(--amber); }
+[data-legend="station"] { --legend-mark: #e3a586; }
+[data-legend="done"] { --legend-mark: var(--mint); }
+.district-directory .district-save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; margin-top: 0.7rem; }
+.district-directory .district-save-bar p { margin: 0; font-size: 0.69rem; }
+.district-directory #reset-progress-confirmation { margin-top: 0.55rem; border: 1px solid var(--line); padding: 0.6rem; }
+.district-directory #reset-progress-confirmation p { margin: 0 0 0.45rem; }
+.field-next-row { margin-bottom: 0.6rem; }
+.preview-dialog .field-next-row p { margin: 0; color: var(--mint); }
+.preview-dialog #drive-record { color: var(--mint); }
 .district-progress {
   display: grid;
   gap: 0.3rem;

@@ -11,6 +11,11 @@ import { closeDialog, closeDialogById, openDialog } from './dialogs.js';
 let talkedToNPCs = new Set();
 let viewedAreas = new Set();
 
+export function restoreInteractionHistory(areas, people) {
+    for (const area of areas) viewedAreas.add(area);
+    for (const person of people) talkedToNPCs.add(person);
+}
+
 // Transient presentation state stays outside the shared content modules.
 // Each area is re-rendered from this state whenever its popup opens.
 const areaViewState = {

@@ -1,7 +1,8 @@
 import { advanceCrosswalk, makeCrosswalk, requestCrossing } from './crosswalk.js';
 import { connectDistrictContent } from './district-content.js';
+import { openGameSave } from './save.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { fieldTasks, movePlayer, nearestSite, sites, spawn, walkingRoute } from './world.js';
+import { fieldTasks, movePlayer, nearestSite, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -21,7 +22,9 @@ const driveResults = {
 export async function runPreview() {
   const view = document.querySelector('#world-view');
   const shell = view.closest('main');
-  const content = connectDistrictContent(shell);
+  const savedGame = openGameSave();
+  const restored = savedGame.progress;
+  const content = connectDistrictContent(shell, scheduleProgressSave);
   const canvas = document.querySelector('#world-canvas');
   const fallback = document.querySelector('#world-fallback');
   const loading = document.querySelector('#world-loading');
@@ -36,10 +39,16 @@ export async function runPreview() {
   const fleetDialog = document.querySelector('#dialog-fleet');
   const trafficDialog = document.querySelector('#dialog-traffic');
   const mapButton = document.querySelector('#open-district-map');
-  const mapPlayer = document.querySelector('#district-map-player');
-  const mapRoute = document.querySelector('#district-map-route');
-  const mapSites = [...mapButton.querySelectorAll('[data-map-site]')];
+  const mapPlayers = [...document.querySelectorAll('[data-map-player]')];
+  const mapRoutes = [...document.querySelectorAll('[data-map-route]')];
+  const mapSites = [...document.querySelectorAll('[data-map-site]')];
   const directory = document.querySelector('#dialog-district');
+  const clearWaypoint = document.querySelector('#clear-waypoint');
+  const nextTaskButton = document.querySelector('#pin-next-task');
+  const finishedLog = document.querySelector('#field-log-complete');
+  const saveStatus = document.querySelector('#save-status');
+  const resetOpen = document.querySelector('#show-reset-progress');
+  const resetConfirmation = document.querySelector('#reset-progress-confirmation');
   const markerExclusions = [...shell.querySelectorAll('.wayfinder-intro, .mode-links, .route-map, .district-instruments, .movement-controls button')];
   let excludedRects = [];
   const fieldButton = document.querySelector('#open-field-log');
@@ -54,9 +63,15 @@ export async function runPreview() {
   const driveControls = document.querySelector('#drive-controls');
   const driveExit = document.querySelector('#exit-drive');
   const driveResult = document.querySelector('#dialog-drive-result');
+  const driveRecord = document.querySelector('#drive-record');
+  const shuttleBest = document.querySelector('#shuttle-best');
 
-  const player = { ...spawn, facing: 0 };
-  let current = nearestSite(player);
+  const player = restored.position;
+  const visited = new Set(restored.visited);
+  const completed = new Set(restored.completed);
+  const collected = new Set(restored.collected);
+  const records = restored.records;
+  let current = nearestSite(player, collected);
   let openPanel = null;
   let frame = 0;
   let previous = 0;
@@ -74,12 +89,40 @@ export async function runPreview() {
   let waypointRoute = [];
   let trial = null;
   let trialOrigin = null;
+  let saveTimer = 0;
+  let restarting = false;
+  let mapPosition = '';
   const keys = new Set();
   const pointers = new Map();
-  const visited = new Set();
-  const completed = new Set();
-  const collected = new Set();
   const signal = makeCrosswalk();
+
+  function showSaveStatus(status) {
+    const message = status === 'changed' ? 'Another tab changed the save. Reload this page to resume saving.'
+      : status === 'unavailable' ? 'This browser could not save your progress.' : 'Progress is saved in this browser.';
+    if (saveStatus.textContent !== message) saveStatus.textContent = message;
+    resetOpen.disabled = status !== 'ready';
+  }
+
+  function flushProgressSave() {
+    if (!saveTimer || restarting) return;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    showSaveStatus(savedGame.write(JSON.stringify({
+      position: player, collected: [...collected], visited: [...visited], completed: [...completed],
+      pin: waypoint ? { site: waypoint, task: pinned } : null,
+      exploration: content.explorationProgress(), records,
+    })));
+  }
+
+  function scheduleProgressSave() {
+    if (!saveTimer && !restarting && savedGame.status === 'ready') saveTimer = window.setTimeout(flushProgressSave, 650);
+  }
+
+  function closeAndWalk() {
+    openPanel.close();
+    openPanel = null;
+    view.focus({ preventScroll: true });
+  }
 
   function updateObjective() {
     objective.textContent = waypoint ? `Pinned · ${sites[waypoint].name}`
@@ -92,7 +135,7 @@ export async function runPreview() {
           : 'Follow the path to the Research Lab';
   }
 
-  function pinDestination(destination, id = null) {
+  function pinDestination(destination, id = null, save = true) {
     pinned = id;
     waypoint = destination;
     waypointOrigin = null;
@@ -105,21 +148,39 @@ export async function runPreview() {
     }
     for (const marker of sceneMarkers) marker.classList.toggle('is-pinned', marker.dataset.site === waypoint);
     for (const marker of mapSites) marker.classList.toggle('is-pinned', marker.dataset.mapSite === waypoint);
+    clearWaypoint.hidden = waypoint === null;
     updateObjective();
     refreshPrompt();
+    if (save) scheduleProgressSave();
   }
 
-  function markTask(id) {
-    if (!fieldTasks[id] || completed.has(id)) return;
-    completed.add(id);
+  function showCompletedTask(id) {
     const task = document.querySelector(`[data-field-task="${id}"]`);
     task.classList.add('is-complete');
     task.querySelector('.field-check').textContent = '✓';
     task.querySelector('.field-state').textContent = 'Done';
     task.querySelector('.pin-task').hidden = true;
+    for (const marker of mapSites) {
+      if (marker.dataset.mapTask === id) marker.classList.add('is-done');
+    }
+  }
+
+  function updateFieldCount() {
     const count = Object.keys(fieldTasks).length;
     fieldCount.textContent = `${completed.size}/${count}`;
     fieldButton.setAttribute('aria-label', `Open field log, ${completed.size} of ${count} complete`);
+    nextTaskButton.hidden = completed.size === count;
+    finishedLog.hidden = completed.size !== count;
+  }
+
+  function markTask(id) {
+    if (!Object.hasOwn(fieldTasks, id)) return;
+    if (!completed.has(id)) {
+      completed.add(id);
+      showCompletedTask(id);
+      updateFieldCount();
+      scheduleProgressSave();
+    }
     if (pinned === id) pinDestination(null);
     else updateObjective();
   }
@@ -141,14 +202,17 @@ export async function runPreview() {
       if (!waypointOrigin || Math.hypot(player.x - waypointOrigin.x, player.z - waypointOrigin.z) > 0.62) {
         waypointRoute = walkingRoute(player, sites[waypoint]);
         waypointOrigin = { x: player.x, z: player.z };
-        mapRoute.setAttribute('points', [player, ...waypointRoute].map(point => `${point.x},${point.z}`).join(' '));
+        const points = [player, ...waypointRoute].map(point => `${point.x},${point.z}`).join(' ');
+        for (const route of mapRoutes) route.setAttribute('points', points);
       }
       const next = waypointRoute[0] ?? sites[waypoint];
       const dx = next.x - player.x;
       const dz = next.z - player.z;
       guidance = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? '→ Walk east' : '← Walk west')
         : (dz > 0 ? '↓ Walk south' : '↑ Walk north');
-    } else mapRoute.removeAttribute('points');
+    } else {
+      for (const route of mapRoutes) route.removeAttribute('points');
+    }
     if (hint.textContent !== guidance) hint.textContent = guidance;
     action.setAttribute('aria-label', current ? prompt : 'Interact');
     action.dataset.ready = String(Boolean(current));
@@ -174,6 +238,7 @@ export async function runPreview() {
     for (const marker of sceneMarkers) marker.hidden = true;
     for (const button of pinButtons) button.disabled = true;
     for (const button of directory.querySelectorAll('[data-waypoint]')) button.disabled = true;
+    nextTaskButton.disabled = true;
   }
 
   function openSite(id) {
@@ -187,6 +252,7 @@ export async function runPreview() {
   }
 
   function visit(id) {
+    if (!visited.has(id)) scheduleProgressSave();
     visited.add(id);
     if (waypoint === id && pinned === null) pinDestination(null);
     else updateObjective();
@@ -211,6 +277,7 @@ export async function runPreview() {
       if (collected.has(id)) return;
       collected.add(id);
       content.collect(markerById[id], site.item);
+      scheduleProgressSave();
       updateInteraction();
       needsRender = true;
     } else if (id === 'crossing' && operational) {
@@ -220,7 +287,11 @@ export async function runPreview() {
     } else if (id === 'ring' || id === 'fleet' || id === 'merge') {
       startExperiment(id === 'merge' ? 'ramp' : id);
     } else {
-      if (id === 'shuttle') trialOrigin = document.activeElement;
+      if (id === 'shuttle') {
+        trialOrigin = document.activeElement;
+        shuttleBest.hidden = records.shuttle === null;
+        if (records.shuttle !== null) shuttleBest.textContent = `Best lap and park · ${records.shuttle.toFixed(2)} s`;
+      }
       openSite(id);
     }
   }
@@ -243,10 +314,61 @@ export async function runPreview() {
     const id = button.dataset.pin;
     if (pinned === id) pinDestination(null);
     else pinDestination(fieldTasks[id].site, id);
-    openPanel.close();
-    view.focus({ preventScroll: true });
+    closeAndWalk();
   });
+
+  nextTaskButton.addEventListener('click', () => {
+    const unfinished = Object.entries(fieldTasks).filter(([id]) => !completed.has(id));
+    const paths = unfinished.map(([id, task]) => {
+      const route = walkingRoute(player, sites[task.site]);
+      const distance = route.reduce((total, point, i) => {
+        const from = route[i - 1] ?? player;
+        return total + Math.hypot(point.x - from.x, point.z - from.z);
+      }, 0);
+      return { id, site: task.site, distance: route.length ? distance : Infinity };
+    });
+    const closest = paths.sort((a, b) => a.distance - b.distance)[0];
+    if (closest) {
+      pinDestination(closest.site, closest.id);
+      closeAndWalk();
+    }
+  });
+
   mapButton.addEventListener('click', () => openSite('district'));
+  document.querySelector('#open-field-from-map').addEventListener('click', () => {
+    directory.close();
+    openPanel = null;
+    openSite('field');
+  });
+  clearWaypoint.addEventListener('click', () => {
+    pinDestination(null);
+    document.querySelector('#open-field-from-map').focus();
+  });
+
+  resetOpen.addEventListener('click', () => {
+    resetConfirmation.hidden = false;
+    document.querySelector('#cancel-reset-progress').focus();
+  });
+  document.querySelector('#cancel-reset-progress').addEventListener('click', () => {
+    resetConfirmation.hidden = true;
+    resetOpen.focus();
+  });
+  directory.addEventListener('close', () => { resetConfirmation.hidden = true; });
+  document.querySelector('#reset-progress').addEventListener('click', () => {
+    const status = savedGame.write(JSON.stringify({ reset: Date.now() }));
+    if (status === 'ready') {
+      restarting = true;
+      clearTimeout(saveTimer);
+      window.location.reload();
+    } else {
+      resetConfirmation.hidden = true;
+      showSaveStatus(status);
+    }
+  });
+  window.addEventListener('pagehide', flushProgressSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushProgressSave();
+  });
   directory.addEventListener('click', event => {
     const button = event.target.closest('[data-visit], [data-waypoint]');
     if (!button) return;
@@ -311,11 +433,20 @@ export async function runPreview() {
   }
 
   function drive(accelerating, braking, elapsed) {
+    if (accelerating || trial.elapsed) trial.elapsed += elapsed;
     advanceShuttleTrial(trial, accelerating, braking, elapsed);
     paintTrial();
     const result = driveResults[trial.phase];
     if (!result) return;
-    if (trial.phase === 'passed') markTask('shuttle');
+    const passed = trial.phase === 'passed';
+    driveRecord.hidden = !passed;
+    if (passed) {
+      markTask('shuttle');
+      const newBest = records.shuttle === null || trial.elapsed < records.shuttle;
+      if (newBest) records.shuttle = trial.elapsed;
+      driveRecord.textContent = `Run ${trial.elapsed.toFixed(2)} s · ${newBest ? 'New best' : 'Best'} ${records.shuttle.toFixed(2)} s`;
+      scheduleProgressSave();
+    }
     document.querySelector('#drive-result-title').textContent = result[0];
     document.querySelector('#drive-result-detail').textContent = result[1];
     openSite('drive-result');
@@ -340,11 +471,11 @@ export async function runPreview() {
     try {
       if (scenario === 'fleet' && !fleetReady) {
         const { connectFleet } = await import('./fleet.js');
-        connectFleet(fleetDialog, markTask);
+        connectFleet(fleetDialog, markTask, records, scheduleProgressSave);
         fleetReady = true;
       } else if (scenario !== 'fleet' && !showTrafficScenario) {
         const { connectTraffic } = await import('./traffic-lab.js');
-        showTrafficScenario = connectTraffic(trafficDialog, markTask);
+        showTrafficScenario = connectTraffic(trafficDialog, markTask, records, scheduleProgressSave);
       }
     } catch (error) {
       console.warn('The traffic experiment could not start.', error);
@@ -372,6 +503,14 @@ export async function runPreview() {
     activateSite('lab');
     requestAnimationFrame(() => document.querySelector(`[data-experiment="${lastExperiment}"]`)?.focus());
   });
+
+  content.restoreProgress(restored.exploration, restored.visited.map(id => sites[id]), restored.collected.map(id => markerById[id]));
+  for (const id of completed) showCompletedTask(id);
+  updateFieldCount();
+  showSaveStatus(savedGame.status);
+  for (const stop of routeStops) stop.classList.toggle('is-visited', visited.has(stop.dataset.stop));
+  pinDestination(restored.pin?.site ?? null, restored.pin?.task ?? null, false);
+  paintMapPosition();
 
   let graphics;
   try {
@@ -414,7 +553,7 @@ export async function runPreview() {
       return;
     }
     const [x, z] = vectors[direction];
-    movePlayer(player, x, z, 0.095, content.walkSpeed);
+    if (movePlayer(player, x, z, 0.095, content.walkSpeed)) scheduleProgressSave();
     updateInteraction();
     lastMove = performance.now();
   }
@@ -492,8 +631,19 @@ export async function runPreview() {
       : 'Pedestrian signal';
     if (signalLabel.textContent !== label) signalLabel.textContent = label;
     if (signalMarker.dataset.phase !== signal.phase) signalMarker.dataset.phase = signal.phase;
-    mapPlayer.setAttribute('cx', player.x.toFixed(2));
-    mapPlayer.setAttribute('cy', player.z.toFixed(2));
+    paintMapPosition();
+  }
+
+  function paintMapPosition() {
+    const x = player.x.toFixed(2);
+    const z = player.z.toFixed(2);
+    const position = `${x}:${z}`;
+    if (position === mapPosition) return;
+    mapPosition = position;
+    for (const marker of mapPlayers) {
+      marker.setAttribute('cx', x);
+      marker.setAttribute('cy', z);
+    }
   }
 
   function animate(now) {
@@ -509,7 +659,10 @@ export async function runPreview() {
         const x = Number(pressed.has('right')) - Number(pressed.has('left'));
         const z = Number(pressed.has('down')) - Number(pressed.has('up'));
         moving = movePlayer(player, x, z, elapsed, content.walkSpeed);
-        if (moving) lastMove = now;
+        if (moving) {
+          lastMove = now;
+          scheduleProgressSave();
+        }
         updateInteraction();
       }
     }
@@ -536,7 +689,7 @@ export async function runPreview() {
   }
 
   refreshPrompt();
-  graphics.render(player, false, 0, 0, signal);
+  graphics.render(player, false, 0, 0, signal, null, collected);
   paintMarkers();
   loading.hidden = true;
   frame = requestAnimationFrame(animate);

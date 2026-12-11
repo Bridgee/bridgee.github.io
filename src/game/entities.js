@@ -96,6 +96,18 @@ const ACHIEVEMENTS = {
 let unlockedAchievements = new Set();
 let boostTimeout;
 
+export function earnedAchievementIds() {
+    return [...unlockedAchievements];
+}
+
+export function restoreEarnedAchievements(ids) {
+    for (const id of ids) {
+        if (!Object.hasOwn(ACHIEVEMENTS, id) || unlockedAchievements.has(id)) continue;
+        unlockedAchievements.add(id);
+        incrementAchievements();
+    }
+}
+
 // Collect item
 export function collectItem(item) {
     if (collectedItems.has(item)) return;

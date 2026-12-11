@@ -7,7 +7,7 @@ import { makeTrafficStage } from './traffic-stage.js';
 const fixedStep = 1 / 40;
 const comparisonSeconds = 12;
 
-export function connectTraffic(dialog, onGoal = () => {}) {
+export function connectTraffic(dialog, onGoal, records, onRecord) {
   const node = selector => dialog.querySelector(selector);
   const canvas = node('#traffic-canvas');
   const fallback = node('#traffic-visual-fallback');
@@ -42,8 +42,6 @@ export function connectTraffic(dialog, onGoal = () => {}) {
   let remainder = 0;
   let ringLogged = false;
   let ringRun;
-  let bestMerge;
-  const ringResults = new Map();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function setText(element, value) {
@@ -60,6 +58,20 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     stage?.paint(mode, model);
   }
 
+  function showComparison(car, smooth, count) {
+    const other = records.ring[`${car}:${!smooth}`];
+    const result = smooth ? 'Smoother' : 'Standard';
+    const alternate = smooth ? 'standard' : 'smoother';
+    setText(comparison, other === undefined
+      ? `${result}: ${count} vehicles reached in 12 s. Try ${alternate} following from car ${car + 1}.`
+      : `${result}: ${count} vehicles reached. ${alternate[0].toUpperCase()}${alternate.slice(1)}: ${other}. Same car and 12 s window.`);
+  }
+
+  function showBestMerge() {
+    rampBest.hidden = !records.ramp;
+    if (records.ramp) setText(rampBest, `Best run · ${records.ramp.rolling} rolling · ${records.ramp.wait.toFixed(1)} s total wait`);
+  }
+
   function updateComparison() {
     if (!ringRun || ringRun.assisted) return;
     const remaining = Math.max(0, Math.ceil(comparisonSeconds - (model.elapsed - ringRun.started)));
@@ -69,13 +81,11 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     }
     const count = model.reached.size;
     const key = `${ringRun.car}:${model.smooth}`;
-    ringResults.set(key, count);
-    const other = ringResults.get(`${ringRun.car}:${!model.smooth}`);
-    const result = model.smooth ? 'Smoother' : 'Standard';
-    const alternate = model.smooth ? 'standard' : 'smoother';
-    setText(comparison, other === undefined
-      ? `${result}: ${count} vehicles reached in 12 s. Try ${alternate} following from car ${ringRun.car + 1}.`
-      : `${result}: ${count} vehicles reached. ${alternate[0].toUpperCase()}${alternate.slice(1)}: ${other}. Same car and 12 s window.`);
+    if (records.ring[key] !== count) {
+      records.ring[key] = count;
+      onRecord();
+    }
+    showComparison(ringRun.car, model.smooth, count);
     ringRun = null;
   }
 
@@ -123,11 +133,11 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     if (model.merged > before) {
       if (model.merged === rampGoal) {
         onGoal('ramp');
-        if (!bestMerge || model.rollingMerges > bestMerge.rolling
-          || (model.rollingMerges === bestMerge.rolling && model.waiting < bestMerge.wait)) {
-          bestMerge = { rolling: model.rollingMerges, wait: model.waiting };
-          rampBest.hidden = false;
-          setText(rampBest, `Best this session · ${bestMerge.rolling} rolling · ${bestMerge.wait.toFixed(1)} s total wait`);
+        if (!records.ramp || model.rollingMerges > records.ramp.rolling
+          || (model.rollingMerges === records.ramp.rolling && model.waiting < records.ramp.wait)) {
+          records.ramp = { rolling: model.rollingMerges, wait: model.waiting };
+          showBestMerge();
+          onRecord();
         }
         setText(readout, `All three vehicles merged. ${model.rollingMerges} merged without stopping. Reset for another run.`);
       } else {
@@ -163,7 +173,11 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     remainder = 0;
     ringLogged = false;
     ringRun = null;
-    if (mode === 'ring') setText(comparison, 'A 12-second run records how far the slowdown travels. Compare both settings from the same car.');
+    if (mode === 'ring') {
+      const previousResult = Object.entries(records.ring).findLast(([key]) => key.endsWith(`:${smooth}`));
+      if (previousResult) showComparison(Number.parseInt(previousResult[0], 10), smooth, previousResult[1]);
+      else setText(comparison, 'A 12-second run records how far the slowdown travels. Compare both settings from the same car.');
+    } else showBestMerge();
     setText(readout, mode === 'ring'
       ? (smooth ? 'Smoother following is on. Brake a car to start a new trial.' : 'Tap a car or use B, then follow the orange cluster upstream.')
       : 'Release a ramp vehicle to approach the merge. Request a gap to ask a mainline vehicle to yield.');

@@ -7,7 +7,7 @@ export const yieldStart = shuttleStop - 1.03;
 export const parkingBay = { start: shuttleLap - 1.78, end: shuttleLap - 0.62 };
 
 export function makeShuttleTrial() {
-  return { distance: start, speed: 0, phase: 'approach', remaining: yieldSeconds, braking: false };
+  return { distance: start, speed: 0, phase: 'approach', remaining: yieldSeconds, braking: false, elapsed: 0 };
 }
 
 export function advanceShuttleTrial(trial, accelerate, brake, dt) {

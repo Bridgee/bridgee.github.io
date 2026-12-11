@@ -7,7 +7,7 @@ const arrivalIntervals = {
   b: [2400, 1100, 1850, 1450],
 };
 
-export function connectFleet(dialog, onGoal = () => {}) {
+export function connectFleet(dialog, onGoal, records, onRecord) {
   const start = dialog.querySelector('#fleet-start');
   const seconds = dialog.querySelector('#fleet-seconds');
   const sent = dialog.querySelector('#fleet-sent');
@@ -29,7 +29,11 @@ export function connectFleet(dialog, onGoal = () => {}) {
   let phase = 'a';
   let vehicles = {};
   let running = false;
-  let best = 0;
+
+  function showBest() {
+    bestResult.hidden = records.fleet === 0;
+    if (records.fleet) bestResult.textContent = `Best balanced run · ${records.fleet} vehicles`;
+  }
 
   function paint(now) {
     const left = Math.ceil(Math.max(0, deadline - now) / 1000);
@@ -83,9 +87,11 @@ export function connectFleet(dialog, onGoal = () => {}) {
         : `Round complete. ${passed} crossed. Aim for ${target} total, with at least ${eachLane} from each lane.`;
       if (passed >= target && balanced) {
         onGoal('fleet');
-        best = Math.max(best, passed);
-        bestResult.hidden = false;
-        bestResult.textContent = `Best balanced run this session · ${best} vehicles`;
+        if (passed > records.fleet) {
+          records.fleet = passed;
+          onRecord();
+        }
+        showBest();
       }
       for (const lane of lanes) controls[lane].button.disabled = true;
       start.hidden = false;
@@ -129,6 +135,7 @@ export function connectFleet(dialog, onGoal = () => {}) {
     start.hidden = false;
     start.textContent = 'Start 30-second round';
     feedback.textContent = 'Clear 14 vehicles in 30 seconds, with at least 5 from each lane.';
+    showBest();
     paint(now);
   }
 

@@ -73,7 +73,7 @@ const obstacles = [...Object.values(footprints), ...districtFences];
 
 const playerRadius = 0.22;
 
-function canOccupy(x, z) {
+export function canOccupy(x, z) {
   return x >= bounds.left && x <= bounds.right && z >= bounds.back && z <= bounds.front
     && obstacles.every(box =>
       Math.abs(x - box.x) >= box.width / 2 + playerRadius

@@ -5,11 +5,11 @@ import {
   player, setCurrentInteraction, setDialogueState, visitedAreas,
 } from '../game/engine.js';
 import { closeDialog, openDialog } from '../game/dialogs.js';
-import { collectItem, triggerAchievement, updateHUD } from '../game/entities.js';
+import { collectItem, earnedAchievementIds, restoreEarnedAchievements, triggerAchievement, updateHUD } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
-import { closePopup, continueDialogue, enterArea, startDialogue } from '../game/ui.js';
+import { closePopup, continueDialogue, enterArea, restoreInteractionHistory, startDialogue } from '../game/ui.js';
 
-export function connectDistrictContent(shell) {
+export function connectDistrictContent(shell, onProgress) {
   initDOMReferences();
   updateHUD();
   const popup = document.querySelector('#popup');
@@ -122,8 +122,28 @@ export function connectDistrictContent(shell) {
     showGameNotification(item.type === 'powerup' ? 'Speed boost · 8 seconds' : `${item.icon} Item collected`, { duration: 1400 });
   }
 
+  function restoreProgress(progress, explored, pickups) {
+    const { level, xp, xpToNextLevel, achievements } = progress;
+    Object.assign(player, { level, xp, xpToNextLevel });
+    const areas = explored.flatMap(site => site.area ? [site.area] : []);
+    const people = explored.flatMap(site => site.npc ? [site.npc.name] : []);
+    for (const area of areas) visitedAreas.add(area);
+    for (const marker of pickups) {
+      collectedItems.add(marker);
+      marker.remove();
+    }
+    restoreInteractionHistory(areas, people);
+    restoreEarnedAchievements(achievements);
+    updateHUD();
+    new MutationObserver(onProgress).observe(document.querySelector('#score'), { childList: true });
+  }
+
+  function explorationProgress() {
+    return { level: player.level, xp: player.xp, achievements: earnedAchievementIds() };
+  }
+
   return {
-    openArea, closePopup, openConversation, endConversation, advanceConversation, collect,
+    openArea, closePopup, openConversation, endConversation, advanceConversation, collect, restoreProgress, explorationProgress,
     get popupOpen() { return isPopupOpen; },
     get conversing() { return isInDialogue; },
     get walkSpeed() { return 5.1 * player.speed / gameData.player.speed; },
