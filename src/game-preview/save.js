@@ -25,6 +25,7 @@ export function readProgress(source) {
     ? { site: pin.site, task: typeof pin.task === 'string' && Object.hasOwn(fieldTasks, pin.task) && fieldTasks[pin.task].site === pin.site ? pin.task : null }
     : null;
   const position = saved?.position;
+  const hasSavedPosition = Number.isFinite(position?.x) && Number.isFinite(position?.z) && canOccupy(position.x, position.z);
   const facing = inRange(position?.facing, -Math.PI, Math.PI) ? position.facing : 0;
   const exploration = saved?.exploration;
   const level = Number.isInteger(exploration?.level) && inRange(exploration.level, 1, 150) ? exploration.level : 1;
@@ -37,9 +38,8 @@ export function readProgress(source) {
     /^(?:[0-9]|1[0-7]):(?:true|false)$/.test(key) && Number.isInteger(value) && inRange(value, 0, 18)));
   const ramp = records?.ramp;
   return {
-    position: Number.isFinite(position?.x) && Number.isFinite(position?.z) && canOccupy(position.x, position.z)
-      ? { x: position.x, z: position.z, facing }
-      : { ...spawn },
+    position: hasSavedPosition ? { x: position.x, z: position.z, facing } : { ...spawn },
+    hasSavedPosition,
     visited, collected, completed, pin: waypoint,
     exploration: { level, xp, xpToNextLevel, achievements: ids(exploration?.achievements, id => /^[A-Z0-9_]+$/.test(id)) },
     records: {

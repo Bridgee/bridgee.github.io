@@ -63,7 +63,8 @@ export const sites = {
   ])),
 };
 
-export const spawn = { x: sites.home.x, z: sites.home.z + 1.1, facing: Math.PI };
+// The lawn between News and the shuttle course leaves the player room to approach either.
+export const spawn = { x: 1.7, z: 7.65, facing: 0.32 };
 
 export const fieldTasks = {
   crossing: { site: 'crossing', name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { BoxGeometry, Scene } from 'three';
 import { gameData } from '../src/data/config/game.js';
 import { advanceCrosswalk, makeCrosswalk, requestCrossing, shuttleBlocksStep, shuttlePose } from '../src/game-preview/crosswalk.js';
+import { makeSpawnEffect } from '../src/game-preview/district-visuals.js';
 import { openGameSave, readProgress } from '../src/game-preview/save.js';
 import { advanceShuttleTrial, makeShuttleTrial, parkingBay } from '../src/game-preview/shuttle-trial.js';
 import { advanceRamp, advanceRing, brakeOnRing, makeRamp, makeRing, rampGoal, releaseRamp, toggleGapRequest } from '../src/game-preview/traffic-models.js';
@@ -12,8 +14,20 @@ assert.deepEqual(places.flatMap(site => site.npc ?? []).map(npc => npc.name).sor
 assert.deepEqual(places.flatMap(site => site.item ?? []), gameData.collectibles);
 assert.equal(districtFences.length, gameData.fences.length);
 assert.deepEqual(readProgress(null).position, spawn);
-assert.equal(nearestSite(spawn), 'home');
-assert.ok(spawn.z > sites.home.z && spawn.facing === Math.PI, 'A new player should face the Home Base entrance');
+assert.equal(readProgress(null).hasSavedPosition, false);
+assert.ok(canOccupy(spawn.x, spawn.z));
+assert.equal(nearestSite(spawn), null, 'A new player should stand clear of doors and controls');
+assert.ok(spawn.z > sites.news.z && spawn.x > sites.news.x && spawn.x < sites.shuttle.x - sites.shuttle.radius);
+const spawnEffect = makeSpawnEffect(new Scene(), new BoxGeometry(), 0x9adeba, 0xdac7a0);
+spawnEffect.start(spawn, 10);
+assert.ok(spawnEffect.active && spawnEffect.paint(spawn, 10, false) > 0);
+assert.equal(spawnEffect.paint({ x: spawn.x + 0.1, z: spawn.z }, 10.1, false), 0);
+assert.equal(spawnEffect.active, true);
+assert.equal(spawnEffect.paint(spawn, 11, false), 0);
+assert.equal(spawnEffect.active, false);
+spawnEffect.start(spawn, 12);
+assert.equal(spawnEffect.paint(spawn, 12, true), 0);
+assert.equal(spawnEffect.active, false);
 
 for (const [id, site] of Object.entries(sites)) {
   assert.ok(canOccupy(site.x, site.z), `${id} should have a walkable approach`);
@@ -93,6 +107,8 @@ const source = JSON.stringify({
 });
 assert.deepEqual(readProgress(source).pin, { site: 'news', task: null });
 assert.deepEqual(readProgress(source).collected, ['item-0']);
+assert.equal(readProgress(source).hasSavedPosition, true);
+assert.equal(readProgress(JSON.stringify({ reset: 1 })).hasSavedPosition, false);
 let stored = null;
 const storage = () => ({ getItem: () => stored, setItem: (_, value) => { stored = value; } });
 const active = openGameSave(storage);

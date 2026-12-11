@@ -945,7 +945,7 @@ export async function runPreview() {
         needsRender = true;
       }
     }
-    const ambient = activeExperiment || (!worldPaused() && (trial || !reducedMotion.matches || signal.phase !== 'idle'));
+    const ambient = graphics.spawnActive || activeExperiment || (!worldPaused() && (trial || !reducedMotion.matches || signal.phase !== 'idle'));
     const interval = view.clientWidth < 760 ? 31 : 15;
     if (needsRender || (now - lastPaint >= interval && (ambient || now - lastMove < 650))) {
       const renderElapsed = lastPaint ? Math.min(0.1, (now - lastPaint) / 1000) : elapsed;
@@ -958,7 +958,9 @@ export async function runPreview() {
   }
 
   refreshPrompt();
-  graphics.render(player, false, 0, 0, signal, null, collected);
+  const readyAt = performance.now() / 1000;
+  if (!restored.hasSavedPosition && !reducedMotion.matches) graphics.startSpawn(player, readyAt);
+  graphics.render(player, false, 0, readyAt, signal, null, collected);
   paintMarkers();
   loading.hidden = true;
   frame = requestAnimationFrame(animate);

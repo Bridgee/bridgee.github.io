@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { bounds, districtFences, footprints, sites, trafficZones, walkways } from './world.js';
 import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
-import { drawPixels, makeCrossingScreens, makeGroundTrail, stationGlyphs } from './district-visuals.js';
+import { drawPixels, makeCrossingScreens, makeGroundTrail, makeSpawnEffect, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
 import { buildWorldTraffic } from './world-traffic.js';
 
@@ -417,6 +417,7 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   const playerActor = figure(0x4a8682, colors.cream);
+  const spawnEffect = makeSpawnEffect(scene, cube, colors.mint, colors.cream);
   for (const [id, site] of Object.entries(sites)) {
     if (!site.npc) continue;
     const actor = figure(site.color, id === 'pixel' ? colors.mint : colors.cream, id === 'pixel');
@@ -475,7 +476,8 @@ export function createScene(canvas, view, reducedMotion) {
     playerActor.model.rotation.y = player.facing;
     if (walkMarker.visible) walkMarker.scale.setScalar(reducedMotion.matches ? 1 : 1 + Math.sin(time * 5) * 0.13);
     const motion = !reducedMotion.matches && moving;
-    playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : 0;
+    const landingLift = spawnEffect.paint(player, time, reducedMotion.matches || Boolean(trial || experiment));
+    playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : landingLift;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
     for (const [id, { mesh, ground }] of Object.entries(pickupMeshes)) {
@@ -596,6 +598,8 @@ export function createScene(canvas, view, reducedMotion) {
 
   return {
     resize, render, project, targetAt, setWalkTarget, setGroundTrail, setStationLights, pickRingCar,
+    startSpawn: spawnEffect.start,
+    get spawnActive() { return spawnEffect.active; },
     projectTrafficControl(id) { return project(worldTraffic.controls[id]); },
     setExperiment(mode) { experiment = mode; }, setTrafficModel: worldTraffic.setModel,
   };
