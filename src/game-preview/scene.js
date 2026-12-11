@@ -1,9 +1,10 @@
 import {
   BoxGeometry, CircleGeometry, Color, ConeGeometry, DirectionalLight, Fog, Group,
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer,
+  Object3D, OrthographicCamera, RingGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { footprints, sites, spawn } from './world.js';
+import { crossing, shuttlePose } from './crosswalk.js';
 
 const colors = {
   sky: 0x122331, soil: 0x293e45, grass: 0x4a6459, paleGrass: 0x577663,
@@ -95,7 +96,43 @@ export function createScene(canvas, view, reducedMotion) {
     tile(colors.cream, x, 4.58, 0.31, 0.07, 0.075);
     tile(colors.cream, x, 8.14, 0.31, 0.07, 0.075);
   }
-  for (let i = 0; i < 5; i++) tile(colors.white, 9.5 + i * 0.27, 4.91, 0.13, 0.52, 0.081);
+  for (let i = -3; i <= 3; i++) {
+    tile(colors.white, crossing.x + i * 0.181, (crossing.north + crossing.south) / 2,
+      0.092, crossing.south - crossing.north, 0.084);
+  }
+
+  // Three outdoor models give the bench experiments a location in the district.
+  const ringPad = { x: sites.ring.x, z: 6.53 };
+  tile(colors.pavement, ringPad.x, 4.28, 1.05, 1.66, 0.07);
+  const outdoorRing = new Mesh(new RingGeometry(0.65, 1.35, 40), palette(colors.asphalt));
+  outdoorRing.rotation.x = -Math.PI / 2;
+  outdoorRing.position.set(ringPad.x, 0.084, ringPad.z);
+  scene.add(outdoorRing);
+  for (let i = 0; i < 11; i++) {
+    const angle = i * 2 * Math.PI / 11;
+    tile(colors.white, ringPad.x + Math.cos(angle) * 1.01, ringPad.z + Math.sin(angle) * 1.01, 0.09, 0.09, 0.09);
+  }
+  tile(colors.pavement, sites.fleet.x, 0.62, 1.03, 1.28, 0.07);
+  tile(colors.asphalt, sites.fleet.x, -1.75, 3.7, 0.78, 0.066);
+  tile(colors.asphalt, sites.fleet.x, -1.75, 0.84, 3.3, 0.071);
+  for (const z of [-2.95, -2.47, -0.96, -0.52]) tile(colors.white, sites.fleet.x, z, 0.042, 0.28, 0.078);
+  for (const x of [-5.78, -5.38, -3.61, -3.22]) tile(colors.white, x, -1.75, 0.31, 0.046, 0.078);
+  for (const [x, z, color] of [[-5, -1.16, colors.amber], [-3.99, -2.3, colors.mint]]) {
+    box(colors.black, x, 0.3, z, 0.07, 0.55, 0.08);
+    box(color, x, 0.6, z, 0.14, 0.12, 0.12, true);
+  }
+  for (let i = 0; i < 7; i++) tile(colors.lightTile, 10.18 + i * 0.42, 6.72 - i * 0.16, 0.21, 0.076, 0.083);
+  for (const [id, color] of [['ring', colors.amber], ['fleet', colors.amber], ['merge', colors.mint]]) {
+    const { x, z } = sites[id];
+    tile(colors.curb, x, z + 0.09, 0.63, 0.57, 0.083);
+    box(colors.darkTeal, x, 0.31, z + 0.09, 0.18, 0.53, 0.16);
+    box(color, x, 0.62, z + 0.09, 0.32, 0.13, 0.23, true);
+  }
+
+  const pole = { x: crossing.x + 0.64, z: 4.38 };
+  box(colors.curb, pole.x, 0.105, pole.z, 0.28, 0.16, 0.28);
+  box(colors.trim, pole.x, 0.67, pole.z, 0.088, 1.35, 0.094);
+  box(colors.black, pole.x, 1.34, pole.z, 0.31, 0.26, 0.23);
 
   const home = footprints.home;
   box(colors.cream, home.x, 1.08, home.z, home.width, 2.05, home.depth);
@@ -163,7 +200,7 @@ export function createScene(canvas, view, reducedMotion) {
   const planter = footprints.planter;
   box(colors.darkStone, planter.x, 0.21, planter.z, planter.width, 0.38, planter.depth);
   box(colors.darkGrass, planter.x, 0.4, planter.z, planter.width - 0.17, 0.08, planter.depth - 0.16);
-  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-7.8, 6.5, 1.2], [-4.65, 5.7, 0.86], [0.3, -0.95, 0.82]]) {
+  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-4.65, 6.65, 0.86], [0.3, -0.95, 0.82]]) {
     box(colors.trim, x, 0.6 * scale, z, 0.17 * scale, 1.2 * scale, 0.17 * scale);
     for (const [level, radius, height, color] of [[1.32, 0.79, 1.03, colors.darkGrass], [1.96, 0.59, 1.0, colors.paleGrass]]) {
       const layer = new Mesh(canopy, palette(color));
@@ -192,12 +229,9 @@ export function createScene(canvas, view, reducedMotion) {
     tile(i % 4 === 0 ? colors.moss : colors.paleGrass, x, z, 0.25, 0.13, 0.05);
   }
 
-  for (const [x, z, body] of [[5.06, 7.4, colors.amber], [13.55, 5.4, colors.mint]]) {
-    box(colors.black, x, 0.2, z, 0.7, 0.28, 0.47);
-    box(body, x, 0.33, z, 0.79, 0.24, 0.49);
-    box(colors.darkTeal, x - 0.08, 0.49, z, 0.36, 0.12, 0.37);
-    box(colors.white, x + 0.41, 0.33, z, 0.055, 0.07, 0.3);
-  }
+  box(colors.black, 12.63, 0.19, 6.4, 0.7, 0.28, 0.47);
+  box(colors.amber, 12.63, 0.32, 6.4, 0.79, 0.24, 0.49);
+  box(colors.darkTeal, 12.55, 0.46, 6.4, 0.36, 0.12, 0.37);
 
   const transform = new Object3D();
   for (const [material, instances] of batches) {
@@ -210,6 +244,31 @@ export function createScene(canvas, view, reducedMotion) {
     });
     scene.add(mesh);
   }
+
+  const lamp = new Mesh(cube, palette(0xeb7c69, true));
+  lamp.position.set(pole.x, 1.34, pole.z - 0.123);
+  lamp.scale.set(0.18, 0.115, 0.034);
+  scene.add(lamp);
+  const frontLamp = lamp.clone();
+  frontLamp.position.z = pole.z + 0.123;
+  scene.add(frontLamp);
+
+  const shuttle = new Group();
+  shadow(shuttle, 0, 0.08, 0, 0.36, 0.52);
+  function shuttlePart(color, x, y, z, w, h, d, glow = false) {
+    const mesh = new Mesh(cube, palette(color, glow));
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    shuttle.add(mesh);
+    return mesh;
+  }
+  shuttlePart(colors.black, 0, 0.2, 0, 0.55, 0.24, 0.88);
+  shuttlePart(colors.mint, 0, 0.34, 0, 0.59, 0.29, 0.91);
+  shuttlePart(colors.darkTeal, 0, 0.5, -0.08, 0.48, 0.15, 0.57);
+  shuttlePart(colors.white, -0.16, 0.36, 0.463, 0.11, 0.06, 0.03, true);
+  shuttlePart(colors.white, 0.16, 0.36, 0.463, 0.11, 0.06, 0.03, true);
+  const brakeLights = shuttlePart(0xab5c49, 0, 0.35, -0.465, 0.42, 0.06, 0.04);
+  scene.add(shuttle);
 
   function figure(coat, accent, robot = false) {
     const root = new Group();
@@ -274,13 +333,24 @@ export function createScene(canvas, view, reducedMotion) {
     renderer.setSize(width, height, false);
   }
 
-  function render(player, moving, dt, time) {
+  function render(player, moving, dt, time, signal) {
     playerActor.root.position.set(player.x, 0, player.z);
     playerActor.model.rotation.y = player.facing;
     const motion = !reducedMotion.matches && moving;
     playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : 0;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
+    if (signal) {
+      const pose = shuttlePose(signal);
+      shuttle.position.set(pose.x, 0, pose.z);
+      const turn = pose.angle - shuttle.rotation.y;
+      shuttle.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn))
+        * (reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-11 * dt));
+      const color = signal.phase === 'walk' ? colors.mint : signal.phase === 'requested' ? colors.amber : 0xeb7c69;
+      frontLamp.material = lamp.material = palette(color, true);
+      brakeLights.material = signal.phase !== 'idle' && signal.speed < 1.7
+        ? palette(0xf38064, true) : palette(0xab5c49);
+    }
     const handheld = width < 720;
     const targetX = handheld ? Math.max(-10.9, Math.min(11, player.x + 1.25)) : player.x * 0.25;
     const targetZ = handheld ? player.z - 0.9 : 0.65 + player.z * 0.18;

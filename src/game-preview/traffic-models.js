@@ -36,7 +36,9 @@ export function makeRing(smooth = false) {
     smooth,
     elapsed: 0,
     brakeUntil: 0,
+    brakedCar: 0,
     triggered: false,
+    assistUntil: 0,
     cars: Array.from({ length: ringCount }, (_, id) => ({
       id,
       position: id * ringSpacing,
@@ -47,26 +49,35 @@ export function makeRing(smooth = false) {
   };
 }
 
-export function brakeOnRing(model) {
-  if (model.triggered) return;
+export function brakeOnRing(model, id = 0) {
+  if (model.triggered) return false;
   model.triggered = true;
+  model.brakedCar = id;
   model.brakeUntil = model.elapsed + 1.65;
+  return true;
+}
+
+export function assistRing(model) {
+  if (!model.triggered || model.assistUntil > 0) return false;
+  model.assistUntil = model.elapsed + 4;
+  return true;
 }
 
 export function advanceRing(model, dt) {
   const { cars, nextSpeeds } = model;
   const braking = model.elapsed < model.brakeUntil;
+  const assist = model.elapsed < model.assistUntil;
   for (let i = 0; i < cars.length; i++) {
     const car = cars[i];
     const leader = cars[(i + 1) % cars.length];
     const second = cars[(i + 2) % cars.length];
     const gap = Math.max(0.25, wrap(leader.position - car.position) - carLength);
     let rate = followingAcceleration(car.speed, leader.speed, gap);
-    if (model.smooth) {
+    if (model.smooth || assist) {
       // The second leader provides an early preview of the disturbance.
-      rate += 0.3 * (second.speed - car.speed);
+      rate += (assist ? 0.52 : 0.3) * (second.speed - car.speed);
     }
-    if (braking && i === 0) rate = Math.min(rate, -3.65);
+    if (braking && i === model.brakedCar) rate = Math.min(rate, -3.65);
     const safeDistance = Math.max(0, gap - 0.35);
     nextSpeeds[i] = Math.min(Math.max(0, car.speed + clamp(rate, -5, 2) * dt), safeDistance / dt);
   }
@@ -117,6 +128,7 @@ export function makeRamp() {
     arrivalIndex: 0,
     launched: 0,
     merged: 0,
+    rollingMerges: 0,
     waiting: 0,
     requestUntil: 0,
     yielding: null,
@@ -127,7 +139,7 @@ export function makeRamp() {
 export function releaseRamp(model) {
   if (model.ramp || model.launched >= rampGoal) return false;
   model.launched++;
-  model.ramp = { progress: 0 };
+  model.ramp = { progress: 0, held: 0 };
   return true;
 }
 
@@ -177,12 +189,14 @@ export function advanceRamp(model, dt) {
   if (ramp.progress < 1) return;
   if (!rampGap(model).open) {
     model.waiting += dt;
+    ramp.held += dt;
     return;
   }
 
   model.mainline.push({ x: mergePoint, id: model.nextId++, merged: true });
   model.mainline.sort((a, b) => b.x - a.x);
   model.merged++;
+  if (ramp.held === 0) model.rollingMerges++;
   model.ramp = null;
   model.yielding = null;
   model.requestUntil = 0;

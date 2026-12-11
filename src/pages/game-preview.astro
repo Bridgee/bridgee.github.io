@@ -2,13 +2,10 @@
 import "../css/game/preview.css";
 import TrafficLab from "../components/TrafficLab.astro";
 import { projectCards } from "../data/content/projects.js";
+import { fieldTasks, sites } from "../game-preview/world.js";
 
 const mapProject = projectCards.find(project => "thumbnail" in project);
-const stops = [
-  { id: "home", name: "Home Base", number: "01" },
-  { id: "pixel", name: "Pixel", number: "·" },
-  { id: "lab", name: "Research Lab", number: "02" },
-];
+const stops = Object.entries(sites);
 ---
 <!doctype html>
 <html lang="en">
@@ -31,10 +28,11 @@ const stops = [
           <p>The 3D world could not start. The 2D world is ready to play.</p>
           <a class="preview-button" href="/game/">Open classic 2D</a>
         </div>
-        {stops.map(stop => (
-          <button type="button" class:list={["world-marker", `marker-${stop.id}`]} data-site={stop.id}
-            aria-label={stop.id === "pixel" ? "Talk to Pixel" : `Open ${stop.name}`} hidden>
-            <span class="marker-number" aria-hidden="true">{stop.number}</span>{stop.name}
+        {stops.map(([id, stop]) => (
+          <button type="button" class:list={["world-marker", `marker-${id}`]} data-site={id}
+            aria-label={id === "pixel" ? "Talk to Pixel" : id === "crossing" ? "Request WALK at the pedestrian signal" : `Open ${stop.name}`} hidden>
+            {"number" in stop && <span class="marker-number" aria-hidden="true">{stop.number}</span>}
+            <span data-marker-label>{stop.name}</span>
           </button>
         ))}
       </div>
@@ -49,11 +47,15 @@ const stops = [
       </header>
 
       <nav class="route-map" aria-label="Route stops">
-        {stops.map(stop => (
-          <button type="button" data-stop={stop.id} class:list={["route-stop", `stop-${stop.id}`]}>
-            <span class="stop-dot" aria-hidden="true"></span><span>{stop.name}</span>
+        {stops.filter(([, stop]) => "route" in stop).map(([id, stop]) => (
+          <button type="button" data-stop={id} class:list={["route-stop", `stop-${id}`]} aria-label={stop.name}>
+            <span class="stop-dot" aria-hidden="true"></span><span class="stop-long">{stop.name}</span>
+            <span class="stop-short" aria-hidden="true">{id === "home" ? "Home" : id === "lab" ? "Lab" : stop.name}</span>
           </button>
         ))}
+        <button type="button" id="open-field-log" class="route-stop field-log-link" aria-label="Open field log">
+          <span aria-hidden="true">Field log</span><span id="field-count" aria-hidden="true">0/4</span>
+        </button>
       </nav>
 
       <p id="desktop-controls" class="desktop-controls">
@@ -79,7 +81,7 @@ const stops = [
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close Home Base" autofocus>×</button></form>
       <p class="preview-eyebrow"><span class="signal-dot"></span> Starting point</p>
       <h2 id="home-title">Home Base</h2>
-      <p>Follow the lit path east to the Research Lab. Pixel is waiting by the planter halfway there.</p>
+      <p>Follow the lit path east to the Research Lab. The outdoor test pads branch off the path. Open the field log to see what you can try.</p>
       <form method="dialog"><button type="submit" class="preview-button">Back to the path <span aria-hidden="true">→</span></button></form>
     </dialog>
 
@@ -87,7 +89,7 @@ const stops = [
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close Pixel dialogue" autofocus>×</button></form>
       <p class="preview-eyebrow"><span class="signal-dot"></span> Lab assistant</p>
       <h2 id="pixel-title">Pixel</h2>
-      <p>At the lab, try braking one car on a ring road, coordinating an on-ramp merge, or keeping two crossing queues moving.</p>
+      <p>The test shuttle is running east of here. Find the pedestrian signal, request WALK, then follow the stripes while it waits.</p>
       <form method="dialog"><button type="submit" class="preview-button">Continue to the lab <span aria-hidden="true">→</span></button></form>
     </dialog>
 
@@ -131,6 +133,7 @@ const stops = [
       <div class="fleet-metrics">
         <span><output id="fleet-seconds" aria-live="off">30</output> s remaining</span>
         <span><output id="fleet-sent" aria-live="off">0</output> / 14 crossed</span>
+        <span><output id="fleet-pairs" aria-live="off">0</output> / 5 served on both lanes</span>
       </div>
       <div class="fleet-crossing" id="fleet-crossing" data-phase="a" aria-hidden="true">
         <div class="fleet-road fleet-road-a"></div>
@@ -150,6 +153,21 @@ const stops = [
       </div>
       <p id="fleet-feedback" class="fleet-feedback" role="status">Clear 14 vehicles in 30 seconds, with at least 5 from each lane.</p>
       <button type="button" id="fleet-start" class="preview-button">Start 30-second round</button>
+    </dialog>
+
+    <dialog id="dialog-field" class="preview-dialog" aria-labelledby="field-title">
+      <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close field log" autofocus>×</button></form>
+      <p class="preview-eyebrow"><span class="signal-dot"></span> Research district</p>
+      <h2 id="field-title">Field log</h2>
+      <ul class="field-list">
+        {Object.entries(fieldTasks).map(([id, task]) => (
+          <li data-field-task={id}>
+            <span class="field-check" aria-hidden="true">○</span>
+            <div><strong>{task.name}</strong><p>{task.detail}</p></div>
+            <span class="field-state">To do</span>
+          </li>
+        ))}
+      </ul>
     </dialog>
 
     <TrafficLab />

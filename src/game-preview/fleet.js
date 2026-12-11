@@ -7,10 +7,11 @@ const arrivalIntervals = {
   b: [2400, 1100, 1850, 1450],
 };
 
-export function connectFleet(dialog) {
+export function connectFleet(dialog, onGoal = () => {}) {
   const start = dialog.querySelector('#fleet-start');
   const seconds = dialog.querySelector('#fleet-seconds');
   const sent = dialog.querySelector('#fleet-sent');
+  const pairs = dialog.querySelector('#fleet-pairs');
   const feedback = dialog.querySelector('#fleet-feedback');
   const crossing = dialog.querySelector('#fleet-crossing');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,6 +34,8 @@ export function connectFleet(dialog) {
     const total = lanes.reduce((sum, lane) => sum + vehicles[lane].served, 0);
     if (seconds.textContent !== String(left)) seconds.textContent = left;
     if (sent.textContent !== String(total)) sent.textContent = total;
+    const balancedPairs = Math.min(...lanes.map(lane => vehicles[lane].served));
+    if (pairs.textContent !== String(balancedPairs)) pairs.textContent = balancedPairs;
 
     for (const lane of lanes) {
       const state = vehicles[lane];
@@ -74,6 +77,7 @@ export function connectFleet(dialog) {
       feedback.textContent = passed >= target && balanced
         ? `Goal met. ${passed} vehicles crossed, with both lanes served.`
         : `Round complete. ${passed} crossed. Aim for ${target} total, with at least ${eachLane} from each lane.`;
+      if (passed >= target && balanced) onGoal('fleet');
       for (const lane of lanes) controls[lane].button.disabled = true;
       start.hidden = false;
       start.textContent = 'Try again';

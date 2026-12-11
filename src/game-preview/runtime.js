@@ -1,4 +1,5 @@
-import { movePlayer, nearestSite, sites, spawn } from './world.js';
+import { advanceCrosswalk, makeCrosswalk, requestCrossing } from './crosswalk.js';
+import { fieldTasks, movePlayer, nearestSite, sites, spawn } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -26,6 +27,10 @@ export async function runPreview() {
   const trafficDialog = document.querySelector('#dialog-traffic');
   const experimentButtons = [...document.querySelectorAll('[data-experiment]')];
   const experimentError = document.querySelector('#experiment-load-error');
+  const fieldButton = document.querySelector('#open-field-log');
+  const fieldCount = document.querySelector('#field-count');
+  const signalMarker = view.querySelector('[data-site="crossing"]');
+  const signalLabel = signalMarker.querySelector('[data-marker-label]');
 
   const player = { ...spawn, facing: 0 };
   let current = nearestSite(player);
@@ -33,6 +38,7 @@ export async function runPreview() {
   let frame = 0;
   let previous = 0;
   let lastMove = 0;
+  let lastPaint = 0;
   let needsRender = true;
   let operational = true;
   let fleetReady = false;
@@ -42,10 +48,44 @@ export async function runPreview() {
   const keys = new Set();
   const pointers = new Map();
   const visited = new Set();
+  const completed = new Set();
+  const signal = makeCrosswalk();
+
+  function updateObjective() {
+    objective.textContent = completed.size === Object.keys(fieldTasks).length
+      ? 'Field log complete'
+      : visited.has('lab')
+        ? 'Explore the outdoor test pads and field log'
+        : visited.has('pixel')
+          ? 'Try the pedestrian signal on the way to the Lab'
+          : 'Follow the path to the Research Lab';
+  }
+
+  function markTask(id) {
+    if (!fieldTasks[id] || completed.has(id)) return;
+    completed.add(id);
+    const task = document.querySelector(`[data-field-task="${id}"]`);
+    task.classList.add('is-complete');
+    task.querySelector('.field-check').textContent = '✓';
+    task.querySelector('.field-state').textContent = 'Done';
+    const count = Object.keys(fieldTasks).length;
+    fieldCount.textContent = `${completed.size}/${count}`;
+    fieldButton.setAttribute('aria-label', `Open field log, ${completed.size} of ${count} complete`);
+    updateObjective();
+  }
+
+  function signalPrompt() {
+    if (signal.phase === 'requested') return 'Shuttle approaching. Wait for WALK.';
+    if (signal.phase === 'walk' && (!signal.cleared || !completed.has('crossing'))) return 'WALK. Cross the stripes.';
+    if (signal.cleared) return 'Crossing logged. The shuttle resumes when the lane is clear.';
+    return 'Request WALK at the pedestrian signal';
+  }
 
   function refreshPrompt() {
-    const prompt = current ? `Interact with ${sites[current].name}` : 'Walk toward a marker to interact';
-    hint.textContent = prompt;
+    const prompt = current === 'crossing' ? signalPrompt() : current
+      ? `Interact with ${sites[current].name}`
+      : 'Walk toward a marker to interact';
+    if (hint.textContent !== prompt) hint.textContent = prompt;
     action.setAttribute('aria-label', current ? prompt : 'Interact');
     action.dataset.ready = String(Boolean(current));
     for (const button of sceneMarkers) button.dataset.nearby = String(button.dataset.site === current);
@@ -78,18 +118,26 @@ export async function runPreview() {
     openPanel = panel;
     panel.showModal();
     if (id in sites) visited.add(id);
-    objective.textContent = visited.has('lab')
-      ? 'Research Lab reached'
-      : visited.has('pixel')
-        ? 'Continue east to the Research Lab'
-        : 'Follow the path to the Research Lab';
+    updateObjective();
     for (const stop of routeStops) {
       stop.classList.toggle('is-visited', visited.has(stop.dataset.stop));
     }
   }
 
   function interact() {
-    if (current && operational) openSite(current);
+    if (current && operational) activateSite(current);
+  }
+
+  function activateSite(id) {
+    if (id === 'crossing' && operational) {
+      requestCrossing(signal);
+      refreshPrompt();
+      needsRender = true;
+    } else if (id === 'ring' || id === 'fleet' || id === 'merge') {
+      startExperiment(id === 'merge' ? 'ramp' : id);
+    } else {
+      openSite(id);
+    }
   }
 
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -100,41 +148,46 @@ export async function runPreview() {
   }
 
   for (const marker of sceneMarkers) {
-    marker.addEventListener('click', () => openSite(marker.dataset.site));
+    marker.addEventListener('click', () => activateSite(marker.dataset.site));
   }
   for (const stop of routeStops) stop.addEventListener('click', () => openSite(stop.dataset.stop));
-  for (const button of experimentButtons) {
-    button.addEventListener('click', async () => {
-      if (loadingExperiment) return;
-      const lab = openPanel;
-      const scenario = button.dataset.experiment;
-      loadingExperiment = true;
-      button.disabled = true;
-      experimentError.hidden = true;
-      try {
-        if (scenario === 'fleet' && !fleetReady) {
-          const { connectFleet } = await import('./fleet.js');
-          connectFleet(fleetDialog);
-          fleetReady = true;
-        } else if (scenario !== 'fleet' && !showTrafficScenario) {
-          const { connectTraffic } = await import('./traffic-lab.js');
-          showTrafficScenario = connectTraffic(trafficDialog);
-        }
-      } catch (error) {
-        console.warn('The traffic experiment could not start.', error);
-        experimentError.hidden = false;
-        return;
-      } finally {
-        loadingExperiment = false;
-        button.disabled = false;
+  fieldButton.addEventListener('click', () => openSite('field'));
+
+  async function startExperiment(scenario, button) {
+    if (loadingExperiment) return;
+    const source = openPanel;
+    const sourceWasOpen = Boolean(source?.open);
+    loadingExperiment = true;
+    if (button) button.disabled = true;
+    experimentError.hidden = true;
+    try {
+      if (scenario === 'fleet' && !fleetReady) {
+        const { connectFleet } = await import('./fleet.js');
+        connectFleet(fleetDialog, markTask);
+        fleetReady = true;
+      } else if (scenario !== 'fleet' && !showTrafficScenario) {
+        const { connectTraffic } = await import('./traffic-lab.js');
+        showTrafficScenario = connectTraffic(trafficDialog, markTask);
       }
-      if (openPanel !== lab || !lab?.open) return;
-      lastExperiment = button;
-      lab.close();
-      openPanel = null;
-      openSite(scenario === 'fleet' ? 'fleet' : 'traffic');
-      if (scenario !== 'fleet') showTrafficScenario(scenario);
-    });
+    } catch (error) {
+      console.warn('The traffic experiment could not start.', error);
+      if (sourceWasOpen) experimentError.hidden = false;
+      else hint.textContent = 'The experiment could not load. Try the marker again.';
+      return;
+    } finally {
+      loadingExperiment = false;
+      if (button) button.disabled = false;
+    }
+    if (sourceWasOpen ? (openPanel !== source || !source.open) : openPanel?.open) return;
+    lastExperiment = button ?? experimentButtons.find(entry => entry.dataset.experiment === scenario);
+    if (sourceWasOpen) source.close();
+    openPanel = null;
+    openSite(scenario === 'fleet' ? 'fleet' : 'traffic');
+    if (scenario !== 'fleet') showTrafficScenario(scenario);
+  }
+
+  for (const button of experimentButtons) {
+    button.addEventListener('click', () => startExperiment(button.dataset.experiment, button));
   }
   trafficDialog.querySelector('[data-back-to-lab]').addEventListener('click', () => {
     trafficDialog.close();
@@ -229,6 +282,11 @@ export async function runPreview() {
         button.style.top = `${Math.round(y)}px`;
       }
     }
+    const label = signal.phase === 'requested' ? 'Waiting for WALK' : signal.phase === 'walk'
+      ? (signal.remaining > 0 ? `WALK · ${Math.ceil(signal.remaining)} s` : 'Clear the crossing')
+      : 'Pedestrian signal';
+    if (signalLabel.textContent !== label) signalLabel.textContent = label;
+    if (signalMarker.dataset.phase !== signal.phase) signalMarker.dataset.phase = signal.phase;
   }
 
   function animate(now) {
@@ -244,16 +302,30 @@ export async function runPreview() {
       if (moving) lastMove = now;
       updateInteraction();
     }
-    if (needsRender || now - lastMove < 650) {
-      graphics.render(player, moving, elapsed, now / 1000);
+    if (!openPanel?.open) {
+      const phase = signal.phase;
+      const wasCleared = signal.cleared;
+      advanceCrosswalk(signal, player, elapsed, !reducedMotion.matches);
+      if (signal.cleared && !wasCleared) markTask('crossing');
+      if (phase !== signal.phase || wasCleared !== signal.cleared) {
+        refreshPrompt();
+        needsRender = true;
+      }
+    }
+    const ambient = !openPanel?.open && (!reducedMotion.matches || signal.phase !== 'idle');
+    const interval = view.clientWidth < 760 ? 31 : 15;
+    if (needsRender || (now - lastPaint >= interval && (ambient || now - lastMove < 650))) {
+      const renderElapsed = lastPaint ? Math.min(0.1, (now - lastPaint) / 1000) : elapsed;
+      graphics.render(player, moving, renderElapsed, now / 1000, signal);
       paintMarkers();
       needsRender = false;
+      lastPaint = now;
     }
     frame = requestAnimationFrame(animate);
   }
 
   refreshPrompt();
-  graphics.render(player, false, 0, 0);
+  graphics.render(player, false, 0, 0, signal);
   paintMarkers();
   loading.hidden = true;
   frame = requestAnimationFrame(animate);

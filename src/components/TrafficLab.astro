@@ -19,15 +19,16 @@
     </div>
     <div class="traffic-controls">
       <button class="preview-button" id="traffic-brake" type="button">Brake one car <kbd>B</kbd></button>
+      <button class="preview-button secondary-action" id="traffic-assist" type="button" disabled>Speed assist <kbd>C</kbd></button>
       <button class="preview-button secondary-action" id="traffic-smoothing" type="button" aria-pressed="false">Smoother following</button>
     </div>
-    <p class="traffic-note">Slow means below 76% of the starting speed. Smoother following uses the speed of a second vehicle ahead.</p>
+    <p class="traffic-note">Tap a car to choose where the wave starts. Speed assist can calm the traffic once per round. Smoother following uses the speed of a second vehicle ahead throughout the round.</p>
     <a class="prototype-link" href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/" target="_blank" rel="noopener">Ring-road experiment <span aria-hidden="true">↗</span></a>
   </section>
 
   <section data-scenario="ramp" aria-label="Ramp merge controls and readings" hidden>
     <div class="traffic-metrics">
-      <div><output id="ramp-merged" aria-live="off">0</output><span>of 3 merged</span></div>
+      <div><output id="ramp-merged" aria-live="off">0</output><span>of 3 merged</span><span id="ramp-rolling">0 rolling</span></div>
       <div><output id="ramp-wait" aria-live="off">0.0</output><span>Wait at merge (s)</span></div>
       <div><output id="ramp-gap" aria-live="off">Occupied</output><span>Gap at merge</span></div>
     </div>
@@ -58,6 +59,7 @@
     border: 1px solid #516b61;
   }
   #traffic-canvas { display: block; width: 100%; height: clamp(9.8rem, 28dvh, 17.1rem); }
+  [data-mode="ring"] #traffic-canvas { cursor: crosshair; }
   .traffic-key {
     position: absolute;
     bottom: 0.4rem;
@@ -100,6 +102,7 @@
   .traffic-controls > button { flex: 1 1 auto; }
   .secondary-action { color: #f5e8c7; background: #263d41; border-color: #526e63; }
   .secondary-action[aria-pressed="true"], .secondary-action:hover:not(:disabled) { background: #a5e5bd; color: #17312a; }
+  .secondary-action[data-active="true"] { background: #34574d; color: #cfebca; border-color: #a5e5bd; opacity: 1; }
   .traffic-controls kbd { color: inherit; background: #516b6135; border-color: #516b6190; }
   .traffic-dialog .traffic-note { margin: 0.57rem 0 0; font-size: 0.72rem; }
   .traffic-dialog .prototype-link { margin-block: 0.05rem; min-height: 44px; }

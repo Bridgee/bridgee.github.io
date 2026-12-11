@@ -1,6 +1,7 @@
 import {
   BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, OrthographicCamera, RingGeometry, Scene, WebGLRenderer,
+  Vector3,
 } from 'three';
 import { mergePoint, rampGap, rampPose, ringPose } from './traffic-models.js';
 
@@ -21,6 +22,7 @@ export function makeTrafficStage(canvas) {
   scene.add(new HemisphereLight(0xdfedf8, 0x63594b, 1.95), daylight);
 
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 70);
+  const projected = new Vector3();
   const cube = new BoxGeometry(1, 1, 1);
   const materials = new Map();
   const circle = new CircleGeometry(1, 48);
@@ -148,7 +150,7 @@ export function makeTrafficStage(canvas) {
       model.cars.forEach((car, i) => {
         const pose = ringPose(car);
         const color = pose.slow ? palette.disturbed : palette.moving;
-        position(actors[i], pose, i === 0 && model.elapsed < model.brakeUntil ? palette.brake : color);
+        position(actors[i], pose, car.id === model.brakedCar && model.elapsed < model.brakeUntil ? palette.brake : color);
       });
     } else {
       gap.material.opacity = rampGap(model).open ? 0.28 : 0.035;
@@ -166,5 +168,23 @@ export function makeTrafficStage(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { resize, paint };
+  function pickRingCar(cars, clientX, clientY) {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    let nearest = null;
+    let limit = 24;
+    for (const car of cars) {
+      const pose = ringPose(car);
+      projected.set(pose.x, 0.43, pose.z).project(camera);
+      const x = left + (projected.x + 1) * width / 2;
+      const y = top + (1 - projected.y) * height / 2;
+      const distance = Math.hypot(x - clientX, y - clientY);
+      if (distance < limit) {
+        nearest = car.id;
+        limit = distance;
+      }
+    }
+    return nearest;
+  }
+
+  return { resize, paint, pickRingCar };
 }

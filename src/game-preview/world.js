@@ -3,9 +3,20 @@ export const bounds = { left: -14.4, right: 14.4, back: -7.4, front: 8.65 };
 export const spawn = { x: -9.7, z: 3.65 };
 
 export const sites = {
-  home: { x: -9.5, z: 1.05, labelX: -9.5, labelY: 3.7, labelZ: -0.25, radius: 3, name: 'Home Base' },
-  pixel: { x: -2.35, z: 2.35, labelX: -2.35, labelY: 1.85, labelZ: 2.35, radius: 2.05, name: 'Pixel' },
-  lab: { x: 8.55, z: 1.15, labelX: 8.55, labelY: 4.25, labelZ: -0.3, radius: 3.05, name: 'Research Lab' },
+  home: { x: -9.5, z: 1.05, labelX: -9.5, labelY: 3.7, labelZ: -0.25, radius: 3, name: 'Home Base', number: '01', route: true },
+  pixel: { x: -2.35, z: 2.35, labelX: -2.35, labelY: 1.85, labelZ: 2.35, radius: 2.05, name: 'Pixel', route: true },
+  lab: { x: 8.55, z: 1.15, labelX: 8.55, labelY: 4.25, labelZ: -0.3, radius: 3.05, name: 'Research Lab', number: '02', route: true },
+  ring: { x: -8.05, z: 5.16, labelX: -8.05, labelY: 1.3, labelZ: 5.95, radius: 1.55, name: 'Ring test pad' },
+  fleet: { x: -4.5, z: 0.02, labelX: -4.5, labelY: 1.65, labelZ: -1.5, radius: 1.5, name: 'Signal timing' },
+  merge: { x: 11.65, z: 4.38, labelX: 11.65, labelY: 1.3, labelZ: 6.2, radius: 1.42, name: 'Merge pad' },
+  crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 1.44, labelZ: 4.8, radius: 1.26, name: 'Pedestrian signal' },
+};
+
+export const fieldTasks = {
+  crossing: { name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
+  ring: { name: 'Trace a shock wave', detail: 'Brake once at the ring pad and watch three following vehicles slow.' },
+  ramp: { name: 'Coordinate a merge', detail: 'Get three ramp vehicles onto the mainline at the merge pad.' },
+  fleet: { name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
 };
 
 export const footprints = {

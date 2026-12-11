@@ -1,12 +1,12 @@
 import {
-  advanceRamp, advanceRing, brakeOnRing, makeRamp, makeRing, rampGap, rampGoal,
+  advanceRamp, advanceRing, assistRing, brakeOnRing, makeRamp, makeRing, rampGap, rampGoal,
   releaseRamp, ringQueues, toggleGapRequest,
 } from './traffic-models.js';
 import { makeTrafficStage } from './traffic-stage.js';
 
 const fixedStep = 1 / 40;
 
-export function connectTraffic(dialog) {
+export function connectTraffic(dialog, onGoal = () => {}) {
   const node = selector => dialog.querySelector(selector);
   const canvas = node('#traffic-canvas');
   const fallback = node('#traffic-visual-fallback');
@@ -18,6 +18,7 @@ export function connectTraffic(dialog) {
   const pause = node('#traffic-pause');
   const reset = node('#traffic-reset');
   const brake = node('#traffic-brake');
+  const assist = node('#traffic-assist');
   const smoothing = node('#traffic-smoothing');
   const release = node('#traffic-release');
   const request = node('#traffic-request');
@@ -25,6 +26,7 @@ export function connectTraffic(dialog) {
   const ringSlow = node('#ring-slow');
   const ringReach = node('#ring-reach');
   const rampMerged = node('#ramp-merged');
+  const rampRolling = node('#ramp-rolling');
   const rampWait = node('#ramp-wait');
   const rampWindow = node('#ramp-gap');
 
@@ -35,6 +37,7 @@ export function connectTraffic(dialog) {
   let frame = 0;
   let previous = null;
   let remainder = 0;
+  let ringLogged = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function setText(element, value) {
@@ -58,11 +61,14 @@ export function connectTraffic(dialog) {
       setText(ringSlow, queues.slow);
       setText(ringReach, queues.reached);
       brake.disabled = model.triggered;
+      assist.disabled = !model.triggered || model.assistUntil > 0;
+      assist.dataset.active = String(model.elapsed < model.assistUntil);
       setPressed(smoothing, model.smooth);
     } else {
       const pending = model.requestUntil > model.elapsed;
       const gap = rampGap(model);
       setText(rampMerged, model.merged);
+      setText(rampRolling, `${model.rollingMerges} rolling`);
       setText(rampWait, model.waiting.toFixed(1));
       setText(rampWindow, gap.open ? 'Open' : 'Occupied');
       rampWindow.dataset.open = String(gap.open);
@@ -76,17 +82,26 @@ export function connectTraffic(dialog) {
   function step() {
     if (mode === 'ring') {
       advanceRing(model, fixedStep);
+      if (!ringLogged && model.reached.size >= 4) {
+        ringLogged = true;
+        onGoal('ring');
+      }
       return;
     }
 
     const before = model.merged;
+    const rollingBefore = model.rollingMerges;
     const waiting = Boolean(model.ramp && model.ramp.progress >= 1);
     const wasYielding = model.yielding !== null;
     advanceRamp(model, fixedStep);
     if (model.merged > before) {
-      setText(readout, model.merged === rampGoal
-        ? 'All three vehicles merged. Reset to try the same traffic without requesting a gap.'
-        : `Vehicle ${model.merged} merged. Release the next ramp vehicle when ready.`);
+      if (model.merged === rampGoal) {
+        onGoal('ramp');
+        setText(readout, `All three vehicles merged. ${model.rollingMerges} merged without stopping. Reset for another run.`);
+      } else {
+        const result = model.rollingMerges > rollingBefore ? 'Rolling merge' : 'Merged after waiting';
+        setText(readout, `${result}. Release the next ramp vehicle when ready.`);
+      }
     } else if (!waiting && model.ramp?.progress >= 1) {
       setText(readout, 'The ramp vehicle is waiting at the merge point for an open gap.');
     } else if (!wasYielding && model.yielding !== null) {
@@ -114,8 +129,9 @@ export function connectTraffic(dialog) {
     model = mode === 'ring' ? makeRing(smooth) : makeRamp();
     previous = null;
     remainder = 0;
+    ringLogged = false;
     setText(readout, mode === 'ring'
-      ? (smooth ? 'Smoother following is on. Brake one car to repeat the same disturbance.' : 'Brake one car, then follow the orange cluster upstream.')
+      ? (smooth ? 'Smoother following is on. Brake a car to start a new trial.' : 'Tap a car or use B, then follow the orange cluster upstream.')
       : 'Release a ramp vehicle to approach the merge. Request a gap to ask a mainline vehicle to yield.');
     redraw();
     updateReadouts();
@@ -127,11 +143,16 @@ export function connectTraffic(dialog) {
     updateReadouts();
   }
 
-  function applyBrake() {
-    if (mode !== 'ring' || model.triggered) return;
-    brakeOnRing(model);
+  function applyBrake(id = 0) {
+    if (mode !== 'ring' || !brakeOnRing(model, id)) return;
     setPaused(false);
-    setText(readout, 'Brake applied. Cars move clockwise, and the leading edge of the slowdown spreads upstream.');
+    setText(readout, `Car ${id + 1} braked. Watch for cars slowing upstream, then try Speed assist.`);
+  }
+
+  function pulseAssist() {
+    if (mode !== 'ring' || !assistRing(model)) return;
+    setPaused(false);
+    setText(readout, 'Speed assist is on for four seconds. Watch how the orange cluster changes.');
   }
 
   function launch() {
@@ -147,7 +168,13 @@ export function connectTraffic(dialog) {
     setText(readout, model.requestUntil > model.elapsed ? 'Gap requested from the next approaching mainline vehicle.' : 'Gap request canceled.');
   }
 
-  brake.addEventListener('click', applyBrake);
+  brake.addEventListener('click', () => applyBrake());
+  assist.addEventListener('click', pulseAssist);
+  canvas.addEventListener('click', event => {
+    if (mode !== 'ring' || model.triggered) return;
+    const id = stage?.pickRingCar(model.cars, event.clientX, event.clientY);
+    if (id != null) applyBrake(id);
+  });
   release.addEventListener('click', launch);
   request.addEventListener('click', askForGap);
   smoothing.addEventListener('click', () => restart(!model.smooth));
@@ -157,6 +184,7 @@ export function connectTraffic(dialog) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     const key = event.key.toLowerCase();
     if (mode === 'ring' && key === 'b') applyBrake();
+    else if (mode === 'ring' && key === 'c') pulseAssist();
     else if (mode === 'ramp' && key === 'r') launch();
     else if (mode === 'ramp' && key === 'g') askForGap();
     else return;
