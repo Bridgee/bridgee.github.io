@@ -4,7 +4,7 @@ import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { fieldTasks, movePlayer, nearestSite, sites, walkingRoute } from './world.js';
+import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -45,9 +45,11 @@ export async function runPreview() {
   const mapButton = document.querySelector('#open-district-map');
   const mapPlayers = [...document.querySelectorAll('[data-map-player]')];
   const mapRoutes = [...document.querySelectorAll('[data-map-route]')];
+  const mapWalks = [...document.querySelectorAll('[data-map-walk]')];
   const mapSites = [...document.querySelectorAll('[data-map-site]')];
   const directory = document.querySelector('#dialog-district');
   const clearWaypoint = document.querySelector('#clear-waypoint');
+  const walkToPin = document.querySelector('#walk-to-pin');
   const nextTaskButton = document.querySelector('#pin-next-task');
   const finishedLog = document.querySelector('#field-log-complete');
   const saveStatus = document.querySelector('#save-status');
@@ -92,6 +94,9 @@ export async function runPreview() {
   let waypoint = null;
   let waypointOrigin;
   let waypointRoute = [];
+  let graphics;
+  let walk = null;
+  let groundPress = null;
   let trial = null;
   let trialOrigin = null;
   let saveTimer = 0;
@@ -155,6 +160,7 @@ export async function runPreview() {
     for (const marker of sceneMarkers) marker.classList.toggle('is-pinned', marker.dataset.site === waypoint);
     for (const marker of mapSites) marker.classList.toggle('is-pinned', marker.dataset.mapSite === waypoint);
     clearWaypoint.hidden = waypoint === null;
+    walkToPin.hidden = waypoint === null;
     updateObjective();
     refreshPrompt();
     if (save) scheduleProgressSave();
@@ -204,7 +210,10 @@ export async function runPreview() {
       ? `Interact with ${site.name}`
       : 'Walk toward a marker to interact';
     let guidance = prompt;
-    if (waypoint && waypoint !== current) {
+    if (walk) {
+      guidance = 'Walking to destination';
+      for (const route of mapRoutes) route.removeAttribute('points');
+    } else if (waypoint && waypoint !== current) {
       if (!waypointOrigin || Math.hypot(player.x - waypointOrigin.x, player.z - waypointOrigin.z) > 0.62) {
         waypointRoute = walkingRoute(player, sites[waypoint]);
         waypointOrigin = { x: player.x, z: player.z };
@@ -220,11 +229,12 @@ export async function runPreview() {
       for (const route of mapRoutes) route.removeAttribute('points');
     }
     if (hint.textContent !== guidance) hint.textContent = guidance;
-    const hasAction = Boolean(current && (!waypoint || waypoint === current) && (current !== 'crossing' || signal.phase === 'idle'));
+    const hasAction = Boolean(walk || (current && (!waypoint || waypoint === current) && (current !== 'crossing' || signal.phase === 'idle')));
     nearbyAction.hidden = !hasAction;
     walkingHint.hidden = hasAction;
     const promptDisplay = hasAction ? nearbyAction : walkingHint;
-    if (promptDisplay.textContent !== guidance) promptDisplay.textContent = guidance;
+    const displayText = walk ? 'Stop walking' : guidance;
+    if (promptDisplay.textContent !== displayText) promptDisplay.textContent = displayText;
     action.setAttribute('aria-label', current ? prompt : 'Interact');
     action.dataset.ready = String(Boolean(current));
     for (const button of sceneMarkers) button.dataset.nearby = String(button.dataset.site === current);
@@ -236,8 +246,38 @@ export async function runPreview() {
     for (const button of buttons) button.classList.remove('is-pressed');
   }
 
+  function startWalking(destination) {
+    if (!graphics || !operational || trial || worldPaused()) return;
+    const route = destination ? walkingRoute(player, destination) : [];
+    if (!route.length) {
+      showGameNotification('Choose an open spot on the ground.', { duration: 1700 });
+      return;
+    }
+    if (Math.hypot(destination.x - player.x, destination.z - player.z) < 0.16) {
+      stopWalking();
+      return;
+    }
+    walk = { points: route, next: 0 };
+    graphics.setWalkTarget(destination);
+    view.focus({ preventScroll: true });
+    paintWalkRoute();
+    refreshPrompt();
+    needsRender = true;
+  }
+
+  function stopWalking() {
+    if (!walk) return;
+    walk = null;
+    waypointOrigin = null;
+    graphics.setWalkTarget(null);
+    paintWalkRoute();
+    refreshPrompt();
+    needsRender = true;
+  }
+
   function revealFallback() {
     if (trial) leaveTrial();
+    stopWalking();
     operational = false;
     cancelAnimationFrame(frame);
     clearInput();
@@ -250,6 +290,7 @@ export async function runPreview() {
     for (const button of pinButtons) button.disabled = true;
     for (const button of directory.querySelectorAll('[data-waypoint]')) button.disabled = true;
     nextTaskButton.disabled = true;
+    walkToPin.disabled = true;
   }
 
   function openSite(id) {
@@ -257,6 +298,7 @@ export async function runPreview() {
     const panel = document.getElementById(`dialog-${id}`);
     if (!panel) return;
 
+    stopWalking();
     clearInput();
     openPanel = panel;
     panel.showModal();
@@ -278,6 +320,7 @@ export async function runPreview() {
   }
 
   function activateSite(id, opener = document.activeElement) {
+    stopWalking();
     const site = sites[id];
     if (site.area || site.npc) {
       clearInput();
@@ -355,6 +398,11 @@ export async function runPreview() {
     pinDestination(null);
     document.querySelector('#open-field-from-map').focus();
   });
+  walkToPin.addEventListener('click', () => {
+    const destination = sites[waypoint];
+    closeAndWalk();
+    startWalking(destination);
+  });
 
   resetOpen.addEventListener('click', () => {
     resetConfirmation.hidden = false;
@@ -378,7 +426,10 @@ export async function runPreview() {
   });
   window.addEventListener('pagehide', flushProgressSave);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) flushProgressSave();
+    if (document.hidden) {
+      stopWalking();
+      flushProgressSave();
+    }
   });
   directory.addEventListener('click', event => {
     const button = event.target.closest('[data-visit], [data-waypoint]');
@@ -523,7 +574,6 @@ export async function runPreview() {
   pinDestination(restored.pin?.site ?? null, restored.pin?.task ?? null, false);
   paintMapPosition();
 
-  let graphics;
   try {
     const { createScene } = await import('./scene.js');
     graphics = createScene(canvas, view, reducedMotion);
@@ -537,6 +587,19 @@ export async function runPreview() {
     event.preventDefault();
     revealFallback();
   });
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    groundPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (groundPress?.id !== event.pointerId) return;
+    const { x, y } = groundPress;
+    groundPress = null;
+    if (keys.size || pointers.size || trial || worldPaused()) return;
+    if (Math.hypot(event.clientX - x, event.clientY - y) <= 12) startWalking(graphics.groundAt(event.clientX, event.clientY));
+  });
+  canvas.addEventListener('pointercancel', () => { groundPress = null; });
+  canvas.addEventListener('pointerleave', () => { groundPress = null; });
   function measureMarkerExclusions() {
     excludedRects = markerExclusions.map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height);
   }
@@ -554,7 +617,7 @@ export async function runPreview() {
     if (next !== current) {
       current = next;
       refreshPrompt();
-    } else if (waypoint) refreshPrompt();
+    } else if (waypoint && !walk) refreshPrompt();
   }
 
   function worldPaused() {
@@ -567,6 +630,7 @@ export async function runPreview() {
       drive(direction === 'up', direction === 'down', duration);
       return;
     }
+    stopWalking();
     const [x, z] = vectors[direction];
     if (movePlayer(player, x, z, duration, content.walkSpeed)) scheduleProgressSave();
     updateInteraction();
@@ -590,9 +654,15 @@ export async function runPreview() {
     if (trial && key === 'escape') {
       event.preventDefault();
       leaveTrial();
+    } else if (walk && key === 'escape') {
+      event.preventDefault();
+      stopWalking();
     } else if (keyboard[key]) {
       event.preventDefault();
-      if (!event.repeat) keys.add(key);
+      if (!event.repeat) {
+        stopWalking();
+        keys.add(key);
+      }
     } else if (!trial && (key === 'e' || (key === ' ' && !event.target.closest?.('button, a')))) {
       event.preventDefault();
       if (!event.repeat) interact();
@@ -601,12 +671,18 @@ export async function runPreview() {
   window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
   window.addEventListener('blur', clearInput);
   action.addEventListener('click', () => interact(action));
-  nearbyAction.addEventListener('click', () => interact(nearbyAction));
+  nearbyAction.addEventListener('click', () => {
+    if (walk) {
+      stopWalking();
+      view.focus({ preventScroll: true });
+    } else interact(nearbyAction);
+  });
 
   for (const button of buttons) {
     const direction = button.dataset.direction;
     button.addEventListener('pointerdown', event => {
       if (event.button !== 0 || worldPaused()) return;
+      stopWalking();
       pointers.set(event.pointerId, { direction, time: performance.now(), applied: 0 });
       button.setPointerCapture(event.pointerId);
       button.classList.add('is-pressed');
@@ -662,6 +738,16 @@ export async function runPreview() {
       marker.setAttribute('cx', x);
       marker.setAttribute('cy', z);
     }
+    if (walk) paintWalkRoute();
+  }
+
+  function paintWalkRoute() {
+    if (!walk) {
+      for (const path of mapWalks) path.removeAttribute('points');
+      return;
+    }
+    const points = [player, ...walk.points.slice(walk.next)].map(point => `${point.x.toFixed(3)},${point.z.toFixed(3)}`).join(' ');
+    for (const path of mapWalks) path.setAttribute('points', points);
   }
 
   function animate(now) {
@@ -675,7 +761,7 @@ export async function runPreview() {
       shownBoost = boost;
     }
     let moving = false;
-    if (!worldPaused() && (trial || keys.size || pointers.size)) {
+    if (!worldPaused() && (trial || walk || keys.size || pointers.size)) {
       const pressed = new Set([...keys].map(key => keyboard[key]));
       for (const pointer of pointers.values()) {
         pressed.add(pointer.direction);
@@ -683,10 +769,15 @@ export async function runPreview() {
       }
       if (trial) {
         drive(pressed.has('up'), pressed.has('down'), elapsed);
-      } else if (pressed.size) {
-        const x = Number(pressed.has('right')) - Number(pressed.has('left'));
-        const z = Number(pressed.has('down')) - Number(pressed.has('up'));
-        moving = movePlayer(player, x, z, elapsed, content.walkSpeed);
+      } else {
+        if (walk) {
+          moving = followWalkingRoute(player, walk, content.walkSpeed * elapsed);
+          if (walk.next === walk.points.length) stopWalking();
+        } else {
+          const x = Number(pressed.has('right')) - Number(pressed.has('left'));
+          const z = Number(pressed.has('down')) - Number(pressed.has('up'));
+          moving = movePlayer(player, x, z, elapsed, content.walkSpeed);
+        }
         if (moving) {
           lastMove = now;
           scheduleProgressSave();

@@ -52,14 +52,14 @@ export const fieldTasks = {
 };
 
 export const footprints = {
-  home: { x: -9.45, z: -2.35, width: 5.5, depth: 3.75 },
-  lab: { x: 8.55, z: -2.55, width: 7.3, depth: 4.35 },
-  annex: { x: 12.6, z: -3.05, width: 1.9, depth: 2.85 },
-  planter: { x: 0.15, z: -0.95, width: 3.15, depth: 1.3 },
-  gallery: { x: 16, z: -5.22, width: 4.55, depth: 3.04 },
-  music: { x: -15.3, z: 5.29, width: 4.1, depth: 3.35 },
-  about: { x: 16.4, z: 3.1, width: 4.1, depth: 2.6 },
-  contact: { x: -4.55, z: 8.53, width: 3.5, depth: 2.15 },
+  home: { x: -9.45, z: -2.35, width: 5.5, depth: 3.75, height: 2.45 },
+  lab: { x: 8.55, z: -2.55, width: 7.3, depth: 4.35, height: 2.6 },
+  annex: { x: 12.6, z: -3.05, width: 1.9, depth: 2.85, height: 1.95 },
+  planter: { x: 0.15, z: -0.95, width: 3.15, depth: 1.3, height: 0.43 },
+  gallery: { x: 16, z: -5.22, width: 4.55, depth: 3.04, height: 2.42 },
+  music: { x: -15.3, z: 5.29, width: 4.1, depth: 3.35, height: 2.28 },
+  about: { x: 16.4, z: 3.1, width: 4.1, depth: 2.6, height: 2.1 },
+  contact: { x: -4.55, z: 8.53, width: 3.5, depth: 2.15, height: 1.84 },
 };
 
 const span = { x: bounds.right - bounds.left, z: bounds.front - bounds.back };
@@ -81,15 +81,46 @@ export function canOccupy(x, z) {
     );
 }
 
-function clearPath(from, to) {
-  const steps = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.3);
-  for (let i = 1; i <= steps; i++) {
-    if (!canOccupy(from.x + (to.x - from.x) * i / steps, from.z + (to.z - from.z) * i / steps)) return false;
+function crossesObstacle(from, to, obstacle) {
+  let enter = 0;
+  let exit = 1;
+  for (const axis of ['x', 'z']) {
+    const halfSize = (axis === 'x' ? obstacle.width : obstacle.depth) / 2 + playerRadius;
+    const min = obstacle[axis] - halfSize;
+    const max = obstacle[axis] + halfSize;
+    const delta = to[axis] - from[axis];
+    if (delta === 0) {
+      if (from[axis] <= min || from[axis] >= max) return false;
+      continue;
+    }
+    const near = (min - from[axis]) / delta;
+    const far = (max - from[axis]) / delta;
+    enter = Math.max(enter, Math.min(near, far));
+    exit = Math.min(exit, Math.max(near, far));
+    if (enter >= exit) return false;
   }
   return true;
 }
 
+function clearPath(from, to) {
+  return canOccupy(to.x, to.z) && obstacles.every(obstacle => !crossesObstacle(from, to, obstacle));
+}
+
+function smoothRoute(from, points) {
+  const route = [];
+  let anchor = from;
+  for (let next = 0; next < points.length;) {
+    const visible = points.findLastIndex((point, index) => index >= next && clearPath(anchor, point));
+    const index = Math.max(next, visible);
+    anchor = points[index];
+    route.push(anchor);
+    next = index + 1;
+  }
+  return route;
+}
+
 export function walkingRoute(from, to) {
+  if (!canOccupy(to.x, to.z)) return [];
   if (clearPath(from, to)) return [to];
   const columns = Math.ceil(span.x);
   const rows = Math.ceil(span.z);
@@ -113,9 +144,7 @@ export function walkingRoute(from, to) {
     if (Math.hypot(to.x - origin.x, to.z - origin.z) < 2 && clearPath(origin, to)) {
       const route = [to];
       for (let start = cell; start !== null; start = parent.get(start)) route.push(point(start));
-      route.reverse();
-      const first = route.findLastIndex(step => clearPath(from, step));
-      return route.slice(Math.max(0, first));
+      return smoothRoute(from, route.reverse());
     }
     const column = cell % columns;
     const neighbors = [cell - columns, cell + columns];
@@ -128,6 +157,28 @@ export function walkingRoute(from, to) {
     }
   }
   return [];
+}
+
+export function followWalkingRoute(player, walk, distance) {
+  const { x, z } = player;
+  while (distance > 0 && walk.next < walk.points.length) {
+    const target = walk.points[walk.next];
+    const dx = target.x - player.x;
+    const dz = target.z - player.z;
+    const remaining = Math.hypot(dx, dz);
+    if (remaining <= distance) {
+      player.x = target.x;
+      player.z = target.z;
+      walk.next++;
+      distance -= remaining;
+    } else {
+      player.x += dx * distance / remaining;
+      player.z += dz * distance / remaining;
+      distance = 0;
+    }
+    if (remaining > 0) player.facing = Math.atan2(dx, dz);
+  }
+  return player.x !== x || player.z !== z;
 }
 
 export function movePlayer(player, inputX, inputZ, elapsed, speed = 5.1) {

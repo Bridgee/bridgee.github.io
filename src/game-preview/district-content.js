@@ -66,7 +66,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
       showUtility('Player stats', `<dl><div><dt>Level</dt><dd>${player.level}</dd></div><div><dt>XP</dt><dd>${player.xp}/${player.xpToNextLevel}</dd></div><div><dt>Achievements</dt><dd>${getAchievements()}</dd></div><div><dt>Places visited</dt><dd>${visitedAreas.size}/${Object.keys(gameData.areas).length}</dd></div><div><dt>Items collected</dt><dd>${collectedItems.size}/${gameData.collectibles.length}</dd></div></dl>`);
     } else if (action === 'show-controls') {
       event.stopPropagation();
-      showUtility('Controls', '<dl><div><dt>Move</dt><dd>WASD, arrow keys, or the direction pad</dd></div><div><dt>Interact / continue</dt><dd>Space, E, or Interact. You can also select a marker.</dd></div><div><dt>Close</dt><dd>Escape or the Close button</dd></div></dl>');
+      showUtility('Controls', '<dl><div><dt>Move</dt><dd>Click or tap the ground to walk there. Use WASD, arrows, or the direction pad to take over.</dd></div><div><dt>Interact / continue</dt><dd>Space, E, or Interact. You can also select a marker.</dd></div><div><dt>Cancel / close</dt><dd>Escape, Stop walking, or the Close button</dd></div></dl>');
     } else if (action === 'copy-email') {
       event.stopPropagation();
       const email = personal.contact.email;

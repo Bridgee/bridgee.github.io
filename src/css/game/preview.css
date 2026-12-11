@@ -56,7 +56,10 @@ button:focus-visible, a:focus-visible {
 
 .world-view, #world-canvas, .world-vignette { position: absolute; inset: 0; }
 .world-view { overflow: hidden; }
-#world-canvas { display: block; width: 100%; height: 100%; }
+#world-canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+@media (pointer: fine) {
+  .preview-shell:not([data-driving]) #world-canvas { cursor: crosshair; }
+}
 .world-vignette {
   pointer-events: none;
   background: linear-gradient(0deg, #0c1923d9, transparent 26%, transparent 67%, #0c19238c),
@@ -171,6 +174,7 @@ button:focus-visible, a:focus-visible {
 .minimap-building { fill: #42665d; }
 .minimap-fence { fill: #8b9d94; }
 [data-map-route] { fill: none; stroke: var(--amber); stroke-width: 0.46; stroke-linejoin: round; }
+[data-map-walk] { fill: none; stroke: #bef2d9; stroke-width: 0.52; stroke-linecap: round; stroke-linejoin: round; }
 .minimap-dot { fill: var(--muted); }
 .minimap-person { fill: var(--mint); }
 .minimap-station { fill: #e3a586; stroke: #193234; stroke-width: 0.21; }
@@ -191,6 +195,7 @@ button:focus-visible, a:focus-visible {
 .district-legend span::before { content: ""; inline-size: 0.45rem; block-size: 0.45rem; background: var(--legend-mark); }
 [data-legend="player"] { --legend-mark: var(--ink); }
 [data-legend="pin"] { --legend-mark: var(--amber); }
+[data-legend="walking"] { --legend-mark: #bef2d9; }
 [data-legend="station"] { --legend-mark: #e3a586; }
 [data-legend="done"] { --legend-mark: var(--mint); }
 .district-directory .district-save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; margin-top: 0.7rem; }

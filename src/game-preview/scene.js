@@ -1,7 +1,7 @@
 import {
-  BoxGeometry, CircleGeometry, Color, ConeGeometry, DirectionalLight, Fog, Group,
+  Box3, BoxGeometry, CircleGeometry, Color, ConeGeometry, DirectionalLight, Fog, Group,
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, OrthographicCamera, RingGeometry, Scene, Vector3, WebGLRenderer,
+  Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { bounds, districtFences, footprints, sites, spawn } from './world.js';
 import { crossing, shuttlePose, shuttleStop } from './crosswalk.js';
@@ -39,6 +39,15 @@ export function createScene(canvas, view, reducedMotion) {
   });
   const projectPoint = new Vector3();
   const focus = new Vector3();
+  const picker = new Raycaster();
+  const pickCoordinates = new Vector2();
+  const pickedGround = new Vector3();
+  const pickedWall = new Vector3();
+  const walkPlane = new Plane(new Vector3(0, 1, 0), -0.079);
+  const pickBlockers = [...Object.values(footprints), ...districtFences].map(box => new Box3(
+    new Vector3(box.x - box.width / 2, 0, box.z - box.depth / 2),
+    new Vector3(box.x + box.width / 2, box.height ?? 0.56, box.z + box.depth / 2),
+  ));
   let width = 1;
   let height = 1;
 
@@ -220,13 +229,13 @@ export function createScene(canvas, view, reducedMotion) {
   box(colors.curb, annex.x, 1.91, annex.z, annex.width + 0.18, 0.13, annex.depth + 0.23);
   box(colors.glass, annex.x, 1.03, annex.z + annex.depth / 2 + 0.025, 1.28, 0.63, 0.055);
 
-  for (const [id, wall, roof, accent, height] of [
-    ['gallery', 0x827681, 0x494654, 0xbeb3da, 2.42],
-    ['music', 0x8c5b49, 0x4f4148, 0xf4b76b, 2.28],
-    ['about', 0x617e76, 0x344c52, 0xa0d6a9, 2.1],
-    ['contact', 0x697485, 0x404e5c, 0xa1bdd0, 1.84],
+  for (const [id, wall, roof, accent] of [
+    ['gallery', 0x827681, 0x494654, 0xbeb3da],
+    ['music', 0x8c5b49, 0x4f4148, 0xf4b76b],
+    ['about', 0x617e76, 0x344c52, 0xa0d6a9],
+    ['contact', 0x697485, 0x404e5c, 0xa1bdd0],
   ]) {
-    const { x, z, width: w, depth: d } = footprints[id];
+    const { x, z, width: w, depth: d, height } = footprints[id];
     const front = z + d / 2;
     tile(colors.lightTile, x, front + 0.58, w + 0.52, 1.28, 0.083);
     box(wall, x, height / 2, z, w, height, d);
@@ -394,6 +403,10 @@ export function createScene(canvas, view, reducedMotion) {
   let footstepIndex = 0;
   const pedestrian = figure(0xba7a57, colors.cream);
   pedestrian.root.visible = false;
+  const walkMarker = new Mesh(new RingGeometry(0.26, 0.39, 16), new MeshBasicMaterial({ color: colors.mint }));
+  walkMarker.rotation.x = -Math.PI / 2;
+  walkMarker.visible = false;
+  scene.add(walkMarker);
 
   function resize() {
     width = view.clientWidth;
@@ -414,6 +427,7 @@ export function createScene(canvas, view, reducedMotion) {
     playerActor.root.visible = !trial;
     playerActor.root.position.set(player.x, 0, player.z);
     playerActor.model.rotation.y = player.facing;
+    if (walkMarker.visible) walkMarker.scale.setScalar(reducedMotion.matches ? 1 : 1 + Math.sin(time * 5) * 0.13);
     const motion = !reducedMotion.matches && moving;
     playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : 0;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
@@ -478,8 +492,23 @@ export function createScene(canvas, view, reducedMotion) {
     return { x: (projectPoint.x * 0.5 + 0.5) * width, y: (0.5 - projectPoint.y * 0.5) * height };
   }
 
+  function groundAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    pickCoordinates.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
+    picker.setFromCamera(pickCoordinates, camera);
+    if (!picker.ray.intersectPlane(walkPlane, pickedGround)) return null;
+    const blocked = pickBlockers.some(box => picker.ray.intersectBox(box, pickedWall) && pickedWall.y > pickedGround.y);
+    return blocked ? null : { x: pickedGround.x, z: pickedGround.z };
+  }
+
+  function setWalkTarget(point) {
+    walkMarker.visible = Boolean(point);
+    if (point) walkMarker.position.set(point.x, 0.113, point.z);
+  }
+
   resize();
   focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
-  return { resize, render, project };
+  return { resize, render, project, groundAt, setWalkTarget };
 }

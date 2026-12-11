@@ -86,7 +86,7 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
       </aside>
 
       <p id="desktop-controls" class="desktop-controls">
-        <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> move <span aria-hidden="true">·</span> <kbd>Space</kbd> interact
+        Click ground or use <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> <span aria-hidden="true">·</span> <kbd>Space</kbd> interact
       </p>
       <p id="drive-controls" class="desktop-controls" hidden><kbd>W</kbd> / <kbd>↑</kbd> accelerate <span aria-hidden="true">·</span> <kbd>S</kbd> / <kbd>↓</kbd> brake</p>
 
@@ -167,11 +167,12 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
       <div class="district-map-panel">
         <DistrictMap expanded />
         <div class="district-legend" aria-label="Map legend">
-          <span data-legend="player">You</span><span data-legend="pin">Pinned route</span>
+          <span data-legend="player">You</span><span data-legend="pin">Pinned route</span><span data-legend="walking">Walking</span>
           <span data-legend="station">Station</span><span data-legend="done">Done</span>
         </div>
         <div class="district-map-actions">
           <button type="button" id="open-field-from-map" class="pin-task">Field log</button>
+          <button type="button" id="walk-to-pin" class="pin-task" hidden>Walk to pin</button>
           <button type="button" id="clear-waypoint" class="pin-task" hidden>Clear route</button>
         </div>
       </div>
