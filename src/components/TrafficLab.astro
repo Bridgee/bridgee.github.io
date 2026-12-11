@@ -22,6 +22,7 @@
       <button class="preview-button secondary-action" id="traffic-assist" type="button" disabled>Speed assist <kbd>C</kbd></button>
       <button class="preview-button secondary-action" id="traffic-smoothing" type="button" aria-pressed="false">Smoother following</button>
     </div>
+    <p class="traffic-comparison" id="ring-comparison">A 12-second run records how far the slowdown travels. Compare both settings from the same car.</p>
     <p class="traffic-note">Tap a car to choose where the wave starts. Speed assist can calm the traffic once per round. Smoother following uses the speed of a second vehicle ahead throughout the round.</p>
     <a class="prototype-link" href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/" target="_blank" rel="noopener">Ring-road experiment <span aria-hidden="true">↗</span></a>
   </section>
@@ -36,6 +37,7 @@
       <button class="preview-button" id="traffic-release" type="button">Release ramp car <kbd>R</kbd></button>
       <button class="preview-button secondary-action" id="traffic-request" type="button" aria-pressed="false">Request gap <kbd>G</kbd></button>
     </div>
+    <p class="traffic-comparison" id="ramp-best" hidden></p>
     <p class="traffic-note">The ramp car waits if there is too little room. Requesting a gap slows an approaching mainline car and can briefly queue the cars behind it.</p>
     <a class="prototype-link" href="/projects/cooperative-driving-automation/">Related ramp-merging research <span aria-hidden="true">→</span></a>
   </section>
@@ -105,6 +107,7 @@
   .secondary-action[data-active="true"] { background: #34574d; color: #cfebca; border-color: #a5e5bd; opacity: 1; }
   .traffic-controls kbd { color: inherit; background: #516b6135; border-color: #516b6190; }
   .traffic-dialog .traffic-note { margin: 0.57rem 0 0; font-size: 0.72rem; }
+  .traffic-dialog .traffic-comparison { margin: 0.6rem 0 0; color: var(--mint); font-size: 0.72rem; }
   .traffic-dialog .prototype-link { margin-block: 0.05rem; min-height: 44px; }
   .traffic-dialog .traffic-status {
     margin: 0 0 0.59rem;

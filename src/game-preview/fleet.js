@@ -13,6 +13,7 @@ export function connectFleet(dialog, onGoal = () => {}) {
   const sent = dialog.querySelector('#fleet-sent');
   const pairs = dialog.querySelector('#fleet-pairs');
   const feedback = dialog.querySelector('#fleet-feedback');
+  const bestResult = dialog.querySelector('#fleet-best');
   const crossing = dialog.querySelector('#fleet-crossing');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const controls = Object.fromEntries(lanes.map(lane => [lane, {
@@ -28,6 +29,7 @@ export function connectFleet(dialog, onGoal = () => {}) {
   let phase = 'a';
   let vehicles = {};
   let running = false;
+  let best = 0;
 
   function paint(now) {
     const left = Math.ceil(Math.max(0, deadline - now) / 1000);
@@ -48,6 +50,8 @@ export function connectFleet(dialog, onGoal = () => {}) {
       }
       const green = String(lane === phase);
       if (button.getAttribute('aria-pressed') !== green) button.setAttribute('aria-pressed', green);
+      const waitingLevel = String(state.waiting >= 5);
+      if (button.dataset.queueHigh !== waitingLevel) button.dataset.queueHigh = waitingLevel;
     }
     if (crossing.dataset.phase !== phase) crossing.dataset.phase = phase;
   }
@@ -77,7 +81,12 @@ export function connectFleet(dialog, onGoal = () => {}) {
       feedback.textContent = passed >= target && balanced
         ? `Goal met. ${passed} vehicles crossed, with both lanes served.`
         : `Round complete. ${passed} crossed. Aim for ${target} total, with at least ${eachLane} from each lane.`;
-      if (passed >= target && balanced) onGoal('fleet');
+      if (passed >= target && balanced) {
+        onGoal('fleet');
+        best = Math.max(best, passed);
+        bestResult.hidden = false;
+        bestResult.textContent = `Best balanced run this session · ${best} vehicles`;
+      }
       for (const lane of lanes) controls[lane].button.disabled = true;
       start.hidden = false;
       start.textContent = 'Try again';

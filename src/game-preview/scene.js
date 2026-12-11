@@ -3,7 +3,7 @@ import {
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, RingGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three';
-import { footprints, sites, spawn } from './world.js';
+import { bounds, districtFences, footprints, sites, spawn } from './world.js';
 import { crossing, shuttlePose, shuttleStop } from './crosswalk.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
 
@@ -66,6 +66,7 @@ export function createScene(canvas, view, reducedMotion) {
     shape.rotation.x = -Math.PI / 2;
     shape.scale.set(w, d, 1);
     parent.add(shape);
+    return shape;
   }
 
   function tile(color, x, z, w, d, height = 0.04) {
@@ -73,16 +74,20 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   tile(colors.soil, 0, 0, 320, 320, 0.005);
-  box(colors.darkStone, 0, -0.34, 0.15, 31.2, 0.68, 18.3);
-  tile(colors.grass, 0, 0.15, 30.6, 17.9, 0.032);
+  const groundWidth = bounds.right - bounds.left + 0.85;
+  const groundDepth = bounds.front - bounds.back + 0.85;
+  const groundX = (bounds.right + bounds.left) / 2;
+  const groundZ = (bounds.front + bounds.back) / 2;
+  box(colors.darkStone, groundX, -0.34, groundZ, groundWidth + 0.4, 0.68, groundDepth + 0.4);
+  tile(colors.grass, groundX, groundZ, groundWidth, groundDepth, 0.032);
   for (const [x, z, w, d] of [[-10, -5.8, 8, 3], [0, -4.9, 7, 5], [11, -6.5, 6, 2], [-9, 6, 8, 3.1]]) {
     tile(colors.darkGrass, x, z, w, d, 0.038);
   }
 
   // The light walkway connects both entrances with one continuous, readable route.
-  tile(colors.moss, 0, 2.5, 29.7, 3.35, 0.06);
-  tile(colors.pavement, 0, 2.5, 29.7, 2.94, 0.075);
-  for (let x = -13.45; x < 14.5; x += 1.12) {
+  tile(colors.moss, 0, 2.5, 37.5, 3.35, 0.06);
+  tile(colors.pavement, 0, 2.5, 37.5, 2.94, 0.075);
+  for (let x = -18.2; x < 18.7; x += 1.12) {
     tile(colors.lightTile, x, 3.47, 1.06, 0.34, 0.081);
     tile(colors.lightTile, x, 1.52, 1.06, 0.31, 0.081);
   }
@@ -91,6 +96,9 @@ export function createScene(canvas, view, reducedMotion) {
     shadow(scene, x + 0.28, 0.098, z + 0.24, width * 0.65, depth * 0.65);
   }
   tile(colors.pavement, -12.95, -0.85, 1.25, 4.6, 0.068);
+  for (const [x, z, w, d] of [[3.2, -2.65, 1.7, 9.9], [14.45, -1.5, 1.45, 7.8], [-12.8, 6.1, 1.5, 7.15], [-7.4, 9.8, 10.2, 1.5], [16.3, 4.95, 2.55, 1.58]]) {
+    tile(colors.pavement, x, z, w, d, 0.067);
+  }
   tile(colors.asphalt, 9.25, 6.36, 10, 3.78, 0.064);
   tile(colors.teal, 9.25, 6.36, 5.95, 1.84, 0.07);
   for (let x = 4.65; x < 14.2; x += 0.55) {
@@ -212,6 +220,36 @@ export function createScene(canvas, view, reducedMotion) {
   box(colors.curb, annex.x, 1.91, annex.z, annex.width + 0.18, 0.13, annex.depth + 0.23);
   box(colors.glass, annex.x, 1.03, annex.z + annex.depth / 2 + 0.025, 1.28, 0.63, 0.055);
 
+  for (const [id, wall, roof, accent, height] of [
+    ['gallery', 0x827681, 0x494654, 0xbeb3da, 2.42],
+    ['music', 0x8c5b49, 0x4f4148, 0xf4b76b, 2.28],
+    ['about', 0x617e76, 0x344c52, 0xa0d6a9, 2.1],
+    ['contact', 0x697485, 0x404e5c, 0xa1bdd0, 1.84],
+  ]) {
+    const { x, z, width: w, depth: d } = footprints[id];
+    const front = z + d / 2;
+    tile(colors.lightTile, x, front + 0.58, w + 0.52, 1.28, 0.083);
+    box(wall, x, height / 2, z, w, height, d);
+    box(roof, x, 0.22, z, w + 0.09, 0.35, d + 0.11);
+    box(roof, x, height, z, w + 0.35, 0.26, d + 0.3);
+    box(accent, x, height - 0.32, front + 0.085, w - 0.25, 0.075, 0.08, true);
+    box(roof, x, 0.78, front + 0.095, 0.92, 1.43, 0.18);
+    box(accent, x, 1.0, front + 0.207, 0.66, 0.44, 0.038, true);
+    for (const offset of [-w * 0.32, w * 0.32]) {
+      box(roof, x + offset, 1.15, front + 0.055, 0.73, 0.74, 0.12);
+      box(accent, x + offset, 1.15, front + 0.131, 0.54, 0.56, 0.042, true);
+    }
+  }
+
+  for (const [id, accent] of [['papers', 0xc8c1a5], ['projects', colors.mint], ['news', colors.amber]]) {
+    const { x, z } = sites[id];
+    tile(colors.lightTile, x, z - 0.25, 1.43, 1.04, 0.084);
+    box(colors.trim, x, 0.62, z - 0.62, 0.13, 1.1, 0.18);
+    box(colors.trim, x, 1.02, z - 0.62, 1.18, 0.78, 0.17);
+    box(accent, x, 1.02, z - 0.516, 0.97, 0.59, 0.04);
+    for (const y of [0.89, 1.02, 1.15]) box(colors.trim, x, y, z - 0.48, 0.64, 0.028, 0.015);
+  }
+
   const planter = footprints.planter;
   box(colors.darkStone, planter.x, 0.21, planter.z, planter.width, 0.38, planter.depth);
   box(colors.darkGrass, planter.x, 0.4, planter.z, planter.width - 0.17, 0.08, planter.depth - 0.16);
@@ -233,10 +271,12 @@ export function createScene(canvas, view, reducedMotion) {
     box(colors.amber, x, 1.46, 0.72, 0.24, 0.25, 0.24, true);
     box(colors.trim, x, 1.61, 0.72, 0.3, 0.08, 0.3);
   }
-  for (let i = 0; i < 19; i++) {
-    const x = -13.6 + i * 1.49;
-    box(colors.stone, x, 0.28, -6.78, 0.15, 0.55, 0.15);
-    if (i < 18) box(colors.stone, x + 0.745, 0.4, -6.78, 1.49, 0.07, 0.075);
+  for (const { x, z, width: w, depth: d } of districtFences) {
+    const horizontal = w > d;
+    for (const sign of [-1, 1]) {
+      box(colors.stone, x + (horizontal ? sign * w / 2 : 0), 0.29, z + (horizontal ? 0 : sign * d / 2), 0.15, 0.56, 0.15);
+    }
+    for (const y of [0.2, 0.43]) box(colors.stone, x, y, z, horizontal ? w : 0.105, 0.075, horizontal ? 0.105 : d);
   }
   for (let i = 0; i < 29; i++) {
     const x = -14.1 + i * 1.01;
@@ -329,11 +369,31 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   const playerActor = figure(0x4a8682, colors.cream);
-  const npcActor = figure(0x657f6c, colors.mint, true);
+  for (const [id, site] of Object.entries(sites)) {
+    if (!site.npc) continue;
+    const actor = figure(site.color, id === 'pixel' ? colors.mint : colors.cream, id === 'pixel');
+    actor.root.position.set(site.x, 0, site.z);
+    actor.model.rotation.y = 0.38;
+  }
+  const pickupMeshes = Object.fromEntries(Object.entries(sites).filter(([, site]) => site.item).map(([id, site]) => {
+    const color = site.item.type === 'powerup' ? 0x9dd9f6 : site.item.type === 'achievement' ? colors.amber : colors.mint;
+    const mesh = new Mesh(cube, palette(color, true));
+    mesh.position.set(site.x, 0.54, site.z);
+    mesh.rotation.z = Math.PI * 0.25;
+    mesh.scale.set(0.27, 0.28, 0.27);
+    scene.add(mesh);
+    return [id, { mesh, ground: shadow(scene, site.x, 0.043, site.z, 0.32, 0.27) }];
+  }));
+  const footsteps = Array.from({ length: 7 }, () => {
+    const mesh = new Mesh(cube, palette(colors.cream));
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, until: 0 };
+  });
+  let nextStep = 0;
+  let footstepIndex = 0;
   const pedestrian = figure(0xba7a57, colors.cream);
   pedestrian.root.visible = false;
-  npcActor.root.position.set(sites.pixel.x, 0, sites.pixel.z);
-  npcActor.model.rotation.y = 0.38;
 
   function resize() {
     width = view.clientWidth;
@@ -350,7 +410,7 @@ export function createScene(canvas, view, reducedMotion) {
     renderer.setSize(width, height, false);
   }
 
-  function render(player, moving, dt, time, signal, trial = null) {
+  function render(player, moving, dt, time, signal, trial = null, collected = new Set()) {
     playerActor.root.visible = !trial;
     playerActor.root.position.set(player.x, 0, player.z);
     playerActor.model.rotation.y = player.facing;
@@ -358,6 +418,23 @@ export function createScene(canvas, view, reducedMotion) {
     playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : 0;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
+    for (const [id, { mesh, ground }] of Object.entries(pickupMeshes)) {
+      ground.visible = mesh.visible = !collected.has(id);
+      mesh.position.y = reducedMotion.matches ? 0.54 : 0.54 + Math.sin(time * 2 + mesh.position.x) * 0.12;
+      mesh.rotation.y = reducedMotion.matches ? 0 : time * 1.5;
+    }
+    if (motion && time >= nextStep) {
+      const footstep = footsteps[footstepIndex];
+      const side = footstepIndex % 2 ? 1 : -1;
+      footstep.mesh.position.set(player.x + Math.cos(player.facing) * 0.14 * side, 0.1, player.z - Math.sin(player.facing) * 0.14 * side);
+      footstep.until = time + 0.4;
+      footstepIndex = (footstepIndex + 1) % footsteps.length;
+      nextStep = time + 0.13;
+    }
+    for (const { mesh, until } of footsteps) {
+      mesh.visible = !trial && !reducedMotion.matches && time < until;
+      if (mesh.visible) mesh.scale.setScalar((until - time) * 0.34);
+    }
     const pose = shuttlePose(trial ?? signal);
     shuttle.position.set(pose.x, 0, pose.z);
     const turn = pose.angle - shuttle.rotation.y;
@@ -380,9 +457,9 @@ export function createScene(canvas, view, reducedMotion) {
     const handheld = width < 720;
     const lookAhead = 0.84;
     const targetX = trial ? pose.x + Math.sin(shuttle.rotation.y) * lookAhead
-      : handheld ? Math.max(-10.9, Math.min(11, player.x + 1.25)) : player.x * 0.25;
+      : handheld ? player.x + 1.25 : player.x * 0.62;
     const targetZ = trial ? pose.z + Math.cos(shuttle.rotation.y) * lookAhead
-      : handheld ? player.z - 0.9 : 0.65 + player.z * 0.18;
+      : handheld ? player.z - 0.9 : 0.65 + player.z * 0.68;
     const easing = reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-6 * dt);
     focus.x += (targetX - focus.x) * easing;
     focus.z += (targetZ - focus.z) * easing;
@@ -402,7 +479,7 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   resize();
-  focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.25, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.18);
+  focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
   return { resize, render, project };
 }

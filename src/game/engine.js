@@ -61,7 +61,7 @@ export function setCurrentInteraction(interaction) {
 }
 
 // Initialize DOM references
-function initDOMReferences() {
+export function initDOMReferences() {
     gameWorld = document.getElementById('game-world');
     playerElement = document.getElementById('player');
     playerSprite = playerElement?.querySelector('.player-sprite');

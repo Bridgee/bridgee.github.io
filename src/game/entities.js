@@ -94,6 +94,7 @@ const ACHIEVEMENTS = {
 
 // Track unlocked achievements
 let unlockedAchievements = new Set();
+let boostTimeout;
 
 // Collect item
 export function collectItem(item) {
@@ -114,7 +115,8 @@ export function collectItem(item) {
         }
     } else if (type === 'powerup') {
         player.speed = 8;
-        setTimeout(() => { player.speed = 6; }, 8000); // Reduced from 10s to 8s, reset to 6 not 5
+        clearTimeout(boostTimeout);
+        boostTimeout = setTimeout(() => { player.speed = gameData.player.speed; }, 8000);
         gainXP(ACHIEVEMENTS.SPEED_DEMON.xp);
         if (!unlockedAchievements.has('SPEED_DEMON')) {
             unlockAchievement('SPEED_DEMON');

@@ -5,6 +5,7 @@ import {
 import { makeTrafficStage } from './traffic-stage.js';
 
 const fixedStep = 1 / 40;
+const comparisonSeconds = 12;
 
 export function connectTraffic(dialog, onGoal = () => {}) {
   const node = selector => dialog.querySelector(selector);
@@ -25,10 +26,12 @@ export function connectTraffic(dialog, onGoal = () => {}) {
   const ringSpeed = node('#ring-mean');
   const ringSlow = node('#ring-slow');
   const ringReach = node('#ring-reach');
+  const comparison = node('#ring-comparison');
   const rampMerged = node('#ramp-merged');
   const rampRolling = node('#ramp-rolling');
   const rampWait = node('#ramp-wait');
   const rampWindow = node('#ramp-gap');
+  const rampBest = node('#ramp-best');
 
   let stage;
   let mode = 'ring';
@@ -38,6 +41,9 @@ export function connectTraffic(dialog, onGoal = () => {}) {
   let previous = null;
   let remainder = 0;
   let ringLogged = false;
+  let ringRun;
+  let bestMerge;
+  const ringResults = new Map();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function setText(element, value) {
@@ -52,6 +58,25 @@ export function connectTraffic(dialog, onGoal = () => {}) {
 
   function redraw() {
     stage?.paint(mode, model);
+  }
+
+  function updateComparison() {
+    if (!ringRun || ringRun.assisted) return;
+    const remaining = Math.max(0, Math.ceil(comparisonSeconds - (model.elapsed - ringRun.started)));
+    if (remaining > 0) {
+      setText(comparison, `Car ${ringRun.car + 1} · ${remaining} s left in comparison round`);
+      return;
+    }
+    const count = model.reached.size;
+    const key = `${ringRun.car}:${model.smooth}`;
+    ringResults.set(key, count);
+    const other = ringResults.get(`${ringRun.car}:${!model.smooth}`);
+    const result = model.smooth ? 'Smoother' : 'Standard';
+    const alternate = model.smooth ? 'standard' : 'smoother';
+    setText(comparison, other === undefined
+      ? `${result}: ${count} vehicles reached in 12 s. Try ${alternate} following from car ${ringRun.car + 1}.`
+      : `${result}: ${count} vehicles reached. ${alternate[0].toUpperCase()}${alternate.slice(1)}: ${other}. Same car and 12 s window.`);
+    ringRun = null;
   }
 
   function updateReadouts() {
@@ -82,6 +107,7 @@ export function connectTraffic(dialog, onGoal = () => {}) {
   function step() {
     if (mode === 'ring') {
       advanceRing(model, fixedStep);
+      updateComparison();
       if (!ringLogged && model.reached.size >= 4) {
         ringLogged = true;
         onGoal('ring');
@@ -97,6 +123,12 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     if (model.merged > before) {
       if (model.merged === rampGoal) {
         onGoal('ramp');
+        if (!bestMerge || model.rollingMerges > bestMerge.rolling
+          || (model.rollingMerges === bestMerge.rolling && model.waiting < bestMerge.wait)) {
+          bestMerge = { rolling: model.rollingMerges, wait: model.waiting };
+          rampBest.hidden = false;
+          setText(rampBest, `Best this session · ${bestMerge.rolling} rolling · ${bestMerge.wait.toFixed(1)} s total wait`);
+        }
         setText(readout, `All three vehicles merged. ${model.rollingMerges} merged without stopping. Reset for another run.`);
       } else {
         const result = model.rollingMerges > rollingBefore ? 'Rolling merge' : 'Merged after waiting';
@@ -130,6 +162,8 @@ export function connectTraffic(dialog, onGoal = () => {}) {
     previous = null;
     remainder = 0;
     ringLogged = false;
+    ringRun = null;
+    if (mode === 'ring') setText(comparison, 'A 12-second run records how far the slowdown travels. Compare both settings from the same car.');
     setText(readout, mode === 'ring'
       ? (smooth ? 'Smoother following is on. Brake a car to start a new trial.' : 'Tap a car or use B, then follow the orange cluster upstream.')
       : 'Release a ramp vehicle to approach the merge. Request a gap to ask a mainline vehicle to yield.');
@@ -146,12 +180,18 @@ export function connectTraffic(dialog, onGoal = () => {}) {
   function applyBrake(id = 0) {
     if (mode !== 'ring' || !brakeOnRing(model, id)) return;
     setPaused(false);
+    ringRun = { car: id, started: model.elapsed, assisted: false };
+    updateComparison();
     setText(readout, `Car ${id + 1} braked. Watch for cars slowing upstream, then try Speed assist.`);
   }
 
   function pulseAssist() {
     if (mode !== 'ring' || !assistRing(model)) return;
     setPaused(false);
+    if (ringRun) {
+      ringRun.assisted = true;
+      setText(comparison, 'Speed assist changed this run. Reset for a standard vs. smoother comparison.');
+    }
     setText(readout, 'Speed assist is on for four seconds. Watch how the orange cluster changes.');
   }
 
