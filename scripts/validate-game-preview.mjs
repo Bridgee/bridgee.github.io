@@ -13,6 +13,7 @@ assert.deepEqual(places.flatMap(site => site.area ?? []).sort(), Object.keys(gam
 assert.deepEqual(places.flatMap(site => site.npc ?? []).map(npc => npc.name).sort(), gameData.npcs.map(npc => npc.name).sort());
 assert.deepEqual(places.flatMap(site => site.item ?? []), gameData.collectibles);
 assert.equal(districtFences.length, gameData.fences.length);
+assert.ok(canOccupy(-16.17, 2.5), 'The Music Studio fence should leave the main walkway open');
 assert.deepEqual(readProgress(null).position, spawn);
 assert.ok(canOccupy(spawn.x, spawn.z));
 assert.equal(nearestSite(spawn), null, 'A new player should stand clear of doors and controls');

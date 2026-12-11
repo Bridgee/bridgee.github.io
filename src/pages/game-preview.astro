@@ -24,8 +24,7 @@ const directoryGroups = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="A local 2.5D Interactive Mode preview of the research district, its studios, boards, and hands-on traffic experiments." />
+    <meta name="description" content="Explore Bridge Zhao’s research district, studios, boards, and hands-on traffic experiments in Interactive Mode." />
     <meta name="theme-color" content="#121e28" />
     <title>Interactive Mode · Research District</title>
     <link rel="icon" href="/website_icon.png" />
@@ -45,7 +44,7 @@ const directoryGroups = [
         </div>
         {stops.map(([id, stop]) => (
           <button type="button" class:list={["world-marker", `marker-${id}`, { "marker-item": "item" in stop, "marker-npc": "npc" in stop }]} data-site={id}
-            aria-label={"npc" in stop ? `Talk to ${stop.name}` : "item" in stop ? stop.name : id === "crossing" ? "Request WALK at the pedestrian signal" : `Open ${stop.name}`} hidden>
+            aria-label={"npc" in stop ? `Talk to ${stop.name}` : "item" in stop ? stop.name : id === "crossing" ? "Request WALK at the pedestrian signal" : `Open ${stop.name}`} data-occluded>
             {"item" in stop ? <span aria-hidden="true">{stop.item.icon}</span> : <span data-marker-label>{stop.name}</span>}
           </button>
         ))}

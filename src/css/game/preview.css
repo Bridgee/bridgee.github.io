@@ -298,6 +298,7 @@ button:focus-visible, a:focus-visible {
   font: 700 0.69rem/1.3 var(--mono);
 }
 
+.world-marker[data-occluded] { visibility: hidden; }
 .world-marker:is(:hover, [data-pointed], [data-nearby="true"]) { border-color: var(--amber); color: var(--amber); }
 .world-marker.is-pinned { border-color: var(--amber); outline: 2px solid var(--amber); outline-offset: 2px; }
 .world-marker[data-nearby="true"], .world-marker.is-pinned { z-index: 2; }

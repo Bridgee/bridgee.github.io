@@ -13,11 +13,12 @@ export const musicWalkway = [-21.7, 5.8, -17.35, 5.8, 1.45];
 
 export const walkways = [
   [-27, 2.5, 29, 2.5, 2.94],
-  [3.2, 2.5, 3.2, -4.8, 1.7], [21, 2.5, 21, -5.4, 1.5],
-  [24, 2.5, 24, 5.3, 1.5], [27, 2.5, 27, -9.2, 1.5],
-  [27, -9.2, 31.2, -9.2, 1.45],
-  [-13.15, 2.5, -13.15, 10.35, 1.6], [-15.15, 10.35, -5.8, 10.35, 1.45],
-  [-5.8, 10.35, -5.8, 13.4, 1.45], [-21.7, 2.5, -21.7, 6.05, 1.45],
+  [3.2, 2.5, 3.2, -4.8, 1.7], [22.2, 2.5, 22.2, -4.8, 1.5],
+  [21, 2.5, 21, 5.725, 1.25], [20.375, 5.1, 24, 5.1, 1.25],
+  [27, 2.5, 27, -9.4, 1.5], [26.25, -8.65, 31.9, -8.65, 1.5],
+  [-13.15, 2.5, -13.15, 10.35, 1.6], [-15.9, 10.35, -9.825, 10.35, 1.45],
+  [-10.55, 9.625, -10.55, 13.525, 1.45], [-11.275, 12.8, -5.8, 12.8, 1.45],
+  [-18.8, 2.5, -18.8, 5.8, 1.45],
   musicWalkway, [-13.1, 2.5, -13.1, -9.025, 1.55],
   [-12.325, -8.25, -17.9, -8.25, 1.55],
   [-5.1, 2.5, -5.1, -2.65, 1.4],
@@ -46,8 +47,8 @@ export const sites = {
   lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, route: true }),
   ring: location(-15.15, 10.5, 'Ring road', { labelY: 1.62, radius: 1.55 }),
   fleet: location(-17.4, -8.25, 'Fleet coordination', { labelY: 1.62, radius: 1.5 }),
-  merge: location(31.2, -9.2, 'Ramp merging', { labelY: 1.62, radius: 1.55 }),
-  crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
+  merge: location(31.2, -8.45, 'Ramp merging', { labelY: 1.62, labelZ: -8.36, radius: 1.55 }),
+  crossing: location(7.4, 4.48, 'Pedestrian signal', { radius: 1.26, oppositeCurb: { x: 7.4, z: 6.25 } }),
   shuttle: location(3.85, 6.58, 'Shuttle trial', { labelY: 1.55, labelZ: 6.67, radius: 1.32 }),
   papers: area(-4, 4.75, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
   projects: area(-1.6, 4.75, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
@@ -104,7 +105,8 @@ const originalWidth = originalBounds.right - originalBounds.left;
 const originalDepth = originalBounds.front - originalBounds.back;
 export const districtFences = gameData.fences.map(fence => ({
   x: originalBounds.left + (fence.x + fence.width / 2) / gameData.world.width * originalWidth,
-  z: originalBounds.back + (fence.y + fence.height / 2) / gameData.world.height * originalDepth,
+  // Keep the Music Studio fence along the lawn instead of across the main sidewalk.
+  z: originalBounds.back + (fence.y + fence.height / 2) / gameData.world.height * originalDepth - (fence.x === 200 ? 2.02 : 0),
   width: fence.width / gameData.world.width * originalWidth,
   depth: fence.height / gameData.world.height * originalDepth,
 }));

@@ -4,7 +4,7 @@ import {
   Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { bounds, districtFences, footprints, musicWalkway, sites, trafficZones, walkways } from './world.js';
-import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
+import { crossing, crossingCue, crossingPoles, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
 import { drawPixels, makeCrossingScreens, makeGroundTrail, makeSpawnEffect, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
 import { buildWorldTraffic } from './world-traffic.js';
@@ -174,8 +174,7 @@ export function createScene(canvas, view, reducedMotion) {
     pickBox(id, x, 0.31, z + 0.09, 0.33, 0.58, 0.26);
   }
 
-  const poles = [{ x: crossing.x + 0.70, z: 4.36 }, { x: crossing.x - 0.77, z: 6.19 }];
-  for (const pole of poles) {
+  for (const pole of crossingPoles) {
     box(colors.curb, pole.x, 0.105, pole.z, 0.28, 0.16, 0.28);
     box(colors.trim, pole.x, 0.67, pole.z, 0.088, 1.35, 0.094);
     box(colors.black, pole.x, 1.31, pole.z, 0.75, 0.54, 0.23);
@@ -268,14 +267,10 @@ export function createScene(canvas, view, reducedMotion) {
   ]) {
     const { x, z, width: w, depth: d, height } = footprints[id];
     const front = z + d / 2;
-    if (id === 'music') {
-      const [, pathZ, , , pathWidth] = musicWalkway;
-      const start = front - 0.06;
-      const end = pathZ + pathWidth / 2;
-      paving(x, (start + end) / 2, w + 0.52, end - start);
-    } else {
-      tile(colors.lightTile, x, front + 0.58, w + 0.52, 1.28, 0.083);
-    }
+    const [, musicPathZ, , , musicPathWidth] = musicWalkway;
+    const start = front - 0.06;
+    const end = id === 'music' ? musicPathZ + musicPathWidth / 2 : front + 1.22;
+    paving(x, (start + end) / 2, w + 0.52, end - start);
     box(wall, x, height / 2, z, w, height, d);
     box(roof, x, 0.22, z, w + 0.09, 0.35, d + 0.11);
     box(roof, x, height, z, w + 0.35, 0.26, d + 0.3);
@@ -304,7 +299,7 @@ export function createScene(canvas, view, reducedMotion) {
   const planter = footprints.planter;
   box(colors.darkStone, planter.x, 0.21, planter.z, planter.width, 0.38, planter.depth);
   box(colors.darkGrass, planter.x, 0.4, planter.z, planter.width - 0.17, 0.08, planter.depth - 0.16);
-  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-6.5, 7.4, 0.86], [0.3, -0.95, 0.82], [-25, -4, 1.31], [-26, 8, 1.08], [-26.4, 15.45, 1.5], [-12, 15, 1.22], [-7, -12, 1.38], [19.6, -9, 1.22], [27.2, -5, 1.43], [29.4, 5.15, 1.2], [28, 17.0, 1.19], [18, 17.7, 1.45]]) {
+  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-14.6, 5.65, 0.84], [-11.25, 6.65, 1.2], [-6.5, 7.4, 0.86], [0.3, -0.95, 0.82], [-25, -4, 1.31], [-26, 8, 1.08], [-26.4, 15.45, 1.5], [-12.5, 15, 1.22], [-7, -12, 1.38], [19.6, -9, 1.22], [29.65, -4.8, 1.43], [29.4, 5.15, 1.2], [28, 17.0, 1.19], [18, 17.7, 1.45]]) {
     box(colors.trim, x, 0.6 * scale, z, 0.17 * scale, 1.2 * scale, 0.17 * scale);
     for (const [level, radius, height, color] of [[1.32, 0.79, 1.03, colors.darkGrass], [1.96, 0.59, 1.0, colors.paleGrass]]) {
       const layer = new Mesh(canopy, palette(color));
@@ -351,7 +346,7 @@ export function createScene(canvas, view, reducedMotion) {
     scene.add(mesh);
   }
 
-  const paintCrossing = makeCrossingScreens(scene, poles);
+  const paintCrossing = makeCrossingScreens(scene, crossingPoles);
   const setGroundTrail = makeGroundTrail(scene);
   const stationLamps = Object.fromEntries(stations.map(([id, color]) => {
     const { x, z } = sites[id];
@@ -532,11 +527,12 @@ export function createScene(canvas, view, reducedMotion) {
     const braking = trial ? trial.braking : (signal.yieldingToPlayer || signal.phase !== 'idle') && signal.speed < 1.7;
     brakeLights.material = braking ? palette(0xf38064, true) : palette(0xab5c49);
     const handheld = width < 720;
+    const hudClearance = height <= 330 ? 4 : width <= 365 ? 3.2 : 2.3;
     const lookAhead = 0.84;
     let targetX = trial ? pose.x + Math.sin(shuttle.rotation.y) * lookAhead
       : handheld ? player.x + 0.55 : player.x - Math.max(-3, Math.min(3, player.x * 0.23));
     let targetZ = trial ? pose.z + Math.cos(shuttle.rotation.y) * lookAhead
-      : handheld ? player.z - 0.9 : player.z * 0.88;
+      : handheld ? player.z - hudClearance : player.z * 0.88;
     let zoom = trial ? (height < 430 ? 1.9 : 1.28) : 1;
     if (experiment) {
       const zone = trafficZones[experiment];

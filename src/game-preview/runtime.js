@@ -1,4 +1,4 @@
-import { advanceCrosswalk, crossingCue, makeCrosswalk, requestCrossing, shuttleBlocksStep } from './crosswalk.js';
+import { advanceCrosswalk, crossingCue, crossingPoles, makeCrosswalk, requestCrossing, shuttleBlocksStep } from './crosswalk.js';
 import { connectDistrictContent } from './district-content.js';
 import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
@@ -21,6 +21,10 @@ const driveResults = {
   'missed-bay': ['You passed the parking bay', 'Slow down when PARK appears, then roll forward and stop inside the yellow outline.'],
 };
 
+function covers(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
 export async function runPreview() {
   const view = document.querySelector('#world-view');
   const shell = view.closest('main');
@@ -37,6 +41,7 @@ export async function runPreview() {
   const objective = document.querySelector('#route-objective');
   const sceneMarkers = [...view.querySelectorAll('[data-site]')];
   const markerById = Object.fromEntries(sceneMarkers.map(marker => [marker.dataset.site, marker]));
+  const markerSizes = new Map();
   const routeStops = [...document.querySelectorAll('[data-stop]')];
   const buttons = [...document.querySelectorAll('[data-direction]')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -322,7 +327,7 @@ export async function runPreview() {
     view.dataset.unavailable = 'true';
     document.querySelector('#movement-controls').hidden = true;
     document.querySelector('#desktop-controls').hidden = true;
-    for (const marker of sceneMarkers) marker.hidden = true;
+    for (const marker of sceneMarkers) marker.setAttribute('data-occluded', '');
     for (const button of pinButtons) button.disabled = true;
     for (const button of directory.querySelectorAll('[data-waypoint]')) button.disabled = true;
     nextTaskButton.disabled = true;
@@ -712,7 +717,13 @@ export async function runPreview() {
     setHoveredSite(null);
   });
   function measureMarkerExclusions() {
-    excludedRects = markerExclusions.map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+    const origin = view.getBoundingClientRect();
+    excludedRects = markerExclusions.map(element => element.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height)
+      .map(rect => ({
+        left: rect.left - origin.left, right: rect.right - origin.left,
+        top: rect.top - origin.top, bottom: rect.bottom - origin.top,
+      }));
   }
 
   new ResizeObserver(() => {
@@ -725,6 +736,11 @@ export async function runPreview() {
     measureMarkerExclusions();
     needsRender = true;
   }).observe(nearbyAction.parentElement);
+  const markerResize = new ResizeObserver(entries => {
+    for (const { target } of entries) markerSizes.delete(target);
+    needsRender = true;
+  });
+  for (const marker of sceneMarkers) if (marker.isConnected) markerResize.observe(marker);
   reducedMotion.addEventListener('change', () => { needsRender = true; });
 
   function updateInteraction() {
@@ -843,22 +859,10 @@ export async function runPreview() {
     const maxX = view.clientWidth;
     const maxY = view.clientHeight;
     const cue = crossingCue(signal);
-    for (const button of sceneMarkers) {
-      const site = sites[button.dataset.site];
-      const approach = site === sites.crossing ? siteApproach(site, player) : site;
-      const { x, y } = graphics.project(approach === site ? site : { labelX: approach.x, labelY: site.labelY, labelZ: approach.z });
-      const edge = site.item ? 24 : site.npc || site.area?.endsWith('-board') ? 43 : 65;
-      button.hidden = Boolean(trial) || collected.has(button.dataset.site)
-        || (site.item && Math.hypot(player.x - site.x, player.z - site.z) > 3.7)
-        || (button === signalMarker && current === 'crossing' && !walk && cue.phase !== 'idle')
-        || x < edge || x > maxX - edge || y < 28 || y > maxY - 35
-        || excludedRects.some(rect => x > rect.left - edge && x < rect.right + edge && y > rect.top - 24 && y < rect.bottom + 24);
-      if (!button.hidden) {
-        button.style.left = `${Math.round(x)}px`;
-        button.style.top = `${Math.round(y)}px`;
-      }
+    if (signalLabel.textContent !== cue.label) {
+      signalLabel.textContent = cue.label;
+      markerSizes.delete(signalMarker);
     }
-    if (signalLabel.textContent !== cue.label) signalLabel.textContent = cue.label;
     if (signalMarker.dataset.phase !== cue.phase) {
       signalMarker.dataset.phase = cue.phase;
       signalMarker.setAttribute('aria-disabled', String(cue.phase !== 'idle'));
@@ -866,6 +870,48 @@ export async function runPreview() {
     const signalTitle = cue.phase === 'idle' ? 'Request WALK at the pedestrian signal' : cue.label;
     if (signalMarker.getAttribute('aria-label') !== signalTitle) signalMarker.setAttribute('aria-label', signalTitle);
     updateSignalReadout(cue);
+
+    const candidates = [];
+    const pole = crossingPoles[siteApproach(sites.crossing, player) === sites.crossing ? 0 : 1];
+    const signalAnchor = { labelX: pole.x, labelY: 1.84, labelZ: pole.z };
+    for (const button of sceneMarkers) {
+      const id = button.dataset.site;
+      if (trial || activeExperiment || collected.has(id)
+        || (button === signalMarker && current === 'crossing' && !walk && cue.phase !== 'idle')) continue;
+      const site = sites[id];
+      const distance = Math.hypot(player.x - site.x, player.z - site.z);
+      if (site.item && distance > 3.7) continue;
+      const point = graphics.project(button === signalMarker ? signalAnchor : site);
+      const x = Math.round(point.x);
+      const y = Math.round(point.y);
+      if (!markerSizes.has(button)) markerSizes.set(button, { width: button.offsetWidth, height: button.offsetHeight });
+      const { width, height } = markerSizes.get(button);
+      const rect = { left: x - width / 2 - 4, right: x + width / 2 + 4, top: y - height - 4, bottom: y + 5 };
+      if (rect.left < 0 || rect.right > maxX || rect.top < 0 || rect.bottom > maxY) continue;
+      const priority = Number(id === waypoint) + Number(id === current) * 2 + Number(button === document.activeElement) * 4;
+      candidates.push({ button, x, y, rect, priority, distance });
+    }
+    candidates.sort((a, b) => b.priority - a.priority || a.distance - b.distance);
+    const visible = new Map();
+    const feet = graphics.project({ labelX: player.x, labelY: 0.08, labelZ: player.z });
+    const head = graphics.project({ labelX: player.x, labelY: 1.3, labelZ: player.z });
+    const halfWidth = Math.max(6, (feet.y - head.y) * 0.29);
+    const occupied = [...excludedRects, {
+      left: feet.x - halfWidth, right: feet.x + halfWidth, top: head.y, bottom: feet.y,
+    }];
+    for (const candidate of candidates) {
+      if (occupied.some(rect => covers(candidate.rect, rect))) continue;
+      occupied.push(candidate.rect);
+      visible.set(candidate.button, candidate);
+    }
+    for (const button of sceneMarkers) {
+      const marker = visible.get(button);
+      button.toggleAttribute('data-occluded', !marker);
+      if (!marker) continue;
+      button.style.left = `${marker.x}px`;
+      button.style.top = `${marker.y}px`;
+    }
+
     paintMapPosition();
     for (const { button, source, id, mode } of worldControls) {
       button.hidden = activeExperiment !== mode;

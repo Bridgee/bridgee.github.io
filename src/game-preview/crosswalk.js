@@ -6,6 +6,7 @@ export const crossing = {
   south: 5.95,
   halfWidth: 0.61,
 };
+export const crossingPoles = [{ x: crossing.x + 1.25, z: 4.36 }, { x: crossing.x - 0.77, z: 6.19 }];
 
 const track = { left: 4.9, right: 13.64, north: 5.22, south: 7.53 };
 const topLength = track.right - track.left;
