@@ -4,7 +4,7 @@ import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, siteWalkTarget, sites, walkingRoute } from './world.js';
+import { canOccupy, fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, siteWalkTarget, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -61,6 +61,9 @@ export async function runPreview() {
   const mapWalks = [...document.querySelectorAll('[data-map-walk]')];
   const mapSites = [...document.querySelectorAll('[data-map-site]')];
   const directory = document.querySelector('#dialog-district');
+  const districtDrawing = directory.querySelector('.district-map-drawing');
+  const mapHint = directory.querySelector('#district-map-hint');
+  const mapInstructions = mapHint.textContent;
   const clearWaypoint = document.querySelector('#clear-waypoint');
   const walkToPin = document.querySelector('#walk-to-pin');
   const nextTaskButton = document.querySelector('#pin-next-task');
@@ -461,6 +464,21 @@ export async function runPreview() {
     closeAndWalk();
     startWalking(destination);
   });
+  districtDrawing.addEventListener('click', event => {
+    if (!operational || !directory.open || event.button !== 0) return;
+    const transform = districtDrawing.getScreenCTM();
+    if (!transform) return;
+    const marker = event.target.closest('[data-map-site], [data-map-building]');
+    const id = marker?.dataset.mapSite ?? marker?.dataset.mapBuilding;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
+    const destination = id ? siteWalkTarget(sites[id], player) : { x: point.x, z: point.y };
+    if (!canOccupy(destination.x, destination.z)) {
+      mapHint.textContent = 'Choose an open spot on the map.';
+      return;
+    }
+    closeAndWalk();
+    startWalking(destination);
+  });
 
   resetOpen.addEventListener('click', () => {
     resetConfirmation.hidden = false;
@@ -470,7 +488,10 @@ export async function runPreview() {
     resetConfirmation.hidden = true;
     resetOpen.focus();
   });
-  directory.addEventListener('close', () => { resetConfirmation.hidden = true; });
+  directory.addEventListener('close', () => {
+    resetConfirmation.hidden = true;
+    mapHint.textContent = mapInstructions;
+  });
   document.querySelector('#reset-progress').addEventListener('click', () => {
     const status = savedGame.write(JSON.stringify({ reset: Date.now() }));
     if (status === 'ready') {
@@ -681,13 +702,15 @@ export async function runPreview() {
   });
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    groundPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    groundPress = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (event.pointerType === 'touch') canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointerup', event => {
     if (groundPress?.id !== event.pointerId) return;
-    const { x, y } = groundPress;
+    const { x, y, time } = groundPress;
     groundPress = null;
-    if (Math.hypot(event.clientX - x, event.clientY - y) > 12) return;
+    const tapSlop = event.pointerType === 'touch' ? 18 : 12;
+    if (Math.hypot(event.clientX - x, event.clientY - y) > tapSlop || event.timeStamp - time > 500) return;
     if (activeExperiment === 'ring') {
       const car = graphics.pickRingCar(event.clientX, event.clientY);
       if (car !== null) trafficControls.brakeCar(car);
@@ -826,6 +849,14 @@ export async function runPreview() {
   window.addEventListener('blur', clearInput);
   action.addEventListener('click', () => interact(action));
   nearbyAction.addEventListener('click', () => interact(nearbyAction));
+  document.addEventListener('selectstart', event => {
+    if (!event.target.closest?.('.district-window-body, .dialogue-text, input, textarea')) event.preventDefault();
+  });
+  document.addEventListener('contextmenu', event => {
+    if (event.target.closest?.('#world-canvas, .movement-controls, .district-dialogue .world-action, .action-prompt, .district-map-panel svg')) {
+      event.preventDefault();
+    }
+  });
 
   for (const button of buttons) {
     const direction = button.dataset.direction;
@@ -849,7 +880,6 @@ export async function runPreview() {
     button.addEventListener('pointerup', event => release(event, true));
     button.addEventListener('pointercancel', release);
     button.addEventListener('lostpointercapture', release);
-    button.addEventListener('contextmenu', event => event.preventDefault());
     button.addEventListener('click', event => {
       if (!event.detail) step(direction);
     });
