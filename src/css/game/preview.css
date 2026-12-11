@@ -624,13 +624,57 @@ kbd {
 .district-dialogue-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; margin-top: 0.55rem; }
 .district-dialogue .world-action { display: none; }
 .district-dialogue .action-word { font: 700 0.65rem/1.2 var(--mono); }
-.district-preview .district-achievement {
-  top: var(--edge);
-  padding: 0.55rem 0.7rem;
+.district-notification {
+  position: fixed;
+  z-index: 12;
+  inset: auto var(--edge) calc(max(0.8rem, env(safe-area-inset-bottom)) + 3.55rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.48rem;
+  margin-inline: auto;
   width: max-content;
-  max-width: min(31rem, 90%);
+  max-width: min(31rem, calc(100% - 2 * var(--edge)));
+  padding: 0.5rem 0.68rem;
+  border: 1px solid #779788;
+  border-inline-start: 2px solid var(--mint);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 3px 3px #101c2580;
   font: 600 0.73rem/1.35 var(--mono);
+  overflow-wrap: anywhere;
   pointer-events: none;
+}
+
+.district-notification::before {
+  content: "";
+  width: 0.43rem;
+  height: 0.43rem;
+  margin-top: 0.23rem;
+  background: var(--mint);
+  flex: none;
+}
+.district-preview:has(main[data-experiment]) .district-notification {
+  top: max(var(--edge), env(safe-area-inset-top));
+  bottom: auto;
+}
+@media (max-width: 920px), (pointer: coarse) {
+  .district-notification { bottom: calc(max(0.58rem, env(safe-area-inset-bottom)) + 14.25rem); }
+}
+@media (max-height: 430px) {
+  .district-notification { bottom: calc(max(0.58rem, env(safe-area-inset-bottom)) + 3.65rem); }
+}
+@media (max-height: 430px) and (min-aspect-ratio: 6/5) {
+  .district-preview:has(main[data-experiment]) .district-notification {
+    right: 50%;
+    max-width: calc(50% - 2 * var(--edge));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .district-notification.is-visible { animation: district-notification-in 140ms ease-out; }
+  @keyframes district-notification-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 .preview-button {

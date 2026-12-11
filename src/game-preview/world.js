@@ -41,8 +41,8 @@ export const sites = {
   home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3, route: true }),
   pixel: character(-2.35, 2.35, 'Pixel', 0x657f6c, { labelY: 1.85, radius: 2.05, route: true }),
   lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, route: true }),
-  ring: location(-15.15, 10.5, 'Ring test pad', { labelY: 1.62, radius: 1.55 }),
-  fleet: location(-17.4, -8.25, 'Signal timing', { labelY: 1.62, radius: 1.5 }),
+  ring: location(-15.15, 10.5, 'Ring road', { labelY: 1.62, radius: 1.55 }),
+  fleet: location(-17.4, -8.25, 'Fleet coordination', { labelY: 1.62, radius: 1.5 }),
   merge: location(31.2, -9.2, 'Ramp merging', { labelY: 1.62, radius: 1.55 }),
   crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
   shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
@@ -65,9 +65,9 @@ export const sites = {
 export const fieldTasks = {
   crossing: { site: 'crossing', name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
   shuttle: { site: 'shuttle', name: 'Drive the test shuttle', detail: 'Yield at the crossing, drive a lap, and park in the marked bay.' },
-  ring: { site: 'ring', name: 'Trace a shock wave', detail: 'Brake once at the ring pad and watch three following vehicles slow.' },
+  ring: { site: 'ring', name: 'Trace a shock wave', detail: 'Brake one car and watch the slowdown travel around the ring.' },
   ramp: { site: 'merge', name: 'Coordinate a merge', detail: 'Get three cars onto the highway.' },
-  fleet: { site: 'fleet', name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
+  fleet: { site: 'fleet', name: 'Balance two queues', detail: 'Clear 14 vehicles in 30 seconds, with at least 5 from each lane.' },
 };
 
 export function siteApproach(site, player) {
