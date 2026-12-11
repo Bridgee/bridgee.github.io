@@ -10,13 +10,15 @@ export const sites = {
   fleet: { x: -4.5, z: 0.02, labelX: -4.5, labelY: 1.65, labelZ: -1.5, radius: 1.5, name: 'Signal timing' },
   merge: { x: 11.65, z: 4.38, labelX: 11.65, labelY: 1.3, labelZ: 6.2, radius: 1.42, name: 'Merge pad' },
   crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 1.44, labelZ: 4.8, radius: 1.26, name: 'Pedestrian signal' },
+  shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
 };
 
 export const fieldTasks = {
-  crossing: { name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
-  ring: { name: 'Trace a shock wave', detail: 'Brake once at the ring pad and watch three following vehicles slow.' },
-  ramp: { name: 'Coordinate a merge', detail: 'Get three ramp vehicles onto the mainline at the merge pad.' },
-  fleet: { name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
+  crossing: { site: 'crossing', name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
+  shuttle: { site: 'shuttle', name: 'Drive the test shuttle', detail: 'Yield at the crossing, drive a lap, and park in the marked bay.' },
+  ring: { site: 'ring', name: 'Trace a shock wave', detail: 'Brake once at the ring pad and watch three following vehicles slow.' },
+  ramp: { site: 'merge', name: 'Coordinate a merge', detail: 'Get three ramp vehicles onto the mainline at the merge pad.' },
+  fleet: { site: 'fleet', name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
 };
 
 export const footprints = {

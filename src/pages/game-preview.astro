@@ -20,7 +20,7 @@ const stops = Object.entries(sites);
   </head>
   <body>
     <main class="preview-shell" aria-labelledby="preview-title">
-      <div id="world-view" class="world-view">
+      <div id="world-view" class="world-view" tabindex="-1" aria-label="Research district">
         <canvas id="world-canvas" aria-label="3D view of Home Base and the Research Lab"></canvas>
         <div class="world-vignette" aria-hidden="true"></div>
         <div id="world-loading" class="world-message">Loading the district…</div>
@@ -43,7 +43,16 @@ const stops = Object.entries(sites);
           <h1 id="preview-title">HAITS Lab</h1>
           <p id="route-objective" class="route-objective" role="status">Follow the path to the Research Lab</p>
         </div>
+        <div id="drive-hud" class="wayfinder-intro drive-hud" hidden>
+          <h2>Shuttle trial</h2>
+          <p id="drive-instruction" role="status">Brake for the pedestrian signal.</p>
+          <div class="drive-readout">
+            <span id="drive-signal" data-phase="red">STOP</span>
+            <span><span id="drive-speed">0</span> km/h</span>
+          </div>
+        </div>
         <a class="compare-link" href="/game/" aria-label="Open classic 2D for comparison">Classic 2D <span aria-hidden="true">↗</span></a>
+        <button type="button" id="exit-drive" class="compare-link" hidden>Exit trial</button>
       </header>
 
       <nav class="route-map" aria-label="Route stops">
@@ -54,13 +63,14 @@ const stops = Object.entries(sites);
           </button>
         ))}
         <button type="button" id="open-field-log" class="route-stop field-log-link" aria-label="Open field log">
-          <span aria-hidden="true">Field log</span><span id="field-count" aria-hidden="true">0/4</span>
+          <span aria-hidden="true">Field log</span><span id="field-count" aria-hidden="true">0/{Object.keys(fieldTasks).length}</span>
         </button>
       </nav>
 
       <p id="desktop-controls" class="desktop-controls">
         <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> move <span aria-hidden="true">·</span> <kbd>Space</kbd> interact
       </p>
+      <p id="drive-controls" class="desktop-controls" hidden><kbd>W</kbd> / <kbd>↑</kbd> accelerate <span aria-hidden="true">·</span> <kbd>S</kbd> / <kbd>↓</kbd> brake</p>
 
       <div class="action-prompt">
         <p id="interaction-hint" role="status">Interact with Home Base</p>
@@ -68,9 +78,9 @@ const stops = Object.entries(sites);
 
       <div id="movement-controls" class="movement-controls" aria-label="Touch controls">
         <div class="direction-pad" aria-label="Directions">
-          <button type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button type="button" data-direction="up" aria-label="Move up">↑<span class="pedal-label" aria-hidden="true">Throttle</span></button>
           <button type="button" data-direction="left" aria-label="Move left">←</button>
-          <button type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button type="button" data-direction="down" aria-label="Move down">↓<span class="pedal-label" aria-hidden="true">Brake</span></button>
           <button type="button" data-direction="right" aria-label="Move right">→</button>
         </div>
         <button type="button" id="world-action" class="world-action" aria-label="Interact with Home Base"><span aria-hidden="true">A</span> <span class="action-word">Interact</span></button>
@@ -83,6 +93,22 @@ const stops = Object.entries(sites);
       <h2 id="home-title">Home Base</h2>
       <p>Follow the lit path east to the Research Lab. The outdoor test pads branch off the path. Open the field log to see what you can try.</p>
       <form method="dialog"><button type="submit" class="preview-button">Back to the path <span aria-hidden="true">→</span></button></form>
+    </dialog>
+
+    <dialog id="dialog-shuttle" class="preview-dialog" aria-labelledby="shuttle-title">
+      <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close shuttle trial" autofocus>×</button></form>
+      <h2 id="shuttle-title">Shuttle trial</h2>
+      <p>Drive one loop on the test track. Use throttle to move and brake in the marked approach before the pedestrian stripes. Hold still for green, then finish the loop and stop inside the yellow bay.</p>
+      <button type="button" id="start-drive" class="preview-button">Take the wheel</button>
+    </dialog>
+
+    <dialog id="dialog-drive-result" class="preview-dialog" aria-labelledby="drive-result-title">
+      <h2 id="drive-result-title">Trial complete</h2>
+      <p id="drive-result-detail"></p>
+      <div class="drive-result-actions">
+        <button type="button" id="retry-drive" class="preview-button">Try again</button>
+        <button type="button" id="leave-drive-result" class="preview-button">Back to the district</button>
+      </div>
     </dialog>
 
     <dialog id="dialog-pixel" class="preview-dialog" aria-labelledby="pixel-title">
@@ -164,7 +190,10 @@ const stops = Object.entries(sites);
           <li data-field-task={id}>
             <span class="field-check" aria-hidden="true">○</span>
             <div><strong>{task.name}</strong><p>{task.detail}</p></div>
-            <span class="field-state">To do</span>
+            <div class="field-actions">
+              <span class="field-state">To do</span>
+              <button type="button" class="pin-task" data-pin={id} aria-pressed="false" aria-label={`Pin ${task.name}`}>Pin</button>
+            </div>
           </li>
         ))}
       </ul>

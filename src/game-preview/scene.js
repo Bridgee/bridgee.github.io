@@ -4,7 +4,8 @@ import {
   Object3D, OrthographicCamera, RingGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { footprints, sites, spawn } from './world.js';
-import { crossing, shuttlePose } from './crosswalk.js';
+import { crossing, shuttlePose, shuttleStop } from './crosswalk.js';
+import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
 
 const colors = {
   sky: 0x122331, soil: 0x293e45, grass: 0x4a6459, paleGrass: 0x577663,
@@ -101,7 +102,21 @@ export function createScene(canvas, view, reducedMotion) {
       0.092, crossing.south - crossing.north, 0.084);
   }
 
-  // Three outdoor models give the bench experiments a location in the district.
+  const approach = shuttlePose({ distance: yieldStart });
+  const stopLine = shuttlePose({ distance: shuttleStop });
+  for (const offset of [-0.35, 0.35]) {
+    tile(colors.amber, (approach.x + stopLine.x) / 2, approach.z + offset, stopLine.x - approach.x, 0.055, 0.092);
+  }
+  tile(colors.white, stopLine.x + 0.48, stopLine.z, 0.069, 1, 0.086);
+  const bayStart = shuttlePose({ distance: parkingBay.start });
+  const bayEnd = shuttlePose({ distance: parkingBay.end });
+  const bayMiddle = (bayStart.z + bayEnd.z) / 2;
+  for (const offset of [-0.46, 0.46]) {
+    tile(colors.amber, bayStart.x + offset, bayMiddle, 0.067, bayStart.z - bayEnd.z, 0.092);
+  }
+  for (const point of [bayStart, bayEnd]) tile(colors.amber, point.x, point.z, 0.92, 0.067, 0.093);
+
+  // Outdoor models give the bench experiments a location in the district.
   const ringPad = { x: sites.ring.x, z: 6.53 };
   tile(colors.pavement, ringPad.x, 4.28, 1.05, 1.66, 0.07);
   const outdoorRing = new Mesh(new RingGeometry(0.65, 1.35, 40), palette(colors.asphalt));
@@ -122,7 +137,7 @@ export function createScene(canvas, view, reducedMotion) {
     box(color, x, 0.6, z, 0.14, 0.12, 0.12, true);
   }
   for (let i = 0; i < 7; i++) tile(colors.lightTile, 10.18 + i * 0.42, 6.72 - i * 0.16, 0.21, 0.076, 0.083);
-  for (const [id, color] of [['ring', colors.amber], ['fleet', colors.amber], ['merge', colors.mint]]) {
+  for (const [id, color] of [['ring', colors.amber], ['fleet', colors.amber], ['merge', colors.mint], ['shuttle', colors.amber]]) {
     const { x, z } = sites[id];
     tile(colors.curb, x, z + 0.09, 0.63, 0.57, 0.083);
     box(colors.darkTeal, x, 0.31, z + 0.09, 0.18, 0.53, 0.16);
@@ -315,6 +330,8 @@ export function createScene(canvas, view, reducedMotion) {
 
   const playerActor = figure(0x4a8682, colors.cream);
   const npcActor = figure(0x657f6c, colors.mint, true);
+  const pedestrian = figure(0xba7a57, colors.cream);
+  pedestrian.root.visible = false;
   npcActor.root.position.set(sites.pixel.x, 0, sites.pixel.z);
   npcActor.model.rotation.y = 0.38;
 
@@ -333,30 +350,47 @@ export function createScene(canvas, view, reducedMotion) {
     renderer.setSize(width, height, false);
   }
 
-  function render(player, moving, dt, time, signal) {
+  function render(player, moving, dt, time, signal, trial = null) {
+    playerActor.root.visible = !trial;
     playerActor.root.position.set(player.x, 0, player.z);
     playerActor.model.rotation.y = player.facing;
     const motion = !reducedMotion.matches && moving;
     playerActor.model.position.y = motion ? Math.abs(Math.sin(time * 12)) * 0.064 : 0;
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
-    if (signal) {
-      const pose = shuttlePose(signal);
-      shuttle.position.set(pose.x, 0, pose.z);
-      const turn = pose.angle - shuttle.rotation.y;
-      shuttle.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn))
-        * (reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-11 * dt));
-      const color = signal.phase === 'walk' ? colors.mint : signal.phase === 'requested' ? colors.amber : 0xeb7c69;
-      frontLamp.material = lamp.material = palette(color, true);
-      brakeLights.material = signal.phase !== 'idle' && signal.speed < 1.7
-        ? palette(0xf38064, true) : palette(0xab5c49);
+    const pose = shuttlePose(trial ?? signal);
+    shuttle.position.set(pose.x, 0, pose.z);
+    const turn = pose.angle - shuttle.rotation.y;
+    shuttle.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn))
+      * (reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-11 * dt));
+    const pedestrianPhase = trial ? (trial.phase === 'yield' ? 'walk' : 'idle') : signal.phase;
+    const color = pedestrianPhase === 'walk' ? colors.mint : pedestrianPhase === 'requested' ? colors.amber : 0xeb7c69;
+    frontLamp.material = lamp.material = palette(color, true);
+    pedestrian.root.visible = Boolean(trial && (trial.phase === 'approach' || trial.phase === 'yield'));
+    if (pedestrian.root.visible) {
+      const progress = 1 - trial.remaining / yieldSeconds;
+      const startZ = crossing.north - 0.18;
+      pedestrian.root.position.set(crossing.x, 0, startZ + progress * (crossing.south + 0.18 - startZ));
+      const stride = color === colors.mint && !reducedMotion.matches ? Math.sin(time * 11) * 0.38 : 0;
+      pedestrian.legs[0].rotation.x = stride;
+      pedestrian.legs[1].rotation.x = -stride;
     }
+    const braking = trial ? trial.braking : signal.phase !== 'idle' && signal.speed < 1.7;
+    brakeLights.material = braking ? palette(0xf38064, true) : palette(0xab5c49);
     const handheld = width < 720;
-    const targetX = handheld ? Math.max(-10.9, Math.min(11, player.x + 1.25)) : player.x * 0.25;
-    const targetZ = handheld ? player.z - 0.9 : 0.65 + player.z * 0.18;
-    const easing = reducedMotion.matches ? 1 : 1 - Math.exp(-6 * dt);
+    const lookAhead = 0.84;
+    const targetX = trial ? pose.x + Math.sin(shuttle.rotation.y) * lookAhead
+      : handheld ? Math.max(-10.9, Math.min(11, player.x + 1.25)) : player.x * 0.25;
+    const targetZ = trial ? pose.z + Math.cos(shuttle.rotation.y) * lookAhead
+      : handheld ? player.z - 0.9 : 0.65 + player.z * 0.18;
+    const easing = reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-6 * dt);
     focus.x += (targetX - focus.x) * easing;
     focus.z += (targetZ - focus.z) * easing;
+    const zoom = trial ? (height < 430 ? 1.9 : 1.28) : 1;
+    if (camera.zoom !== zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
     camera.position.set(focus.x + 7, 17.5, focus.z + 20);
     camera.lookAt(focus.x, 0.25, focus.z);
     renderer.render(scene, camera);

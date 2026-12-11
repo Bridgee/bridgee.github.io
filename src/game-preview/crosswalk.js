@@ -10,8 +10,8 @@ export const crossing = {
 const track = { left: 4.9, right: 13.64, north: 5.22, south: 7.53 };
 const topLength = track.right - track.left;
 const endLength = track.south - track.north;
-const lap = 2 * (topLength + endLength);
-const stop = crossing.x - track.left - 0.98;
+export const shuttleLap = 2 * (topLength + endLength);
+export const shuttleStop = crossing.x - track.left - 0.98;
 const cruise = 3.15;
 const walkSeconds = 7;
 
@@ -28,7 +28,7 @@ export function requestCrossing(state) {
 }
 
 export function shuttlePose(state) {
-  let progress = state.distance;
+  let progress = (state.distance % shuttleLap + shuttleLap) % shuttleLap;
   if (progress <= topLength) return { x: track.left + progress, z: track.north, angle: Math.PI / 2 };
   progress -= topLength;
   if (progress <= endLength) return { x: track.right, z: track.north + progress, angle: 0 };
@@ -59,16 +59,16 @@ export function advanceCrosswalk(state, player, dt, ambient = true) {
 
   if (state.phase === 'idle' && !ambient) return;
 
-  const approachingStop = state.phase === 'requested' && state.distance <= stop;
-  const remaining = approachingStop ? stop - state.distance : Infinity;
+  const approachingStop = state.phase === 'requested' && state.distance <= shuttleStop;
+  const remaining = approachingStop ? shuttleStop - state.distance : Infinity;
   const targetSpeed = Math.min(cruise, Math.sqrt(6 * remaining));
   state.speed = Math.max(0, Math.min(state.speed + 2.8 * dt, targetSpeed));
   if (approachingStop && remaining <= Math.max(0.018, state.speed * dt)) {
-    state.distance = stop;
+    state.distance = shuttleStop;
     state.speed = 0;
     state.phase = 'walk';
     state.remaining = walkSeconds;
   } else {
-    state.distance = (state.distance + state.speed * dt) % lap;
+    state.distance = (state.distance + state.speed * dt) % shuttleLap;
   }
 }
