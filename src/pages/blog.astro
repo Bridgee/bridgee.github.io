@@ -71,6 +71,9 @@ import { getTagVariant } from '../utils/tags.js';
                     <p>
                       {research.lab.domainStatement} {research.methodology.replace('I combine', 'The lab combines')}
                     </p>
+                    <p class="lab-website-link">
+                        <a class="card-action" href={personal.links.haitsLab}>Visit the HAITS Lab website <span aria-hidden="true">↗</span></a>
+                    </p>
                 </Card>
             </SectionSubsection>
         </PageSection>
@@ -253,6 +256,17 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
+  .lab-website-link {
+    margin: 0.65rem 0 0;
+  }
+
+  .lab-website-link a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.34rem;
+  }
+
   .card-action:any-link {
     color: #235d89;
     font-weight: 600;
