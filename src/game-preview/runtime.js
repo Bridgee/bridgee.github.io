@@ -4,7 +4,7 @@ import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, sites, walkingRoute } from './world.js';
+import { fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, siteWalkTarget, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -107,6 +107,7 @@ export async function runPreview() {
   let graphics;
   let walk = null;
   let groundPress = null;
+  let hoveredSite = null;
   let trial = null;
   let trialOrigin = null;
   let saveTimer = 0;
@@ -146,8 +147,7 @@ export async function runPreview() {
   }
 
   function updateObjective() {
-    const message = waypoint ? `Pinned · ${sites[waypoint].name}`
-      : visited.has('lab') ? '' : visited.has('pixel') ? 'Visit the Research Lab' : 'Talk to Pixel';
+    const message = waypoint ? `Pinned · ${sites[waypoint].name}` : '';
     objective.textContent = message;
     objective.hidden = !message;
   }
@@ -228,14 +228,14 @@ export async function runPreview() {
       for (const route of mapRoutes) route.removeAttribute('points');
     } else if (waypoint && waypoint !== current) {
       if (!waypointOrigin || Math.hypot(player.x - waypointOrigin.x, player.z - waypointOrigin.z) > 0.62) {
-        waypointRoute = walkingRoute(player, siteApproach(sites[waypoint], player));
+        waypointRoute = walkingRoute(player, siteWalkTarget(sites[waypoint], player));
         waypointOrigin = { x: player.x, z: player.z };
         const path = [player, ...waypointRoute];
         graphics?.setGroundTrail(path, false);
         const points = path.map(point => `${point.x},${point.z}`).join(' ');
         for (const route of mapRoutes) route.setAttribute('points', points);
       }
-      const next = waypointRoute[0] ?? siteApproach(sites[waypoint], player);
+      const next = waypointRoute[0] ?? siteWalkTarget(sites[waypoint], player);
       const dx = next.x - player.x;
       const dz = next.z - player.z;
       guidance = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? '→ Walk east' : '← Walk west')
@@ -248,10 +248,11 @@ export async function runPreview() {
     if (hint.textContent !== guidance) hint.textContent = guidance;
     const hasAction = Boolean(walk || (current && (!waypoint || waypoint === current) && (current !== 'crossing' || signal.phase === 'idle')));
     nearbyAction.hidden = !hasAction;
-    walkingHint.hidden = hasAction;
+    walkingHint.hidden = hasAction || (!site && !waypoint);
     const promptDisplay = hasAction ? nearbyAction : walkingHint;
-    const displayText = walk ? 'Stop walking' : guidance;
+    const displayText = walk ? 'Stop walking' : hasAction && current !== 'crossing' ? site.name : guidance;
     if (promptDisplay.textContent !== displayText) promptDisplay.textContent = displayText;
+    if (hasAction) nearbyAction.setAttribute('aria-label', walk ? displayText : prompt);
     updateSignalReadout(crossingCue(signal));
     const available = canInteract();
     action.setAttribute('aria-label', available ? prompt : 'Interact');
@@ -336,14 +337,16 @@ export async function runPreview() {
     visited.add(id);
     if (waypoint === id && pinned === null) pinDestination(null);
     else updateObjective();
-    for (const stop of routeStops) {
-      stop.classList.toggle('is-visited', visited.has(stop.dataset.stop));
-    }
   }
 
   function interact(opener) {
-    if (content.conversing) content.advanceConversation();
-    else if (operational && canInteract()) activateSite(current, opener);
+    if (content.conversing) {
+      content.advanceConversation();
+      return;
+    }
+    if (!operational || trial || worldPaused()) return;
+    updateInteraction();
+    if (canInteract()) activateSite(current, opener);
   }
 
   function canInteract() {
@@ -436,7 +439,7 @@ export async function runPreview() {
     document.querySelector('#open-field-from-map').focus();
   });
   walkToPin.addEventListener('click', () => {
-    const destination = siteApproach(sites[waypoint], player);
+    const destination = siteWalkTarget(sites[waypoint], player);
     closeAndWalk();
     startWalking(destination);
   });
@@ -559,6 +562,10 @@ export async function runPreview() {
   document.querySelector('#retry-drive').addEventListener('click', startTrial);
   document.querySelector('#leave-drive-result').addEventListener('click', leaveTrial);
   driveExit.addEventListener('click', leaveTrial);
+  driveResult.querySelector('.district-dialog-heading form').addEventListener('submit', event => {
+    event.preventDefault();
+    leaveTrial();
+  });
   driveResult.addEventListener('cancel', event => {
     event.preventDefault();
     leaveTrial();
@@ -620,12 +627,6 @@ export async function runPreview() {
     else trafficControls.openScenario(scenario);
   }
 
-  canvas.addEventListener('click', event => {
-    if (activeExperiment !== 'ring') return;
-    const id = graphics.pickRingCar(event.clientX, event.clientY);
-    if (id !== null) trafficControls.brakeCar(id);
-  });
-
   document.querySelector('#popup').addEventListener('click', event => {
     const button = event.target.closest('[data-experiment]');
     if (button) startExperiment(button.dataset.experiment, button);
@@ -642,7 +643,6 @@ export async function runPreview() {
   for (const id of completed) showCompletedTask(id);
   updateFieldCount();
   showSaveStatus(savedGame.status);
-  for (const stop of routeStops) stop.classList.toggle('is-visited', visited.has(stop.dataset.stop));
   pinDestination(restored.pin?.site ?? null, restored.pin?.task ?? null, false);
   paintMapPosition();
 
@@ -669,11 +669,35 @@ export async function runPreview() {
     if (groundPress?.id !== event.pointerId) return;
     const { x, y } = groundPress;
     groundPress = null;
+    if (Math.hypot(event.clientX - x, event.clientY - y) > 12) return;
+    if (activeExperiment === 'ring') {
+      const car = graphics.pickRingCar(event.clientX, event.clientY);
+      if (car !== null) trafficControls.brakeCar(car);
+      return;
+    }
     if (keys.size || pointers.size || trial || worldPaused()) return;
-    if (Math.hypot(event.clientX - x, event.clientY - y) <= 12) startWalking(graphics.groundAt(event.clientX, event.clientY));
+    const target = graphics.targetAt(event.clientX, event.clientY, collected);
+    if (target?.site) {
+      if (markerById[target.site].getAttribute('aria-disabled') !== 'true') activateSite(target.site, view);
+    } else startWalking(target?.ground);
+  });
+  function setHoveredSite(id) {
+    if (id === hoveredSite) return;
+    if (hoveredSite) markerById[hoveredSite].removeAttribute('data-pointed');
+    hoveredSite = id;
+    if (id) markerById[id].setAttribute('data-pointed', '');
+    canvas.classList.toggle('can-open-site', Boolean(id));
+  }
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || groundPress || trial || worldPaused()) return;
+    const id = graphics.targetAt(event.clientX, event.clientY, collected)?.site;
+    setHoveredSite(id && markerById[id].getAttribute('aria-disabled') !== 'true' ? id : null);
   });
   canvas.addEventListener('pointercancel', () => { groundPress = null; });
-  canvas.addEventListener('pointerleave', () => { groundPress = null; });
+  canvas.addEventListener('pointerleave', () => {
+    groundPress = null;
+    setHoveredSite(null);
+  });
   function measureMarkerExclusions() {
     excludedRects = markerExclusions.map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height);
   }
@@ -737,16 +761,16 @@ export async function runPreview() {
     if (openPanel?.open || content.popupOpen || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (content.conversing) {
-      if (key === 'escape') {
-        event.preventDefault();
-        content.endConversation();
-      } else if ((key === 'e' || key === ' ') && !event.target.closest?.('#end-conversation')) {
+      if ((key === 'e' || key === ' ') && !event.target.closest?.('#end-conversation')) {
         event.preventDefault();
         if (!event.repeat) content.advanceConversation();
       }
       return;
     }
     if (!operational) return;
+    // Space is the nearby action in the district, even if a destination still has focus.
+    const target = event.target;
+    const worldSpace = key === ' ' && (!target.closest?.('button, a') || target.closest?.('[data-site], [data-stop]'));
     if (trial && key === 'escape') {
       event.preventDefault();
       leaveTrial();
@@ -757,11 +781,12 @@ export async function runPreview() {
       event.preventDefault();
       if (!event.repeat) {
         stopWalking();
+        view.focus({ preventScroll: true });
         keys.add(key);
       }
-    } else if (!trial && (key === 'e' || (key === ' ' && !event.target.closest?.('button, a')))) {
+    } else if (!trial && (key === 'e' || worldSpace)) {
       event.preventDefault();
-      if (!event.repeat) interact();
+      if (!event.repeat) interact(view);
     }
   });
   window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
@@ -810,7 +835,7 @@ export async function runPreview() {
       const site = sites[button.dataset.site];
       const approach = site === sites.crossing ? siteApproach(site, player) : site;
       const { x, y } = graphics.project(approach === site ? site : { labelX: approach.x, labelY: site.labelY, labelZ: approach.z });
-      const edge = site.item ? 24 : site.npc ? 43 : 65;
+      const edge = site.item ? 24 : site.npc || site.area?.endsWith('-board') ? 43 : 65;
       button.hidden = Boolean(trial) || collected.has(button.dataset.site)
         || (site.item && Math.hypot(player.x - site.x, player.z - site.z) > 3.7)
         || (button === signalMarker && current === 'crossing' && !walk && (!waypoint || waypoint === current) && cue.phase !== 'idle')

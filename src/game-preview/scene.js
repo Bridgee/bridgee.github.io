@@ -44,15 +44,25 @@ export function createScene(canvas, view, reducedMotion) {
   const picker = new Raycaster();
   const pickCoordinates = new Vector2();
   const pickedGround = new Vector3();
-  const pickedWall = new Vector3();
+  const pickedObject = new Vector3();
   const walkPlane = new Plane(new Vector3(0, 1, 0), -0.079);
-  const pickBlockers = [...Object.values(footprints), ...districtFences].map(box => new Box3(
-    new Vector3(box.x - box.width / 2, 0, box.z - box.depth / 2),
-    new Vector3(box.x + box.width / 2, box.height ?? 0.56, box.z + box.depth / 2),
-  ));
+  const pickObjects = [];
   let width = 1;
   let height = 1;
   let experiment = null;
+
+  function pickBox(site, x, y, z, w, h, d) {
+    pickObjects.push({ site, bounds: new Box3(
+      new Vector3(x - w / 2, y - h / 2, z - d / 2),
+      new Vector3(x + w / 2, y + h / 2, z + d / 2),
+    ) });
+  }
+
+  for (const [id, { x, z, width: w, depth: d, height: h }] of Object.entries(footprints)) {
+    if (id === 'planter') pickBox(null, x, h / 2, z, w, h, d);
+    else pickBox(id === 'annex' ? 'lab' : id, x, h / 2, z, w + 0.32, h + 0.36, d + 0.32);
+  }
+  for (const { x, z, width: w, depth: d } of districtFences) pickBox(null, x, 0.28, z, w, 0.56, d);
 
   const palette = (color, glow = false) => {
     const key = `${color}:${glow}`;
@@ -156,6 +166,8 @@ export function createScene(canvas, view, reducedMotion) {
     box(colors.black, x, 0.68, z + 0.09, 0.55, 0.4, 0.28);
     box(colors.teal, x, 0.68, z + 0.238, 0.47, 0.32, 0.03);
     signGlyph(id, accent, x, 0.68, z + 0.266, 0.048);
+    pickBox(id, x, 0.68, z + 0.12, 0.58, 0.44, 0.34);
+    pickBox(id, x, 0.31, z + 0.09, 0.33, 0.58, 0.26);
   }
 
   const poles = [{ x: crossing.x + 0.70, z: 4.36 }, { x: crossing.x - 0.77, z: 6.19 }];
@@ -164,6 +176,8 @@ export function createScene(canvas, view, reducedMotion) {
     box(colors.trim, pole.x, 0.67, pole.z, 0.088, 1.35, 0.094);
     box(colors.black, pole.x, 1.31, pole.z, 0.75, 0.54, 0.23);
     box(colors.amber, pole.x, 0.61, pole.z + 0.078, 0.13, 0.14, 0.068, true);
+    pickBox('crossing', pole.x, 1.31, pole.z, 0.77, 0.56, 0.25);
+    pickBox('crossing', pole.x, 0.67, pole.z, 0.13, 1.35, 0.13);
   }
   const sidewalkLamps = [];
   for (const z of [crossing.north - 0.08, crossing.south + 0.08]) {
@@ -185,6 +199,7 @@ export function createScene(canvas, view, reducedMotion) {
   box(colors.brick, home.x, 2.34, home.z, home.width + 0.6, 0.3, home.depth + 0.55);
   box(colors.trim, home.x, 2.55, home.z - 0.26, home.width + 0.34, 0.17, home.depth - 0.02);
   box(colors.brick, home.x, 2.73, home.z - 0.8, home.width + 0.25, 0.22, home.depth - 1.07);
+  pickBox('home', home.x, 2.53, home.z - 0.24, home.width + 0.38, 0.53, home.depth);
   box(colors.brick, home.x + 1.45, 2.92, home.z - 1.08, 0.47, 0.73, 0.5);
   box(colors.trim, home.x + 1.45, 3.28, home.z - 1.08, 0.56, 0.1, 0.62);
   const homeFront = home.z + home.depth / 2;
@@ -213,6 +228,7 @@ export function createScene(canvas, view, reducedMotion) {
   box(colors.curb, lab.x, 2.6, lab.z, lab.width + 0.29, 0.11, lab.depth + 0.28);
   box(colors.darkTeal, lab.x + 1.42, 2.95, lab.z - 0.72, 3.75, 0.63, 2.35);
   box(colors.teal, lab.x + 1.42, 3.28, lab.z - 0.72, 3.91, 0.14, 2.49);
+  pickBox('lab', lab.x + 1.42, 2.99, lab.z - 0.72, 3.91, 0.74, 2.49);
   box(colors.cream, lab.x, 1.99, labFront + 0.065, lab.width, 0.15, 0.13);
   box(colors.mint, lab.x, 2.135, labFront + 0.09, lab.width - 0.22, 0.065, 0.08, true);
   box(colors.darkTeal, lab.x, 0.89, labFront + 0.11, 1.58, 1.73, 0.2);
@@ -269,12 +285,14 @@ export function createScene(canvas, view, reducedMotion) {
     box(colors.darkTeal, x, 1.02, z - 0.516, 0.97, 0.59, 0.04);
     box(accent, x - 0.41, 1.02, z - 0.488, 0.038, 0.56, 0.022, true);
     signGlyph(id, accent, x, 1.02, z - 0.465, 0.069);
+    pickBox(id, x, 1.02, z - 0.59, 1.21, 0.81, 0.26);
+    pickBox(id, x, 0.42, z - 0.62, 0.18, 0.79, 0.21);
   }
 
   const planter = footprints.planter;
   box(colors.darkStone, planter.x, 0.21, planter.z, planter.width, 0.38, planter.depth);
   box(colors.darkGrass, planter.x, 0.4, planter.z, planter.width - 0.17, 0.08, planter.depth - 0.16);
-  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-4.65, 6.65, 0.86], [0.3, -0.95, 0.82], [-25, -4, 1.31], [-26, 8, 1.08], [-26.4, 15.45, 1.5], [-12, 15, 1.22], [-7, -12, 1.38], [19.6, -9, 1.22], [27.2, -5, 1.43], [29.4, 5.15, 1.2], [28, 17.0, 1.19], [18, 17.7, 1.45]]) {
+  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-6.5, 7.4, 0.86], [0.3, -0.95, 0.82], [-25, -4, 1.31], [-26, 8, 1.08], [-26.4, 15.45, 1.5], [-12, 15, 1.22], [-7, -12, 1.38], [19.6, -9, 1.22], [27.2, -5, 1.43], [29.4, 5.15, 1.2], [28, 17.0, 1.19], [18, 17.7, 1.45]]) {
     box(colors.trim, x, 0.6 * scale, z, 0.17 * scale, 1.2 * scale, 0.17 * scale);
     for (const [level, radius, height, color] of [[1.32, 0.79, 1.03, colors.darkGrass], [1.96, 0.59, 1.0, colors.paleGrass]]) {
       const layer = new Mesh(canopy, palette(color));
@@ -404,6 +422,7 @@ export function createScene(canvas, view, reducedMotion) {
     const actor = figure(site.color, id === 'pixel' ? colors.mint : colors.cream, id === 'pixel');
     actor.root.position.set(site.x, 0, site.z);
     actor.model.rotation.y = 0.38;
+    pickBox(id, site.x, 0.72, site.z, 0.6, 1.42, 0.53);
   }
   const pickupMeshes = Object.fromEntries(Object.entries(sites).filter(([, site]) => site.item).map(([id, site]) => {
     const color = site.item.type === 'powerup' ? 0x9dd9f6 : site.item.type === 'achievement' ? colors.amber : colors.mint;
@@ -412,6 +431,7 @@ export function createScene(canvas, view, reducedMotion) {
     mesh.rotation.z = Math.PI * 0.25;
     mesh.scale.set(0.27, 0.28, 0.27);
     scene.add(mesh);
+    pickBox(id, site.x, 0.55, site.z, 0.54, 0.62, 0.54);
     const ground = new Mesh(new RingGeometry(0.19, 0.29, 12), new MeshBasicMaterial({ color }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(site.x, 0.1, site.z);
@@ -533,14 +553,22 @@ export function createScene(canvas, view, reducedMotion) {
     return { x: (projectPoint.x * 0.5 + 0.5) * width, y: (0.5 - projectPoint.y * 0.5) * height };
   }
 
-  function groundAt(clientX, clientY) {
+  function targetAt(clientX, clientY, collected) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
     pickCoordinates.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
     picker.setFromCamera(pickCoordinates, camera);
     if (!picker.ray.intersectPlane(walkPlane, pickedGround)) return null;
-    const blocked = pickBlockers.some(box => picker.ray.intersectBox(box, pickedWall) && pickedWall.y > pickedGround.y);
-    return blocked ? null : { x: pickedGround.x, z: pickedGround.z };
+    let distance = picker.ray.origin.distanceToSquared(pickedGround);
+    let target = { ground: { x: pickedGround.x, z: pickedGround.z } };
+    for (const { site, bounds } of pickObjects) {
+      if (collected.has(site) || !picker.ray.intersectBox(bounds, pickedObject)) continue;
+      const candidate = picker.ray.origin.distanceToSquared(pickedObject);
+      if (candidate >= distance) continue;
+      distance = candidate;
+      target = site ? { site } : null;
+    }
+    return target;
   }
 
   function setWalkTarget(point) {
@@ -568,7 +596,7 @@ export function createScene(canvas, view, reducedMotion) {
   focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
   return {
-    resize, render, project, groundAt, setWalkTarget, setGroundTrail, setStationLights, pickRingCar,
+    resize, render, project, targetAt, setWalkTarget, setGroundTrail, setStationLights, pickRingCar,
     projectTrafficControl(id) { return project(worldTraffic.controls[id]); },
     setExperiment(mode) { experiment = mode; }, setTrafficModel: worldTraffic.setModel,
   };

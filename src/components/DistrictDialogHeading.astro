@@ -1,0 +1,15 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  closeLabel: string;
+}
+
+const { id, title, closeLabel } = Astro.props;
+---
+<header class="district-dialog-heading">
+  <h2 id={id}>{title}</h2>
+  <form method="dialog">
+    <button type="submit" class="dialog-close" aria-label={closeLabel} autofocus>×</button>
+  </form>
+</header>

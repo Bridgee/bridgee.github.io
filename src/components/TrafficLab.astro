@@ -1,7 +1,8 @@
+---
+import DistrictDialogHeading from "./DistrictDialogHeading.astro";
+---
 <dialog id="dialog-traffic" class="preview-dialog traffic-dialog" aria-labelledby="traffic-title">
-  <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close traffic experiment" autofocus>×</button></form>
-  <p class="preview-eyebrow"><span class="signal-dot"></span> Research Lab</p>
-  <h2 id="traffic-title">Traffic experiment</h2>
+  <DistrictDialogHeading id="traffic-title" title="Traffic experiment" closeLabel="Close traffic experiment" />
   <p id="traffic-description" class="traffic-lede"></p>
 
   <div class="traffic-display">
@@ -56,7 +57,6 @@
 
 <style>
   .traffic-dialog { width: min(42rem, calc(100% - 1.4rem)); }
-  .traffic-dialog h2 { margin-bottom: 0.48rem; }
   .traffic-lede { margin: 0 0 0.62rem; }
   .traffic-display {
     position: relative;
@@ -133,7 +133,7 @@
   }
 
   @media (max-height: 500px) {
-    .traffic-dialog { padding-block: 0.83rem; }
+    .traffic-dialog { --dialog-y: 0.83rem; }
     #traffic-canvas { height: clamp(6.3rem, 29dvh, 9.8rem); }
   }
 </style>

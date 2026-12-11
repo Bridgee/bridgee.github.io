@@ -20,6 +20,8 @@ export const walkways = [
   [-21.7, 5.8, -17.9, 5.8, 1.45], [-13.1, 2.5, -13.1, -8.25, 1.55],
   [-13.1, -8.25, -17.4, -8.25, 1.42],
   [-5.1, 2.5, -5.1, -2.65, 1.4],
+  [-3.05, 2.5, -3.05, 0, 1.2],
+  [-4, 4.52, 0.8, 4.52, 1.8],
 ];
 
 function location(x, z, name, options) {
@@ -39,16 +41,16 @@ const collectibleNames = { xp: 'XP token', achievement: 'Trophy', powerup: 'Spee
 
 export const sites = {
   home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3, route: true }),
-  pixel: character(-2.35, 2.35, 'Pixel', 0x657f6c, { labelY: 1.85, radius: 2.05, route: true }),
+  pixel: character(-3.05, 0, 'Pixel', 0x657f6c, { labelY: 1.85, radius: 1.65 }),
   lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, route: true }),
   ring: location(-15.15, 10.5, 'Ring road', { labelY: 1.62, radius: 1.55 }),
   fleet: location(-17.4, -8.25, 'Fleet coordination', { labelY: 1.62, radius: 1.5 }),
   merge: location(31.2, -9.2, 'Ramp merging', { labelY: 1.62, radius: 1.55 }),
   crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
   shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
-  papers: area(1.4, 0.88, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 0.34 }),
-  projects: area(3.45, 0.86, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 0.32 }),
-  news: area(3.15, -2.7, 'News', 'news-board', { labelY: 1.98, labelZ: -3.24 }),
+  papers: area(-4, 4.75, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
+  projects: area(-1.6, 4.75, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
+  news: area(0.8, 4.75, 'News', 'news-board', { labelY: 1.98, labelZ: 4.21, radius: 1.4 }),
   gallery: area(22.2, -4.8, 'Photo Gallery', 'gallery-area', { labelY: 3.25, labelZ: -5.6, radius: 2.2 }),
   music: area(-21.7, 5.45, 'Music Studio', 'music-area', { labelY: 3.25, labelZ: 4.52, radius: 2.2 }),
   about: area(24, 5.1, 'About Me', 'about-area', { labelY: 3, labelZ: 4.35, radius: 2.05 }),
@@ -74,6 +76,12 @@ export function siteApproach(site, player) {
   const alternate = site.oppositeCurb;
   return alternate && Math.hypot(player.x - alternate.x, player.z - alternate.z) < Math.hypot(player.x - site.x, player.z - site.z)
     ? alternate : site;
+}
+
+export function siteWalkTarget(site, player) {
+  if (!site.npc) return siteApproach(site, player);
+  const approach = { x: site.x, z: site.z + 0.9 };
+  return canOccupy(approach.x, approach.z) ? approach : site;
 }
 
 export const footprints = {

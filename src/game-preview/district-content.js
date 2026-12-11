@@ -28,11 +28,9 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   const dialogueProgress = document.querySelector('#dialogue-progress');
   const portrait = document.querySelector('#district-portrait');
   const action = document.querySelector('#world-action');
-  const actionWord = action.querySelector('.action-word');
   const movementControls = action.parentElement;
   const labExperiments = document.querySelector('#lab-experiments-template');
   const world = shell.querySelector('#world-view');
-  let returnFocus;
   let activeNpc;
   let activeBoard;
 
@@ -40,9 +38,9 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   new MutationObserver(() => { shell.inert = isPopupOpen || isInDialogue; })
     .observe(popup, { attributes: true, attributeFilter: ['style'] });
   new MutationObserver(() => {
-    popup.inert = Boolean(document.querySelector('body > .game-modal:not(#popup)'));
-    const photo = document.querySelector('#photo-modal');
-    if (photo && !photo.querySelector('button')) photo.prepend(makeCloseButton(photo, 'Close photo'));
+    const detail = document.querySelector('body > .game-modal:not(#popup, #dialogue-box)');
+    popup.inert = Boolean(detail);
+    if (detail && !detail.classList.contains('district-detail')) frameDetail(detail);
   }).observe(document.body, { childList: true });
   document.querySelector('#end-conversation').addEventListener('click', endConversation);
   nextLine.addEventListener('click', advanceConversation);
@@ -102,11 +100,47 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     return button;
   }
 
+  function frameDetail(panel) {
+    const frame = document.createElement('div');
+    frame.className = 'district-window-frame';
+    const header = document.createElement('header');
+    header.className = 'district-window-head';
+    const body = document.createElement('div');
+    body.className = 'district-window-body district-detail-body';
+    body.append(...panel.childNodes);
+
+    // Keep the shared content and actions while placing the title and exit outside the scroller.
+    const title = body.querySelector('h2, h3');
+    const label = panel.getAttribute('aria-label');
+    const close = makeCloseButton(panel, panel.id === 'photo-modal' ? 'Close photo' : 'Close details');
+    if (panel.id === 'photo-modal') body.querySelector('[id^="photo-container-"]').parentElement.lastElementChild.hidden = true;
+    const initialFocus = body.querySelector('[data-dialog-initial-focus]');
+    if (!initialFocus?.matches('input')) {
+      initialFocus?.removeAttribute('data-dialog-initial-focus');
+      close.setAttribute('data-dialog-initial-focus', '');
+    }
+    const heading = title ?? document.createElement('h2');
+    if (!title) heading.textContent = label;
+    const icon = title?.previousElementSibling;
+    if (icon?.matches('div') && !icon.childElementCount && icon.textContent.trim()) {
+      const iconLabel = document.createElement('span');
+      iconLabel.className = 'district-window-icon';
+      iconLabel.setAttribute('aria-hidden', 'true');
+      iconLabel.textContent = icon.textContent;
+      heading.prepend(iconLabel);
+      icon.remove();
+    }
+    header.append(heading);
+    header.append(close);
+    frame.append(header, body);
+    panel.classList.add('district-detail');
+    panel.append(frame);
+  }
+
   function showUtility(label, body) {
     const panel = document.createElement('div');
     panel.className = 'district-utility';
     panel.innerHTML = `<h2>${label}</h2>${body}`;
-    panel.prepend(makeCloseButton(panel, `Close ${label.toLowerCase()}`));
     openDialog(panel, { label });
     return panel;
   }
@@ -114,6 +148,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   function openArea(site, opener) {
     enterArea({ id: site.area }, { returnFocus: opener, fallbackFocus: world });
     activeBoard = boardControls[site.area];
+    popup.dataset.area = site.area;
     popupContent.scrollTop = 0;
     const heading = popupContent.querySelector('h2');
     if (site.area === 'home-area') heading.textContent = site.name;
@@ -134,7 +169,6 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   }
 
   function openConversation(marker, npc, opener) {
-    returnFocus = opener;
     activeNpc = npc;
     marker.dataset.name = npc.name;
     marker.dataset.dialogue = JSON.stringify(npc.dialogue);
@@ -144,7 +178,11 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     dialogue.append(action);
     shell.inert = true;
     updateDialogueControls();
-    (action.getClientRects().length ? action : nextLine).focus({ preventScroll: true });
+    action.toggleAttribute('data-dialog-initial-focus', action.getClientRects().length > 0);
+    nextLine.toggleAttribute('data-dialog-initial-focus', !action.hasAttribute('data-dialog-initial-focus'));
+    openDialog(dialogue, {
+      removeOnClose: false, returnFocus: opener, fallbackFocus: world, onAfterClose: restoreConversation,
+    });
   }
 
   function updateDialogueControls() {
@@ -153,26 +191,21 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     const label = last ? 'Finish' : 'Continue';
     dialogueProgress.textContent = `${position} / ${activeNpc.dialogue.length}`;
     nextLine.textContent = label;
-    actionWord.textContent = label;
     action.setAttribute('aria-label', `${label} conversation`);
   }
 
-  function restoreConversationFocus() {
+  function restoreConversation() {
+    setDialogueState(false);
+    setCurrentInteraction(null);
+    action.removeAttribute('data-dialog-initial-focus');
     movementControls.append(action);
-    actionWord.textContent = 'Interact';
     activeNpc = null;
     shell.inert = false;
     onConversationEnd();
-    const target = returnFocus && !returnFocus.hidden && shell.contains(returnFocus) ? returnFocus : world;
-    target.focus({ preventScroll: true });
   }
 
   function endConversation() {
-    if (!isInDialogue) return;
-    dialogue.style.display = 'none';
-    setDialogueState(false);
-    setCurrentInteraction(null);
-    restoreConversationFocus();
+    closeDialog(dialogue);
   }
 
   function advanceConversation() {
@@ -181,7 +214,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     continueDialogue();
     if (!isInDialogue) {
       if (['Dr. Chen', 'Luna', 'Pixel'].includes(conversation)) triggerAchievement('DEEP_THINKER');
-      restoreConversationFocus();
+      endConversation();
     } else updateDialogueControls();
   }
 
