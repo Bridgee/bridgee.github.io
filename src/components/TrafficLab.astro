@@ -1,0 +1,126 @@
+<dialog id="dialog-traffic" class="preview-dialog traffic-dialog" aria-labelledby="traffic-title">
+  <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close traffic experiment" autofocus>×</button></form>
+  <p class="preview-eyebrow"><span class="signal-dot"></span> Research Lab</p>
+  <h2 id="traffic-title">Traffic experiment</h2>
+  <p id="traffic-description" class="traffic-lede"></p>
+
+  <div class="traffic-display">
+    <canvas id="traffic-canvas" aria-label="Traffic simulation view"></canvas>
+    <p id="traffic-visual-fallback" class="traffic-fallback" hidden>The 3D view could not start. You can still run the experiment and read the counters.</p>
+    <span data-display-for="ring" class="traffic-key"><i></i> Slowdown · traffic clockwise</span>
+    <span data-display-for="ramp" class="traffic-key"><i></i> Ramp vehicle · traffic left to right</span>
+  </div>
+
+  <section data-scenario="ring" aria-label="Ring-road controls and readings" hidden>
+    <div class="traffic-metrics">
+      <div><output id="ring-mean" aria-live="off">0</output><span>Mean speed (km/h)</span></div>
+      <div><output id="ring-slow" aria-live="off">0</output><span>Slow now</span></div>
+      <div><output id="ring-reach" aria-live="off">0</output><span>Vehicles reached</span></div>
+    </div>
+    <div class="traffic-controls">
+      <button class="preview-button" id="traffic-brake" type="button">Brake one car <kbd>B</kbd></button>
+      <button class="preview-button secondary-action" id="traffic-smoothing" type="button" aria-pressed="false">Smoother following</button>
+    </div>
+    <p class="traffic-note">Slow means below 76% of the starting speed. Smoother following uses the speed of a second vehicle ahead.</p>
+    <a class="prototype-link" href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/" target="_blank" rel="noopener">Ring-road experiment <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section data-scenario="ramp" aria-label="Ramp merge controls and readings" hidden>
+    <div class="traffic-metrics">
+      <div><output id="ramp-merged" aria-live="off">0</output><span>of 3 merged</span></div>
+      <div><output id="ramp-wait" aria-live="off">0.0</output><span>Wait at merge (s)</span></div>
+      <div><output id="ramp-gap" aria-live="off">Occupied</output><span>Gap at merge</span></div>
+    </div>
+    <div class="traffic-controls">
+      <button class="preview-button" id="traffic-release" type="button">Release ramp car <kbd>R</kbd></button>
+      <button class="preview-button secondary-action" id="traffic-request" type="button" aria-pressed="false">Request gap <kbd>G</kbd></button>
+    </div>
+    <p class="traffic-note">The ramp car waits if there is too little room. Requesting a gap slows an approaching mainline car and can briefly queue the cars behind it.</p>
+    <a class="prototype-link" href="/projects/cooperative-driving-automation/">Related ramp-merging research <span aria-hidden="true">→</span></a>
+  </section>
+
+  <p id="traffic-status" class="traffic-status" role="status"></p>
+  <footer class="traffic-footer">
+    <button type="button" id="traffic-pause" class="preview-button secondary-action">Pause</button>
+    <button type="button" id="traffic-reset" class="preview-button secondary-action">Reset</button>
+    <button type="button" class="preview-button secondary-action" data-back-to-lab>Back to Lab</button>
+  </footer>
+</dialog>
+
+<style>
+  .traffic-dialog { width: min(42rem, calc(100% - 1.4rem)); }
+  .traffic-dialog h2 { margin-bottom: 0.48rem; }
+  .traffic-lede { margin: 0 0 0.62rem; }
+  .traffic-display {
+    position: relative;
+    overflow: hidden;
+    background: #17272f;
+    border: 1px solid #516b61;
+  }
+  #traffic-canvas { display: block; width: 100%; height: clamp(9.8rem, 28dvh, 17.1rem); }
+  .traffic-key {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.4rem;
+    display: none;
+    gap: 0.27rem;
+    align-items: center;
+    padding: 0.25rem 0.35rem;
+    color: #ecdec0;
+    background: #172a30ef;
+    border: 1px solid #516b61;
+    font-size: 0.62rem;
+    pointer-events: none;
+  }
+  .traffic-key i { width: 0.48rem; height: 0.48rem; background: #eca565; }
+  [data-mode="ring"] [data-display-for="ring"], [data-mode="ramp"] [data-display-for="ramp"] { display: flex; }
+  .traffic-dialog .traffic-fallback { margin: 0; padding: 0.5rem 0.6rem 1.85rem; }
+  .traffic-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.38rem;
+    margin-block: 0.52rem;
+  }
+  .traffic-metrics div {
+    display: grid;
+    gap: 0.27rem;
+    align-content: start;
+    padding: 0.46rem;
+    background: #20363a;
+    border: 1px solid #405953;
+  }
+  .traffic-metrics output { color: #f5e8c7; font: 700 0.95rem/1.15 var(--mono); }
+  .traffic-metrics span { color: #aebeb2; font: 0.63rem/1.3 var(--mono); }
+  .traffic-metrics [data-open="true"] { color: #a5e5bd; }
+  .traffic-controls, .traffic-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+  .traffic-controls > button { flex: 1 1 auto; }
+  .secondary-action { color: #f5e8c7; background: #263d41; border-color: #526e63; }
+  .secondary-action[aria-pressed="true"], .secondary-action:hover:not(:disabled) { background: #a5e5bd; color: #17312a; }
+  .traffic-controls kbd { color: inherit; background: #516b6135; border-color: #516b6190; }
+  .traffic-dialog .traffic-note { margin: 0.57rem 0 0; font-size: 0.72rem; }
+  .traffic-dialog .prototype-link { margin-block: 0.05rem; min-height: 44px; }
+  .traffic-dialog .traffic-status {
+    margin: 0 0 0.59rem;
+    padding: 0.43rem 0.52rem;
+    border-left: 2px solid #a5e5bd;
+    background: #20363a;
+    color: #f5e8c7;
+    font-size: 0.73rem;
+  }
+  .traffic-footer button:last-child { margin-inline-start: auto; }
+
+  @media (max-width: 420px) {
+    .traffic-metrics div { padding: 0.41rem 0.31rem; }
+    .traffic-metrics output { font-size: 0.78rem; }
+    .traffic-controls > button { gap: 0.25rem; padding-inline: 0.46rem; font-size: 0.67rem; }
+  }
+
+  @media (max-height: 500px) {
+    .traffic-dialog { padding-block: 0.83rem; }
+    #traffic-canvas { height: clamp(6.3rem, 29dvh, 9.8rem); }
+  }
+</style>

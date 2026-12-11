@@ -337,6 +337,21 @@ kbd {
 
 .preview-button:hover:not(:disabled) { background: #c1edcc; }
 .preview-button:disabled { opacity: 0.63; cursor: default; }
+.lab-experiments { display: grid; gap: 0.49rem; margin: 0.72rem 0 0.95rem; }
+.experiment-entry {
+  display: grid;
+  gap: 0.29rem;
+  min-height: 44px;
+  padding: 0.59rem 0.77rem;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--mint);
+  background: #1e3538;
+  text-align: left;
+}
+.experiment-entry strong { color: var(--ink); font-size: 0.82rem; line-height: 1.25; }
+.experiment-entry span { color: var(--muted); font-size: 0.68rem; line-height: 1.35; }
+.experiment-entry:hover, .experiment-entry:focus-visible { background: #2d4549; border-color: var(--mint); }
+.experiment-entry:disabled { opacity: 0.63; }
 .prototype-project {
   display: grid;
   grid-template-columns: minmax(6rem, 9.2rem) minmax(0, 1fr);

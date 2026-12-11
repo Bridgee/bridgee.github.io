@@ -1,5 +1,6 @@
 ---
 import "../css/game/preview.css";
+import TrafficLab from "../components/TrafficLab.astro";
 import { projectCards } from "../data/content/projects.js";
 
 const mapProject = projectCards.find(project => "thumbnail" in project);
@@ -86,7 +87,7 @@ const stops = [
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close Pixel dialogue" autofocus>×</button></form>
       <p class="preview-eyebrow"><span class="signal-dot"></span> Lab assistant</p>
       <h2 id="pixel-title">Pixel</h2>
-      <p>Two lanes, one crossing. At the lab you can try keeping both queues moving with a single green light.</p>
+      <p>At the lab, try braking one car on a ring road, coordinating an on-ramp merge, or keeping two crossing queues moving.</p>
       <form method="dialog"><button type="submit" class="preview-button">Continue to the lab <span aria-hidden="true">→</span></button></form>
     </dialog>
 
@@ -94,6 +95,18 @@ const stops = [
       <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close Research Lab" autofocus>×</button></form>
       <p class="preview-eyebrow"><span class="signal-dot"></span> HAITS Lab</p>
       <h2 id="lab-title">Research Lab</h2>
+      <div class="lab-experiments" aria-label="Traffic experiments">
+        <button type="button" class="experiment-entry" data-experiment="ring">
+          <strong>Ring-road shock wave</strong><span>Brake one car and trace the slowdown.</span>
+        </button>
+        <button type="button" class="experiment-entry" data-experiment="ramp">
+          <strong>Cooperative ramp merge</strong><span>Open a gap and get three ramp cars through.</span>
+        </button>
+        <button type="button" class="experiment-entry" data-experiment="fleet">
+          <strong>Play fleet coordination</strong><span>Switch two signals in a 30-second round.</span>
+        </button>
+      </div>
+      <p id="experiment-load-error" role="status" hidden>The experiment could not load. Select it again to retry.</p>
       {mapProject && (
         <article class="prototype-project">
           <img src={mapProject.thumbnail.src} alt={mapProject.thumbnail.alt} width={mapProject.thumbnail.width}
@@ -108,8 +121,6 @@ const stops = [
           </div>
         </article>
       )}
-      <button type="button" id="open-fleet" class="preview-button">Play fleet coordination <span aria-hidden="true">→</span></button>
-      <p id="fleet-load-error" role="status" hidden>The demo could not load. Select Play fleet coordination to try again.</p>
     </dialog>
 
     <dialog id="dialog-fleet" class="preview-dialog fleet-dialog" aria-labelledby="fleet-title">
@@ -140,6 +151,8 @@ const stops = [
       <p id="fleet-feedback" class="fleet-feedback" role="status">Clear 14 vehicles in 30 seconds, with at least 5 from each lane.</p>
       <button type="button" id="fleet-start" class="preview-button">Start 30-second round</button>
     </dialog>
+
+    <TrafficLab />
 
     <script>
       import { runPreview } from "../game-preview/runtime.js";

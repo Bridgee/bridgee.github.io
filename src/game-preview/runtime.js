@@ -23,8 +23,9 @@ export async function runPreview() {
   const buttons = [...document.querySelectorAll('[data-direction]')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fleetDialog = document.querySelector('#dialog-fleet');
-  const fleetButton = document.querySelector('#open-fleet');
-  const fleetError = document.querySelector('#fleet-load-error');
+  const trafficDialog = document.querySelector('#dialog-traffic');
+  const experimentButtons = [...document.querySelectorAll('[data-experiment]')];
+  const experimentError = document.querySelector('#experiment-load-error');
 
   const player = { ...spawn, facing: 0 };
   let current = nearestSite(player);
@@ -35,6 +36,9 @@ export async function runPreview() {
   let needsRender = true;
   let operational = true;
   let fleetReady = false;
+  let showTrafficScenario;
+  let loadingExperiment = false;
+  let lastExperiment;
   const keys = new Set();
   const pointers = new Map();
   const visited = new Set();
@@ -99,28 +103,44 @@ export async function runPreview() {
     marker.addEventListener('click', () => openSite(marker.dataset.site));
   }
   for (const stop of routeStops) stop.addEventListener('click', () => openSite(stop.dataset.stop));
-  fleetButton.addEventListener('click', async () => {
-    if (fleetButton.disabled) return;
-    const lab = openPanel;
-    if (!fleetReady) {
-      fleetButton.disabled = true;
-      fleetError.hidden = true;
+  for (const button of experimentButtons) {
+    button.addEventListener('click', async () => {
+      if (loadingExperiment) return;
+      const lab = openPanel;
+      const scenario = button.dataset.experiment;
+      loadingExperiment = true;
+      button.disabled = true;
+      experimentError.hidden = true;
       try {
-        const { connectFleet } = await import('./fleet.js');
-        connectFleet(fleetDialog);
-        fleetReady = true;
+        if (scenario === 'fleet' && !fleetReady) {
+          const { connectFleet } = await import('./fleet.js');
+          connectFleet(fleetDialog);
+          fleetReady = true;
+        } else if (scenario !== 'fleet' && !showTrafficScenario) {
+          const { connectTraffic } = await import('./traffic-lab.js');
+          showTrafficScenario = connectTraffic(trafficDialog);
+        }
       } catch (error) {
-        console.warn('Fleet coordination could not start.', error);
-        fleetError.hidden = false;
+        console.warn('The traffic experiment could not start.', error);
+        experimentError.hidden = false;
         return;
       } finally {
-        fleetButton.disabled = false;
+        loadingExperiment = false;
+        button.disabled = false;
       }
-    }
-    if (openPanel !== lab || !lab?.open) return;
-    openPanel?.close();
+      if (openPanel !== lab || !lab?.open) return;
+      lastExperiment = button;
+      lab.close();
+      openPanel = null;
+      openSite(scenario === 'fleet' ? 'fleet' : 'traffic');
+      if (scenario !== 'fleet') showTrafficScenario(scenario);
+    });
+  }
+  trafficDialog.querySelector('[data-back-to-lab]').addEventListener('click', () => {
+    trafficDialog.close();
     openPanel = null;
-    openSite('fleet');
+    openSite('lab');
+    lastExperiment?.focus();
   });
 
   let graphics;
