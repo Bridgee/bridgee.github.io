@@ -221,7 +221,7 @@ export const gameData = {
             <div id="publication-browser" style="background: var(--highlight); border: 2px solid var(--secondary); padding: 15px; margin: 10px 0; border-radius: 5px; min-height: 120px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                     <button type="button" aria-label="Previous paper" data-game-action="previous-paper" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">◀</button>
-                    <div id="paper-counter" style="font-size: 8px; color: var(--secondary);">Paper 1 of ${publications.length}</div>
+                    <div id="paper-counter" role="status" style="font-size: 8px; color: var(--secondary);">Paper 1 of ${publications.length}</div>
                     <button type="button" aria-label="Next paper" data-game-action="next-paper" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">▶</button>
                 </div>
                 <div id="paper-scroll-bar" style="background: var(--secondary); height: 4px; margin: 5px 0; border-radius: 2px;">
@@ -302,7 +302,7 @@ export const gameData = {
             <div id="photo-browser" style="background: var(--highlight); border: 2px solid var(--secondary); padding: 15px; margin: 10px 0; border-radius: 5px; min-height: 140px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                     <button type="button" aria-label="Previous photo page" data-game-action="previous-photo-page" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">◀</button>
-                    <div id="photo-page-counter" style="font-size: 8px; color: var(--secondary);">Page 1 of ${Math.ceil(personal.media.photos.length / 4)}</div>
+                    <div id="photo-page-counter" role="status" style="font-size: 8px; color: var(--secondary);">Page 1 of ${Math.ceil(personal.media.photos.length / 4)}</div>
                     <button type="button" aria-label="Next photo page" data-game-action="next-photo-page" style="background: var(--primary); border: 2px solid var(--secondary); color: var(--secondary); padding: 5px 10px; font-size: 12px; cursor: pointer;">▶</button>
                 </div>
                 <div id="photo-page-scroll-bar" style="background: var(--secondary); height: 4px; margin: 5px 0; border-radius: 2px;">

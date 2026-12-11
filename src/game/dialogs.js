@@ -4,21 +4,25 @@ const FOCUSABLE_SELECTOR = [
     'input:not([disabled])',
     'select:not([disabled])',
     'textarea:not([disabled])',
+    'iframe',
     '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
 const dialogStack = [];
 
 function getFocusableElements(dialog) {
-    return Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
-        return !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true';
-    });
+    return Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(canReceiveFocus);
+}
+
+function canReceiveFocus(element) {
+    return element?.isConnected && !element.matches(':disabled') && element.getClientRects().length > 0
+        && !element.closest('[hidden], [inert], [aria-hidden="true"]');
 }
 
 function focusDialog(dialog) {
     const preferred = dialog.querySelector('[data-dialog-initial-focus]');
     const firstFocusable = getFocusableElements(dialog)[0];
-    (preferred || firstFocusable || dialog).focus({ preventScroll: true });
+    (canReceiveFocus(preferred) ? preferred : firstFocusable || dialog).focus({ preventScroll: true });
 }
 
 function removeDialogRecord(dialog) {
@@ -31,6 +35,8 @@ export function openDialog(dialog, {
     label,
     removeOnClose = true,
     onAfterClose,
+    returnFocus,
+    fallbackFocus,
 } = {}) {
     const existing = removeDialogRecord(dialog);
     const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -46,10 +52,13 @@ export function openDialog(dialog, {
         dialog,
         removeOnClose,
         onAfterClose,
-        returnFocus: existing?.returnFocus || activeElement,
+        returnFocus: existing?.returnFocus || returnFocus || activeElement,
+        fallbackFocus,
     });
 
-    requestAnimationFrame(() => focusDialog(dialog));
+    requestAnimationFrame(() => {
+        if (dialogStack.at(-1)?.dialog === dialog) focusDialog(dialog);
+    });
     return dialog;
 }
 
@@ -65,11 +74,13 @@ export function closeDialog(dialog) {
 
     record?.onAfterClose?.();
 
-    const nextDialog = dialogStack.at(-1)?.dialog;
     const returnTarget = record?.returnFocus;
     requestAnimationFrame(() => {
-        if (returnTarget?.isConnected) returnTarget.focus({ preventScroll: true });
-        else if (nextDialog?.isConnected) focusDialog(nextDialog);
+        const nextDialog = dialogStack.at(-1)?.dialog;
+        if (canReceiveFocus(returnTarget) && (!nextDialog || nextDialog.contains(returnTarget))) {
+            returnTarget.focus({ preventScroll: true });
+        } else if (nextDialog?.isConnected) focusDialog(nextDialog);
+        else if (canReceiveFocus(record?.fallbackFocus)) record.fallbackFocus.focus({ preventScroll: true });
     });
 }
 

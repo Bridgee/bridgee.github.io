@@ -81,6 +81,7 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
         <div class="district-progress">
           <span id="level">LEVEL: 1</span><span id="score">XP: 0/100</span>
           <span id="achievements">🏆 0/{stops.filter(([, stop]) => "item" in stop).length}</span>
+          <span id="speed-boost" hidden></span>
         </div>
       </aside>
 
@@ -90,7 +91,9 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
       <p id="drive-controls" class="desktop-controls" hidden><kbd>W</kbd> / <kbd>↑</kbd> accelerate <span aria-hidden="true">·</span> <kbd>S</kbd> / <kbd>↓</kbd> brake</p>
 
       <div class="action-prompt">
-        <p id="interaction-hint" role="status">Interact with Home Base</p>
+        <span id="interaction-hint" class="preview-visually-hidden" role="status">Interact with Home Base</span>
+        <p id="walking-hint" aria-hidden="true" hidden></p>
+        <button type="button" id="nearby-action">Interact with Home Base</button>
       </div>
 
       <div id="movement-controls" class="movement-controls" aria-label="Touch controls">
@@ -114,7 +117,10 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
     </div>
 
     <aside id="dialogue-box" class="dialogue-box district-dialogue" aria-label="Conversation">
-      <div class="dialogue-speaker" id="dialogue-speaker"></div>
+      <div class="district-dialogue-header">
+        <div class="dialogue-speaker" id="dialogue-speaker"></div>
+        <span id="dialogue-progress"></span>
+      </div>
       <div class="dialogue-text" id="dialogue-text" role="status"></div>
       <div class="district-dialogue-actions">
         <button type="button" id="end-conversation" class="preview-button">End conversation</button>

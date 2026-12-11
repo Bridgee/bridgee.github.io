@@ -1,6 +1,8 @@
 import { advanceCrosswalk, makeCrosswalk, requestCrossing } from './crosswalk.js';
 import { connectDistrictContent } from './district-content.js';
 import { openGameSave } from './save.js';
+import { speedBoostSeconds } from '../game/entities.js';
+import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
 import { fieldTasks, movePlayer, nearestSite, sites, walkingRoute } from './world.js';
 
@@ -24,12 +26,14 @@ export async function runPreview() {
   const shell = view.closest('main');
   const savedGame = openGameSave();
   const restored = savedGame.progress;
-  const content = connectDistrictContent(shell, scheduleProgressSave);
+  const content = connectDistrictContent(shell, scheduleProgressSave, refreshPrompt);
   const canvas = document.querySelector('#world-canvas');
   const fallback = document.querySelector('#world-fallback');
   const loading = document.querySelector('#world-loading');
   const action = document.querySelector('#world-action');
   const hint = document.querySelector('#interaction-hint');
+  const walkingHint = document.querySelector('#walking-hint');
+  const nearbyAction = document.querySelector('#nearby-action');
   const objective = document.querySelector('#route-objective');
   const sceneMarkers = [...view.querySelectorAll('[data-site]')];
   const markerById = Object.fromEntries(sceneMarkers.map(marker => [marker.dataset.site, marker]));
@@ -49,6 +53,7 @@ export async function runPreview() {
   const saveStatus = document.querySelector('#save-status');
   const resetOpen = document.querySelector('#show-reset-progress');
   const resetConfirmation = document.querySelector('#reset-progress-confirmation');
+  const boostStatus = document.querySelector('#speed-boost');
   const markerExclusions = [...shell.querySelectorAll('.wayfinder-intro, .mode-links, .route-map, .district-instruments, .movement-controls button')];
   let excludedRects = [];
   const fieldButton = document.querySelector('#open-field-log');
@@ -92,6 +97,7 @@ export async function runPreview() {
   let saveTimer = 0;
   let restarting = false;
   let mapPosition = '';
+  let shownBoost = 0;
   const keys = new Set();
   const pointers = new Map();
   const signal = makeCrosswalk();
@@ -214,6 +220,11 @@ export async function runPreview() {
       for (const route of mapRoutes) route.removeAttribute('points');
     }
     if (hint.textContent !== guidance) hint.textContent = guidance;
+    const hasAction = Boolean(current && (!waypoint || waypoint === current) && (current !== 'crossing' || signal.phase === 'idle'));
+    nearbyAction.hidden = !hasAction;
+    walkingHint.hidden = hasAction;
+    const promptDisplay = hasAction ? nearbyAction : walkingHint;
+    if (promptDisplay.textContent !== guidance) promptDisplay.textContent = guidance;
     action.setAttribute('aria-label', current ? prompt : 'Interact');
     action.dataset.ready = String(Boolean(current));
     for (const button of sceneMarkers) button.dataset.nearby = String(button.dataset.site === current);
@@ -261,18 +272,18 @@ export async function runPreview() {
     }
   }
 
-  function interact() {
+  function interact(opener) {
     if (content.conversing) content.advanceConversation();
-    else if (current && operational) activateSite(current);
+    else if (current && operational) activateSite(current, opener);
   }
 
-  function activateSite(id) {
+  function activateSite(id, opener = document.activeElement) {
     const site = sites[id];
     if (site.area || site.npc) {
       clearInput();
       visit(id);
-      if (site.area) content.openArea(site);
-      else content.openConversation(markerById[id], site.npc);
+      if (site.area) content.openArea(site, opener);
+      else content.openConversation(markerById[id], site.npc, opener);
     } else if (site.item) {
       if (collected.has(id)) return;
       collected.add(id);
@@ -288,7 +299,7 @@ export async function runPreview() {
       startExperiment(id === 'merge' ? 'ramp' : id);
     } else {
       if (id === 'shuttle') {
-        trialOrigin = document.activeElement;
+        trialOrigin = opener;
         shuttleBest.hidden = records.shuttle === null;
         if (records.shuttle !== null) shuttleBest.textContent = `Best lap and park · ${records.shuttle.toFixed(2)} s`;
       }
@@ -306,9 +317,9 @@ export async function runPreview() {
   }
 
   for (const marker of sceneMarkers) {
-    marker.addEventListener('click', () => activateSite(marker.dataset.site));
+    marker.addEventListener('click', () => activateSite(marker.dataset.site, marker));
   }
-  for (const stop of routeStops) stop.addEventListener('click', () => activateSite(stop.dataset.stop));
+  for (const stop of routeStops) stop.addEventListener('click', () => activateSite(stop.dataset.stop, stop));
   fieldButton.addEventListener('click', () => openSite('field'));
   for (const button of pinButtons) button.addEventListener('click', () => {
     const id = button.dataset.pin;
@@ -374,7 +385,7 @@ export async function runPreview() {
     if (!button) return;
     directory.close();
     openPanel = null;
-    if (button.dataset.visit) activateSite(button.dataset.visit);
+    if (button.dataset.visit) activateSite(button.dataset.visit, mapButton);
     else {
       const id = button.dataset.waypoint;
       pinDestination(waypoint === id ? null : id);
@@ -480,7 +491,7 @@ export async function runPreview() {
     } catch (error) {
       console.warn('The traffic experiment could not start.', error);
       if (button?.isConnected && content.popupOpen && errorMessage) errorMessage.hidden = false;
-      else hint.textContent = 'The experiment could not load. Try the marker again.';
+      else showGameNotification('The experiment could not load. Try the marker again.');
       return;
     } finally {
       loadingExperiment = false;
@@ -526,10 +537,14 @@ export async function runPreview() {
     event.preventDefault();
     revealFallback();
   });
+  function measureMarkerExclusions() {
+    excludedRects = markerExclusions.map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+  }
+
   new ResizeObserver(() => {
     if (!operational) return;
     graphics.resize();
-    excludedRects = markerExclusions.map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+    measureMarkerExclusions();
     needsRender = true;
   }).observe(view);
   reducedMotion.addEventListener('change', () => { needsRender = true; });
@@ -546,14 +561,14 @@ export async function runPreview() {
     return openPanel?.open || content.popupOpen || content.conversing;
   }
 
-  function step(direction) {
+  function step(direction, duration = 0.095) {
     if (!operational || worldPaused()) return;
     if (trial) {
-      drive(direction === 'up', direction === 'down', 0.095);
+      drive(direction === 'up', direction === 'down', duration);
       return;
     }
     const [x, z] = vectors[direction];
-    if (movePlayer(player, x, z, 0.095, content.walkSpeed)) scheduleProgressSave();
+    if (movePlayer(player, x, z, duration, content.walkSpeed)) scheduleProgressSave();
     updateInteraction();
     lastMove = performance.now();
   }
@@ -565,9 +580,9 @@ export async function runPreview() {
       if (key === 'escape') {
         event.preventDefault();
         content.endConversation();
-      } else if ((key === 'e' || key === ' ') && !event.repeat && !event.target.closest?.('#end-conversation')) {
+      } else if ((key === 'e' || key === ' ') && !event.target.closest?.('#end-conversation')) {
         event.preventDefault();
-        content.advanceConversation();
+        if (!event.repeat) content.advanceConversation();
       }
       return;
     }
@@ -577,7 +592,7 @@ export async function runPreview() {
       leaveTrial();
     } else if (keyboard[key]) {
       event.preventDefault();
-      keys.add(key);
+      if (!event.repeat) keys.add(key);
     } else if (!trial && (key === 'e' || (key === ' ' && !event.target.closest?.('button, a')))) {
       event.preventDefault();
       if (!event.repeat) interact();
@@ -585,20 +600,23 @@ export async function runPreview() {
   });
   window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
   window.addEventListener('blur', clearInput);
-  action.addEventListener('click', interact);
+  action.addEventListener('click', () => interact(action));
+  nearbyAction.addEventListener('click', () => interact(nearbyAction));
 
   for (const button of buttons) {
     const direction = button.dataset.direction;
     button.addEventListener('pointerdown', event => {
       if (event.button !== 0 || worldPaused()) return;
-      pointers.set(event.pointerId, { direction, time: performance.now() });
+      pointers.set(event.pointerId, { direction, time: performance.now(), applied: 0 });
       button.setPointerCapture(event.pointerId);
       button.classList.add('is-pressed');
     });
 
     function release(event, tap = false) {
       const pointer = pointers.get(event.pointerId);
-      if (tap && pointer && performance.now() - pointer.time < 105) step(direction);
+      if (tap && pointer && performance.now() - pointer.time < 105 && pointer.applied < 0.095) {
+        step(direction, 0.095 - pointer.applied);
+      }
       pointers.delete(event.pointerId);
       if (![...pointers.values()].some(input => input.direction === direction)) button.classList.remove('is-pressed');
     }
@@ -649,10 +667,20 @@ export async function runPreview() {
   function animate(now) {
     const elapsed = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
+    const boost = speedBoostSeconds(now);
+    if (boost !== shownBoost) {
+      boostStatus.hidden = boost === 0;
+      if (boost) boostStatus.textContent = `Boost ${boost}s`;
+      if (Boolean(boost) !== Boolean(shownBoost)) measureMarkerExclusions();
+      shownBoost = boost;
+    }
     let moving = false;
     if (!worldPaused() && (trial || keys.size || pointers.size)) {
       const pressed = new Set([...keys].map(key => keyboard[key]));
-      for (const { direction } of pointers.values()) pressed.add(direction);
+      for (const pointer of pointers.values()) {
+        pressed.add(pointer.direction);
+        pointer.applied += elapsed;
+      }
       if (trial) {
         drive(pressed.has('up'), pressed.has('down'), elapsed);
       } else if (pressed.size) {

@@ -1,7 +1,7 @@
 import { gameData } from '../data/config/game.js';
 import { personal } from '../data/content/personal.js';
 import {
-  collectedItems, currentInteraction, dialogueIndex, getAchievements, initDOMReferences, isInDialogue, isPopupOpen,
+  collectedItems, dialogueIndex, getAchievements, initDOMReferences, isInDialogue, isPopupOpen,
   player, setCurrentInteraction, setDialogueState, visitedAreas,
 } from '../game/engine.js';
 import { closeDialog, openDialog } from '../game/dialogs.js';
@@ -9,16 +9,30 @@ import { collectItem, earnedAchievementIds, restoreEarnedAchievements, triggerAc
 import { showGameNotification } from '../game/notifications.js';
 import { closePopup, continueDialogue, enterArea, restoreInteractionHistory, startDialogue } from '../game/ui.js';
 
-export function connectDistrictContent(shell, onProgress) {
+const boardControls = {
+  'papers-board': ['[data-game-action="previous-paper"]', '[data-game-action="next-paper"]'],
+  'projects-board': ['[data-game-action="previous-project"]', '[data-game-action="next-project"]'],
+  'news-board': ['[data-game-action="previous-news"]', '[data-game-action="next-news"]'],
+  'gallery-area': ['[data-game-action="previous-photo-page"]', '[data-game-action="next-photo-page"]'],
+  'music-area': ['[data-track-action="prev"]', '[data-track-action="next"]'],
+};
+
+export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   initDOMReferences();
   updateHUD();
   const popup = document.querySelector('#popup');
   const popupContent = document.querySelector('#popup-content');
   const dialogue = document.querySelector('#dialogue-box');
   const nextLine = document.querySelector('#continue-conversation');
+  const dialogueProgress = document.querySelector('#dialogue-progress');
+  const action = document.querySelector('#world-action');
+  const actionWord = action.querySelector('.action-word');
+  const movementControls = action.parentElement;
   const labExperiments = document.querySelector('#lab-experiments-template');
   const world = shell.querySelector('#world-view');
   let returnFocus;
+  let activeNpc;
+  let activeBoard;
 
   popup.querySelector('.popup-close').addEventListener('click', closePopup);
   new MutationObserver(() => { shell.inert = isPopupOpen || isInDialogue; })
@@ -30,6 +44,19 @@ export function connectDistrictContent(shell, onProgress) {
   }).observe(document.body, { childList: true });
   document.querySelector('#end-conversation').addEventListener('click', endConversation);
   nextLine.addEventListener('click', advanceConversation);
+
+  popup.addEventListener('keydown', event => {
+    if (!activeBoard || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const control = popupContent.querySelector(activeBoard[event.key === 'ArrowLeft' ? 0 : 1]);
+    if (!control) return;
+    event.preventDefault();
+    if (control.getAttribute('aria-disabled') === 'true') return;
+    const focused = document.activeElement;
+    control.click();
+    if (!focused.isConnected) control.focus({ preventScroll: true });
+  });
 
   popup.addEventListener('click', async event => {
     const action = event.target.closest('[data-game-action]')?.dataset.gameAction;
@@ -43,11 +70,19 @@ export function connectDistrictContent(shell, onProgress) {
     } else if (action === 'copy-email') {
       event.stopPropagation();
       const email = personal.contact.email;
+      const status = popupContent.querySelector('#district-contact-status');
       try {
         await navigator.clipboard.writeText(email);
-        showGameNotification(`Email copied · ${email}`, { duration: 2400 });
+        if (status.isConnected) status.textContent = `Email copied · ${email}`;
       } catch {
-        if (isPopupOpen) showUtility('Contact email', `<p><a href="mailto:${email}">${email}</a></p>`);
+        if (!isPopupOpen || !status.isConnected) return;
+        const panel = showUtility('Contact email', `<label for="district-email">Copy this address</label><input id="district-email" type="text" value="${email}" readonly data-dialog-initial-focus><a href="mailto:${email}">Open email app</a>`);
+        const address = panel.querySelector('input');
+        address.addEventListener('focus', () => {
+          requestAnimationFrame(() => {
+            if (document.activeElement === address) address.select();
+          });
+        }, { once: true });
       }
     }
   });
@@ -71,25 +106,56 @@ export function connectDistrictContent(shell, onProgress) {
     panel.innerHTML = `<h2>${label}</h2>${body}`;
     panel.prepend(makeCloseButton(panel, `Close ${label.toLowerCase()}`));
     openDialog(panel, { label });
+    return panel;
   }
 
-  function openArea(site) {
-    enterArea({ id: site.area });
+  function openArea(site, opener) {
+    enterArea({ id: site.area }, { returnFocus: opener, fallbackFocus: world });
+    activeBoard = boardControls[site.area];
     popupContent.scrollTop = 0;
     if (site.area === 'research-area') popupContent.querySelector('h2').after(labExperiments.content.cloneNode(true));
+    if (site.area === 'contact-area') {
+      const status = document.createElement('p');
+      status.id = 'district-contact-status';
+      status.setAttribute('role', 'status');
+      popupContent.querySelector('[data-game-action="copy-email"]').parentElement.after(status);
+    }
+    if (activeBoard) {
+      const keys = document.createElement('p');
+      keys.className = 'district-board-keys';
+      keys.innerHTML = '<kbd>←</kbd> / <kbd>→</kbd> browse';
+      popupContent.querySelector('h2').after(keys);
+    }
   }
 
-  function openConversation(marker, npc) {
-    returnFocus = document.activeElement;
+  function openConversation(marker, npc, opener) {
+    returnFocus = opener;
+    activeNpc = npc;
     marker.dataset.name = npc.name;
     marker.dataset.dialogue = JSON.stringify(npc.dialogue);
     startDialogue(marker);
+    dialogue.append(action);
     shell.inert = true;
-    nextLine.focus({ preventScroll: true });
+    updateDialogueControls();
+    (action.getClientRects().length ? action : nextLine).focus({ preventScroll: true });
+  }
+
+  function updateDialogueControls() {
+    const position = dialogueIndex + 1;
+    const last = position === activeNpc.dialogue.length;
+    const label = last ? 'Finish' : 'Continue';
+    dialogueProgress.textContent = `${position} / ${activeNpc.dialogue.length}`;
+    nextLine.textContent = label;
+    actionWord.textContent = label;
+    action.setAttribute('aria-label', `${label} conversation`);
   }
 
   function restoreConversationFocus() {
+    movementControls.append(action);
+    actionWord.textContent = 'Interact';
+    activeNpc = null;
     shell.inert = false;
+    onConversationEnd();
     const target = returnFocus && !returnFocus.hidden && shell.contains(returnFocus) ? returnFocus : world;
     target.focus({ preventScroll: true });
   }
@@ -104,13 +170,12 @@ export function connectDistrictContent(shell, onProgress) {
 
   function advanceConversation() {
     if (!isInDialogue) return;
-    const conversation = currentInteraction.element.dataset.name;
-    const hadLastLine = dialogueIndex + 1 === gameData.npcs.find(npc => npc.name === conversation).dialogue.length;
+    const conversation = activeNpc.name;
     continueDialogue();
-    if (hadLastLine) {
+    if (!isInDialogue) {
       if (['Dr. Chen', 'Luna', 'Pixel'].includes(conversation)) triggerAchievement('DEEP_THINKER');
       restoreConversationFocus();
-    }
+    } else updateDialogueControls();
   }
 
   function collect(marker, item) {
@@ -119,7 +184,7 @@ export function connectDistrictContent(shell, onProgress) {
     collectItem(marker);
     marker.disabled = true;
     if (document.activeElement === marker) world.focus({ preventScroll: true });
-    showGameNotification(item.type === 'powerup' ? 'Speed boost · 8 seconds' : `${item.icon} Item collected`, { duration: 1400 });
+    if (item.type !== 'powerup') showGameNotification(`${item.icon} Item collected`, { duration: 1400 });
   }
 
   function restoreProgress(progress, explored, pickups) {

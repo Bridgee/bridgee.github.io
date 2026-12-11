@@ -85,7 +85,7 @@ export function continueDialogue() {
 }
 
 // Enter area
-export function enterArea(area) {
+export function enterArea(area, focusOptions) {
     const areaId = area.id;
     
     // Track first visit for achievements
@@ -126,11 +126,11 @@ export function enterArea(area) {
         }
     }
     
-    showAreaContent(areaId);
+    showAreaContent(areaId, focusOptions);
 }
 
 // Show area content using gameData
-function showAreaContent(areaId) {
+function showAreaContent(areaId, focusOptions) {
     const popup = document.getElementById('popup');
     const popupContent = document.getElementById('popup-content');
     if (!popup || !popupContent) return;
@@ -155,6 +155,7 @@ function showAreaContent(areaId) {
     
     popup.style.display = 'block';
     openDialog(popup, {
+        ...focusOptions,
         label: `${gameData.areas[areaId]?.label || 'Game area'} details`,
         removeOnClose: false,
         onAfterClose: () => setPopupState(false),
@@ -313,7 +314,7 @@ function playTrack(action) {
                 <iframe id="soundcloud-player" title="SoundCloud player for ${currentTrack.title}" width="100%" height="300" scrolling="no" frameborder="no" allow="autoplay"
                         src="${soundcloudEmbed}"></iframe>
                 <div style="margin-top: 15px;">
-                    <button type="button" data-game-action="close-dialog" data-dialog-id="music-modal"
+                    <button type="button" data-game-action="close-dialog" data-dialog-id="music-modal" data-dialog-initial-focus
                             style="padding: 8px 16px; background: var(--highlight); 
                                    border: 2px solid var(--secondary); color: var(--secondary); 
                                    font-family: inherit; cursor: pointer; margin-right: 10px;">CLOSE</button>
@@ -838,6 +839,10 @@ function updatePhotoGrid() {
     const photoPageCounter = document.getElementById('photo-page-counter');
     const photoPageScrollThumb = document.getElementById('photo-page-scroll-thumb');
     const photoGrid = document.getElementById('photo-grid');
+    const photoBrowser = document.getElementById('photo-browser');
+
+    photoBrowser?.querySelector('[data-game-action="previous-photo-page"]')?.setAttribute('aria-disabled', String(areaViewState.photoPage === 0));
+    photoBrowser?.querySelector('[data-game-action="next-photo-page"]')?.setAttribute('aria-disabled', String(areaViewState.photoPage >= maxPages - 1));
     
     if (photoPageCounter) {
         photoPageCounter.textContent = `Page ${areaViewState.photoPage + 1} of ${maxPages}`;
