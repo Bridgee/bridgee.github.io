@@ -1,5 +1,5 @@
 ---
-import { bounds, districtFences, fieldTasks, footprints, sites, spawn } from "../game-preview/world.js";
+import { bounds, districtFences, fieldTasks, footprints, sites, spawn, trafficZones, walkways } from "../game-preview/world.js";
 
 interface Props { expanded?: boolean }
 const { expanded = false } = Astro.props;
@@ -9,7 +9,8 @@ const depth = bounds.front - bounds.back;
 ---
 <svg class="district-map-drawing" viewBox={`${bounds.left} ${bounds.back} ${width} ${depth}`}
   aria-hidden={!expanded} role={expanded ? "img" : undefined} aria-label={expanded ? "District plan showing your position, routes and traffic stations" : undefined}>
-  <path d="M-18 2.5H18 M3.3 2.5V-6 M-13.3 2.5V10 M14 2.5V-6" class="minimap-path" />
+  {walkways.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} class="minimap-path" />)}
+  {Object.values(trafficZones).map(zone => <rect x={zone.x - zone.width / 2} y={zone.z - zone.depth / 2} width={zone.width} height={zone.depth} rx="0.75" class="minimap-course" />)}
   {Object.values(footprints).map(site => <rect x={site.x - site.width / 2} y={site.z - site.depth / 2} width={site.width} height={site.depth} class="minimap-building" />)}
   {districtFences.map(fence => <rect x={fence.x - fence.width / 2} y={fence.z - fence.depth / 2} width={fence.width} height={fence.depth} class="minimap-fence" />)}
   <polyline data-map-route />

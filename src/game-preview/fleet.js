@@ -7,7 +7,7 @@ const arrivalIntervals = {
   b: [2400, 1100, 1850, 1450],
 };
 
-export function connectFleet(dialog, onGoal, records, onRecord) {
+export function connectFleet(dialog, onGoal, records, onRecord, drawWorld) {
   const start = dialog.querySelector('#fleet-start');
   const seconds = dialog.querySelector('#fleet-seconds');
   const sent = dialog.querySelector('#fleet-sent');
@@ -29,6 +29,7 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
   let phase = 'a';
   let vehicles = {};
   let running = false;
+  let moving = [];
 
   function showBest() {
     bestResult.hidden = records.fleet === 0;
@@ -58,9 +59,17 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
       if (button.dataset.queueHigh !== waitingLevel) button.dataset.queueHigh = waitingLevel;
     }
     if (crossing.dataset.phase !== phase) crossing.dataset.phase = phase;
+    if (dialog.hasAttribute('data-in-world')) {
+      moving = moving.filter(car => now - car.started < 690);
+      drawWorld('fleet', { phase, waiting: { a: vehicles.a.waiting, b: vehicles.b.waiting }, moving, now });
+    }
   }
 
-  function travel(lane) {
+  function travel(lane, now) {
+    if (dialog.hasAttribute('data-in-world')) {
+      moving.push({ lane, started: now });
+      return;
+    }
     if (reduceMotion.matches) return;
     const car = document.createElement('i');
     car.className = `fleet-moving lane-${lane}`;
@@ -115,7 +124,7 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
       active.waiting -= 1;
       active.served += 1;
       releaseAt = now + 720;
-      travel(phase);
+      travel(phase, now);
     }
     frame = requestAnimationFrame(tick);
   }
@@ -124,6 +133,7 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
     cancelAnimationFrame(frame);
     running = false;
     phase = 'a';
+    moving = [];
     const now = performance.now();
     deadline = now + duration;
     vehicles = {
@@ -152,8 +162,8 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
   });
 
   for (const lane of lanes) controls[lane].button.addEventListener('click', () => changePhase(lane));
-  dialog.addEventListener('keydown', event => {
-    if (!running || event.altKey || event.ctrlKey || event.metaKey) return;
+  window.addEventListener('keydown', event => {
+    if (!dialog.open || !running || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (key === 'a' || key === 'b') {
       event.preventDefault();
@@ -162,4 +172,5 @@ export function connectFleet(dialog, onGoal, records, onRecord) {
   });
   dialog.addEventListener('close', reset);
   reset();
+  return reset;
 }

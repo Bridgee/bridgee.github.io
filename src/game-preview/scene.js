@@ -3,10 +3,11 @@ import {
   HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, OrthographicCamera, Plane, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { bounds, districtFences, footprints, sites, spawn } from './world.js';
+import { bounds, districtFences, footprints, sites, spawn, trafficZones, walkways } from './world.js';
 import { crossing, crossingCue, shuttlePose, shuttleStop, walkSeconds } from './crosswalk.js';
 import { drawPixels, makeCrossingScreens, makeGroundTrail, stationGlyphs } from './district-visuals.js';
 import { parkingBay, yieldSeconds, yieldStart } from './shuttle-trial.js';
+import { buildWorldTraffic } from './world-traffic.js';
 
 const colors = {
   sky: 0x122331, soil: 0x293e45, grass: 0x416954, paleGrass: 0x61815d,
@@ -22,7 +23,7 @@ export function createScene(canvas, view, reducedMotion) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   const scene = new Scene();
   scene.background = new Color(colors.sky);
-  scene.fog = new Fog(colors.sky, 31, 65);
+  scene.fog = new Fog(colors.sky, 33, 81);
 
   const fill = new HemisphereLight(0xd7e9f5, 0x635146, 2.05);
   const sunlight = new DirectionalLight(0xffd6a3, 2.25);
@@ -51,6 +52,7 @@ export function createScene(canvas, view, reducedMotion) {
   ));
   let width = 1;
   let height = 1;
+  let experiment = null;
 
   const palette = (color, glow = false) => {
     const key = `${color}:${glow}`;
@@ -100,10 +102,16 @@ export function createScene(canvas, view, reducedMotion) {
     tile(colors.darkGrass, x, z, w, d, 0.038);
   }
 
-  // The light walkway connects both entrances with one continuous, readable route.
-  tile(colors.moss, 0, 2.5, 37.5, 3.35, 0.06);
-  tile(colors.pavement, 0, 2.5, 37.5, 2.94, 0.075);
-  for (let x = -18.2; x < 18.7; x += 1.12) {
+  // Use the same paths as the district map.
+  for (const [fromX, fromZ, toX, toZ, pathWidth] of walkways) {
+    const x = (fromX + toX) / 2;
+    const z = (fromZ + toZ) / 2;
+    const width = Math.abs(toX - fromX) || pathWidth;
+    const depth = Math.abs(toZ - fromZ) || pathWidth;
+    tile(colors.moss, x, z, width + 0.40, depth + 0.40, 0.059);
+    tile(colors.pavement, x, z, width + 0.06, depth + 0.06, 0.074);
+  }
+  for (let x = -25.8; x < 28.35; x += 1.12) {
     tile(colors.lightTile, x, 3.47, 1.06, 0.34, 0.081);
     tile(colors.lightTile, x, 1.52, 1.06, 0.31, 0.081);
   }
@@ -111,10 +119,9 @@ export function createScene(canvas, view, reducedMotion) {
     tile(colors.lightTile, x, z + depth / 2 + 0.65, width + 0.95, 1.35, 0.095);
     shadow(scene, x + 0.28, 0.098, z + 0.24, width * 0.65, depth * 0.65);
   }
-  tile(colors.pavement, -12.95, -0.85, 1.25, 4.6, 0.068);
-  for (const [x, z, w, d] of [[3.2, -2.65, 1.7, 9.9], [14.45, -1.5, 1.45, 7.8], [-12.8, 6.1, 1.5, 7.15], [-7.4, 9.8, 10.2, 1.5], [16.3, 4.95, 2.55, 1.58]]) {
-    tile(colors.pavement, x, z, w, d, 0.067);
-  }
+  tile(colors.pavement, -5, -2.8, 3.45, 2.3, 0.076);
+  for (const x of [-5.99, -4.03]) box(colors.trim, x, 0.16, -3.7, 0.16, 0.25, 0.42);
+  box(colors.stone, -5.01, 0.35, -3.7, 2.13, 0.14, 0.50);
   tile(colors.asphalt, 9.25, 6.36, 10, 3.78, 0.064);
   tile(colors.teal, 9.25, 6.36, 5.95, 1.84, 0.07);
   for (let x = 4.65; x < 14.2; x += 0.55) {
@@ -140,27 +147,7 @@ export function createScene(canvas, view, reducedMotion) {
   }
   for (const point of [bayStart, bayEnd]) tile(colors.amber, point.x, point.z, 0.92, 0.067, 0.093);
 
-  // Outdoor models give the bench experiments a location in the district.
-  const ringPad = { x: sites.ring.x, z: 6.53 };
-  tile(colors.pavement, ringPad.x, 4.28, 1.05, 1.66, 0.07);
-  const outdoorRing = new Mesh(new RingGeometry(0.65, 1.35, 40), palette(colors.asphalt));
-  outdoorRing.rotation.x = -Math.PI / 2;
-  outdoorRing.position.set(ringPad.x, 0.084, ringPad.z);
-  scene.add(outdoorRing);
-  for (let i = 0; i < 11; i++) {
-    const angle = i * 2 * Math.PI / 11;
-    tile(colors.white, ringPad.x + Math.cos(angle) * 1.01, ringPad.z + Math.sin(angle) * 1.01, 0.09, 0.09, 0.09);
-  }
-  tile(colors.pavement, sites.fleet.x, 0.62, 1.03, 1.28, 0.07);
-  tile(colors.asphalt, sites.fleet.x, -1.75, 3.7, 0.78, 0.066);
-  tile(colors.asphalt, sites.fleet.x, -1.75, 0.84, 3.3, 0.071);
-  for (const z of [-2.95, -2.47, -0.96, -0.52]) tile(colors.white, sites.fleet.x, z, 0.042, 0.28, 0.078);
-  for (const x of [-5.78, -5.38, -3.61, -3.22]) tile(colors.white, x, -1.75, 0.31, 0.046, 0.078);
-  for (const [x, z, color] of [[-5, -1.16, colors.amber], [-3.99, -2.3, colors.mint]]) {
-    box(colors.black, x, 0.3, z, 0.07, 0.55, 0.08);
-    box(color, x, 0.6, z, 0.14, 0.12, 0.12, true);
-  }
-  for (let i = 0; i < 7; i++) tile(colors.lightTile, 10.18 + i * 0.42, 6.72 - i * 0.16, 0.21, 0.076, 0.083);
+  const worldTraffic = buildWorldTraffic(scene, cube, tile, box);
   const stations = Object.entries({ ring: colors.amber, fleet: colors.cream, merge: colors.mint, shuttle: 0x9bc9d3 });
   for (const [id, accent] of stations) {
     const { x, z } = sites[id];
@@ -287,7 +274,7 @@ export function createScene(canvas, view, reducedMotion) {
   const planter = footprints.planter;
   box(colors.darkStone, planter.x, 0.21, planter.z, planter.width, 0.38, planter.depth);
   box(colors.darkGrass, planter.x, 0.4, planter.z, planter.width - 0.17, 0.08, planter.depth - 0.16);
-  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-4.65, 6.65, 0.86], [0.3, -0.95, 0.82]]) {
+  for (const [x, z, scale] of [[-13.45, -4.75, 0.98], [-6.3, -5.15, 1.34], [-3.6, -3.7, 1.10], [0.7, -4.3, 1.42], [3.15, -5, 1.26], [13.6, -5.5, 1.28], [-13.65, 5.65, 0.84], [-11.25, 6.65, 1.2], [-4.65, 6.65, 0.86], [0.3, -0.95, 0.82], [-25, -4, 1.31], [-26, 8, 1.08], [-26.4, 15.45, 1.5], [-12, 15, 1.22], [-7, -12, 1.38], [19.6, -9, 1.22], [27.2, -5, 1.43], [29.4, 5.15, 1.2], [28, 17.0, 1.19], [18, 17.7, 1.45]]) {
     box(colors.trim, x, 0.6 * scale, z, 0.17 * scale, 1.2 * scale, 0.17 * scale);
     for (const [level, radius, height, color] of [[1.32, 0.79, 1.03, colors.darkGrass], [1.96, 0.59, 1.0, colors.paleGrass]]) {
       const layer = new Mesh(canopy, palette(color));
@@ -425,7 +412,11 @@ export function createScene(canvas, view, reducedMotion) {
     mesh.rotation.z = Math.PI * 0.25;
     mesh.scale.set(0.27, 0.28, 0.27);
     scene.add(mesh);
-    return [id, { mesh, ground: shadow(scene, site.x, 0.043, site.z, 0.32, 0.27) }];
+    const ground = new Mesh(new RingGeometry(0.19, 0.29, 12), new MeshBasicMaterial({ color }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(site.x, 0.1, site.z);
+    scene.add(ground);
+    return [id, { mesh, ground }];
   }));
   const footsteps = Array.from({ length: 7 }, () => {
     const mesh = new Mesh(cube, palette(colors.cream));
@@ -458,6 +449,7 @@ export function createScene(canvas, view, reducedMotion) {
   }
 
   function render(player, moving, dt, time, signal, trial = null, collected = new Set()) {
+    worldTraffic.paint();
     playerActor.root.visible = !trial;
     playerActor.root.position.set(player.x, 0, player.z);
     playerActor.model.rotation.y = player.facing;
@@ -467,7 +459,7 @@ export function createScene(canvas, view, reducedMotion) {
     playerActor.legs[0].rotation.x = motion ? Math.sin(time * 12) * 0.42 : 0;
     playerActor.legs[1].rotation.x = -playerActor.legs[0].rotation.x;
     for (const [id, { mesh, ground }] of Object.entries(pickupMeshes)) {
-      ground.visible = mesh.visible = !collected.has(id);
+      ground.visible = mesh.visible = !experiment && !collected.has(id);
       mesh.position.y = reducedMotion.matches ? 0.54 : 0.54 + Math.sin(time * 2 + mesh.position.x) * 0.12;
       mesh.rotation.y = reducedMotion.matches ? 0 : time * 1.5;
     }
@@ -503,18 +495,30 @@ export function createScene(canvas, view, reducedMotion) {
       pedestrian.legs[0].rotation.x = stride;
       pedestrian.legs[1].rotation.x = -stride;
     }
-    const braking = trial ? trial.braking : signal.phase !== 'idle' && signal.speed < 1.7;
+    const braking = trial ? trial.braking : (signal.yieldingToPlayer || signal.phase !== 'idle') && signal.speed < 1.7;
     brakeLights.material = braking ? palette(0xf38064, true) : palette(0xab5c49);
     const handheld = width < 720;
     const lookAhead = 0.84;
-    const targetX = trial ? pose.x + Math.sin(shuttle.rotation.y) * lookAhead
-      : handheld ? player.x + 1.25 : player.x * 0.62;
-    const targetZ = trial ? pose.z + Math.cos(shuttle.rotation.y) * lookAhead
-      : handheld ? player.z - 0.9 : 0.65 + player.z * 0.68;
-    const easing = reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-6 * dt);
+    let targetX = trial ? pose.x + Math.sin(shuttle.rotation.y) * lookAhead
+      : handheld ? player.x + 0.55 : player.x - Math.max(-3, Math.min(3, player.x * 0.23));
+    let targetZ = trial ? pose.z + Math.cos(shuttle.rotation.y) * lookAhead
+      : handheld ? player.z - 0.9 : player.z * 0.88;
+    let zoom = trial ? (height < 430 ? 1.9 : 1.28) : 1;
+    if (experiment) {
+      const zone = trafficZones[experiment];
+      const compact = height <= 430 && width / height > 1.2;
+      const horizontal = camera.right - camera.left;
+      const vertical = camera.top - camera.bottom;
+      zoom = Math.min(2, horizontal * (compact ? 0.52 : 0.93) / zone.width, vertical * (compact ? 0.91 : 0.57) / zone.depth);
+      const across = compact ? horizontal * 0.235 / zoom : 0;
+      const forward = compact ? 0 : vertical * 0.33 / zoom;
+      const angleLength = Math.hypot(7, 20);
+      targetX = zone.x + (across * 20 + forward * 7) / angleLength;
+      targetZ = zone.z + (forward * 20 - across * 7) / angleLength;
+    }
+    const easing = reducedMotion.matches || dt === 0 ? 1 : 1 - Math.exp(-(experiment ? 10 : 6) * dt);
     focus.x += (targetX - focus.x) * easing;
     focus.z += (targetZ - focus.z) * easing;
-    const zoom = trial ? (height < 430 ? 1.9 : 1.28) : 1;
     if (camera.zoom !== zoom) {
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
@@ -544,8 +548,28 @@ export function createScene(canvas, view, reducedMotion) {
     if (point) walkMarker.position.set(point.x, 0.113, point.z);
   }
 
+  function pickRingCar(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const cursorX = clientX - rect.left;
+    const cursorY = clientY - rect.top;
+    let best = null;
+    let distance = 24;
+    for (const car of worldTraffic.ringCars()) {
+      const point = project({ labelX: car.x, labelY: 0.38, labelZ: car.z });
+      const candidate = Math.hypot(point.x - cursorX, point.y - cursorY);
+      if (candidate >= distance) continue;
+      distance = candidate;
+      best = car.id;
+    }
+    return best;
+  }
+
   resize();
   focus.set(width < 720 ? spawn.x + 1.25 : spawn.x * 0.62, 0, width < 720 ? spawn.z - 0.9 : 0.65 + spawn.z * 0.68);
 
-  return { resize, render, project, groundAt, setWalkTarget, setGroundTrail, setStationLights };
+  return {
+    resize, render, project, groundAt, setWalkTarget, setGroundTrail, setStationLights, pickRingCar,
+    projectTrafficControl(id) { return project(worldTraffic.controls[id]); },
+    setExperiment(mode) { experiment = mode; }, setTrafficModel: worldTraffic.setModel,
+  };
 }

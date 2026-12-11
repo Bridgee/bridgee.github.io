@@ -119,7 +119,7 @@ button:focus-visible, a:focus-visible {
 .signal-dot { display: inline-block; width: 0.43rem; height: 0.43rem; background: var(--mint); flex: none; }
 
 .wayfinder h1 {
-  font: 400 clamp(1.18rem, 3.2vw, 2.15rem)/1.2 var(--pixel);
+  font: 400 clamp(1.08rem, 2.4vw, 1.33rem)/1.3 var(--pixel);
   letter-spacing: -0.055em;
   margin: 0.55rem 0 0.35rem;
 }
@@ -171,6 +171,7 @@ button:focus-visible, a:focus-visible {
 .district-minimap:hover { border-color: var(--mint); }
 .district-minimap svg { width: 100%; display: block; }
 .minimap-path { fill: none; stroke: #657b70; stroke-width: 1.25; stroke-linecap: round; }
+.minimap-course { fill: #33454a; stroke: #d3bc83; stroke-width: 0.35; }
 .minimap-building { fill: #42665d; }
 .minimap-fence { fill: #8b9d94; }
 [data-map-route] { fill: none; stroke: var(--amber); stroke-width: 0.46; stroke-linejoin: round; }
@@ -302,7 +303,6 @@ button:focus-visible, a:focus-visible {
 .world-marker[data-nearby="true"], .world-marker.is-pinned { z-index: 2; }
 .marker-item { width: 44px; padding: 0; justify-content: center; border-color: #658d7aaa; background: #14292ebf; font-size: 1.18rem; }
 .marker-npc { border-color: #a2b5c3; }
-.marker-number { color: var(--mint); font-size: 0.65rem; }
 .marker-pixel { border-color: #779794; opacity: 0.97; }
 .marker-ring, .marker-fleet, .marker-merge { border-color: #8eb69a; }
 .marker-crossing[data-phase="requested"] { border-color: var(--amber); color: var(--amber); }
@@ -366,6 +366,16 @@ kbd {
 #walking-hint:is([data-signal="requested"], [data-signal="clear"]) { border-color: #9c7950; color: var(--amber); }
 
 .world-view[data-unavailable] ~ .action-prompt { display: none; }
+[data-driving] #shuttle-yield-note { display: none; }
+#shuttle-yield-note {
+  width: max-content;
+  margin: 0 auto 0.26rem;
+  padding: 0.25rem 0.42rem;
+  border: 1px solid #917952;
+  color: var(--amber);
+  background: var(--panel);
+  font: 700 0.67rem/1.4 var(--mono);
+}
 .movement-controls { display: none; }
 
 .direction-pad {
@@ -518,6 +528,10 @@ kbd {
 [data-driving] .pedal-label { display: block; font-size: 0.66rem; }
 
 .district-preview .game-modal, .district-preview .district-dialogue {
+  --primary: #172a30;
+  --secondary: #b8e6c5;
+  --highlight: #29434a;
+  --accent: #f0cc8b;
   font-family: var(--pixel);
 }
 .district-preview .district-popup {
@@ -525,9 +539,15 @@ kbd {
   max-width: none;
   max-height: calc(100dvh - 1.25rem);
   padding: 0.8rem 0.95rem;
+  background: var(--primary);
+  border: 1px solid #789486;
+  border-top: 3px solid var(--secondary);
+  border-radius: 0;
   box-shadow: 0 0 0 100vmax #101c25a6, 0 12px 42px #101c25d9;
 }
-.district-preview .district-popup .popup-content { max-height: calc(100dvh - 3.4rem); padding-right: 0.4rem; }
+.district-window-head { min-height: 50px; padding-inline-end: 3rem; border-bottom: 1px solid #49635e; margin-bottom: 0.6rem; display: flex; align-items: center; }
+.district-window-head h2 { margin: 0; text-align: left; color: var(--secondary); font: 400 clamp(0.76rem, 2.8vw, 1.05rem)/1.6 var(--pixel); }
+.district-preview .district-popup .popup-content { max-height: calc(100dvh - 6.5rem); padding-right: 0.4rem; }
 .district-preview .popup-content h2 { overflow-wrap: anywhere; line-height: 1.55; }
 .district-preview .game-modal:focus-visible { outline: none; }
 .district-preview #photo-modal { padding: max(0.6rem, env(safe-area-inset-top)) 0.6rem; overflow: auto; }
@@ -562,7 +582,7 @@ kbd {
   color: var(--secondary);
   font: 600 0.76rem var(--mono);
 }
-.district-board-keys { color: var(--secondary); margin: -0.55rem 0 0.6rem; text-align: center; }
+.district-board-keys { color: var(--secondary); margin: 0.15rem 0 0.6rem; text-align: center; }
 .district-preview #photo-browser [aria-disabled="true"] { opacity: 0.55; cursor: default !important; }
 #district-contact-status { text-align: center; color: var(--accent); overflow-wrap: anywhere; }
 
@@ -577,20 +597,33 @@ kbd {
   width: min(38rem, calc(100% - 1.15rem));
   max-width: none;
   padding: 0.85rem;
+  border: 1px solid #819c8c;
+  border-top: 3px solid var(--secondary);
+  border-radius: 0;
   box-shadow: 0 5px 25px #101c25cc;
 }
-.district-dialogue-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.45rem; }
-#dialogue-progress { white-space: nowrap; color: var(--secondary); font-size: 0.64rem; }
+.district-dialogue-header { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.35rem; }
+.district-dialogue .district-portrait {
+  position: static;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid #49635e;
+  background: var(--highlight);
+  cursor: inherit;
+}
+.district-dialogue .npc-sprite { animation: none; }
+.district-dialogue .dialogue-speaker { margin: 0; }
+#dialogue-progress { margin-inline-start: auto; white-space: nowrap; color: var(--secondary); font-size: 0.64rem; }
 .district-preview .district-dialogue .dialogue-text {
-  max-height: calc(100dvh - 112px);
+  max-height: calc(100dvh - 140px);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
-  font-size: 0.72rem;
-  line-height: 1.8;
+  font: 550 0.86rem/1.55 var(--mono);
 }
 .district-dialogue-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; margin-top: 0.55rem; }
 .district-dialogue .world-action { display: none; }
+.district-dialogue .action-word { font: 700 0.65rem/1.2 var(--mono); }
 .district-preview .district-achievement {
   top: var(--edge);
   padding: 0.55rem 0.7rem;
@@ -700,6 +733,52 @@ kbd {
 .fleet-feedback { margin: 0.55rem 0 0.65rem; }
 .fleet-dialog .fleet-best { margin: 0.45rem 0 0.65rem; color: var(--mint); }
 .phase-button[data-queue-high="true"] [data-waiting] { color: var(--amber); font-weight: 750; }
+
+.preview-shell[data-experiment] :is(.wayfinder, .route-map, .district-instruments, .desktop-controls, .action-prompt, .movement-controls, .world-marker) { display: none; }
+.traffic-hotspot {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.2rem 0.44rem;
+  background: #172a30ed;
+  border: 1px solid var(--mint);
+  color: var(--ink);
+  font: 400 0.68rem var(--pixel);
+}
+.traffic-hotspot[aria-pressed="true"] { background: var(--mint); color: #19303a; }
+.preview-dialog[open][data-in-world] {
+  z-index: 10;
+  inset: auto 0 max(0.55rem, env(safe-area-inset-bottom));
+  width: min(40rem, calc(100% - 1rem));
+  max-height: 46dvh;
+  margin: 0 auto;
+  padding: 0.55rem 0.75rem;
+  background: #172a30f7;
+}
+.preview-dialog[data-in-world] :is(.preview-eyebrow, .traffic-display, .fleet-crossing, .traffic-lede, .traffic-note, .prototype-link) { display: none; }
+.preview-dialog[data-in-world] h2 {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  margin: 0 2.65rem 0.34rem 0;
+  font-size: clamp(0.7rem, 2.9vw, 1.05rem);
+}
+.preview-dialog[data-in-world] .preview-button { min-height: 44px; }
+.preview-dialog[data-in-world] [data-scenario]:not([hidden]) { display: flex; flex-direction: column; }
+.preview-dialog[data-in-world] .traffic-controls { order: -1; }
+.preview-dialog[data-in-world] :is(.traffic-comparison, .traffic-status) { margin-block: 0.28rem 0.4rem; }
+.preview-dialog[data-in-world] .fleet-instructions { margin-block: 0.45rem; }
+@media (max-height: 430px) and (min-aspect-ratio: 6/5) {
+  .preview-dialog[open][data-in-world] {
+    inset: 0.38rem max(0.38rem, env(safe-area-inset-right)) 0.38rem auto;
+    width: 47%;
+    max-height: calc(100dvh - 0.76rem);
+    margin: 0;
+  }
+  .preview-dialog[data-in-world] .traffic-controls > button { flex: 1 0 100%; }
+}
 
 @media (max-width: 920px), (pointer: coarse) {
   .desktop-controls { display: none; }

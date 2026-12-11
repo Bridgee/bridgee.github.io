@@ -1,8 +1,26 @@
 import { gameData } from '../data/config/game.js';
 
-export const bounds = { left: -19.7, right: 20.6, back: -11.5, front: 13.8 };
+export const bounds = { left: -31, right: 48, back: -20, front: 20 };
+const originalBounds = { left: -19.7, right: 20.6, back: -11.5, front: 13.8 };
+
+export const trafficZones = {
+  ring: { x: -20.3, z: 12.7, scale: 0.87, width: 11.2, depth: 8.5 },
+  ramp: { x: 36.5, z: -12.1, scale: 0.52, width: 19.6, depth: 6.8 },
+  fleet: { x: -22.7, z: -11.15, scale: 1, width: 13.4, depth: 10.2 },
+};
 
 export const spawn = { x: -9.7, z: 3.65 };
+export const walkways = [
+  [-27, 2.5, 29, 2.5, 2.94],
+  [3.2, 2.5, 3.2, -4.8, 1.7], [21, 2.5, 21, -5.4, 1.5],
+  [24, 2.5, 24, 5.3, 1.5], [27, 2.5, 27, -9.2, 1.5],
+  [27, -9.2, 31.2, -9.2, 1.45],
+  [-13.15, 2.5, -13.15, 10.35, 1.6], [-15.15, 10.35, -5.8, 10.35, 1.45],
+  [-5.8, 10.35, -5.8, 13.4, 1.45], [-21.7, 2.5, -21.7, 6.05, 1.45],
+  [-21.7, 5.8, -17.9, 5.8, 1.45], [-13.1, 2.5, -13.1, -8.25, 1.55],
+  [-13.1, -8.25, -17.4, -8.25, 1.42],
+  [-5.1, 2.5, -5.1, -2.65, 1.4],
+];
 
 function location(x, z, name, options) {
   return { x, z, labelX: x, labelY: 1.45, labelZ: z, radius: 1.25, name, ...options };
@@ -16,30 +34,31 @@ function character(x, z, name, color, options) {
   return location(x, z, name, { npc: gameData.npcs.find(npc => npc.name === name), color, ...options });
 }
 
-const collectiblePositions = [[-12.8, 4.9], [1.8, -7.8], [12.8, 0.2], [16.8, -8.7], [-15.3, 8.4], [2.8, 10.5]];
+const collectiblePositions = [[-8.15, 4.4], [-4.1, -2.65], [11.8, 1.95], [26.65, -5.3], [-13.2, 7.8], [29.2, -9.2]];
+const collectibleNames = { xp: 'XP token', achievement: 'Trophy', powerup: 'Speed boost' };
 
 export const sites = {
-  home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3, number: '01', route: true }),
+  home: area(-9.5, 1.05, 'Home Base', 'home-area', { labelY: 3.7, labelZ: -0.25, radius: 3, route: true }),
   pixel: character(-2.35, 2.35, 'Pixel', 0x657f6c, { labelY: 1.85, radius: 2.05, route: true }),
-  lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, number: '02', route: true }),
-  ring: { x: -8.05, z: 5.16, labelX: -8.05, labelY: 1.3, labelZ: 5.95, radius: 1.55, name: 'Ring test pad' },
-  fleet: { x: -4.5, z: 0.02, labelX: -4.5, labelY: 1.65, labelZ: -1.5, radius: 1.5, name: 'Signal timing' },
-  merge: { x: 11.65, z: 4.38, labelX: 11.65, labelY: 1.58, labelZ: 4.49, radius: 1.42, name: 'Merge pad' },
+  lab: area(8.55, 1.15, 'Research Lab', 'research-area', { labelY: 4.25, labelZ: -0.3, radius: 3.05, route: true }),
+  ring: location(-15.15, 10.5, 'Ring test pad', { labelY: 1.62, radius: 1.55 }),
+  fleet: location(-17.4, -8.25, 'Signal timing', { labelY: 1.62, radius: 1.5 }),
+  merge: location(31.2, -9.2, 'Ramp merging', { labelY: 1.62, radius: 1.55 }),
   crossing: { x: 7.4, z: 4.48, labelX: 7.4, labelY: 2.15, labelZ: 4.52, radius: 1.26, name: 'Pedestrian signal', oppositeCurb: { x: 7.4, z: 6.25 } },
   shuttle: { x: 4.23, z: 6.58, labelX: 4.16, labelY: 1.55, labelZ: 6.65, radius: 1.32, name: 'Shuttle trial' },
   papers: area(1.4, 0.88, 'Papers', 'papers-board', { labelY: 1.98, labelZ: 0.34 }),
   projects: area(3.45, 0.86, 'Projects', 'projects-board', { labelY: 1.98, labelZ: 0.32 }),
   news: area(3.15, -2.7, 'News', 'news-board', { labelY: 1.98, labelZ: -3.24 }),
-  gallery: area(16.0, -3.1, 'Photo Gallery', 'gallery-area', { labelY: 3.25, labelZ: -3.9, radius: 2.2 }),
-  music: area(-15.3, 7.6, 'Music Studio', 'music-area', { labelY: 3.25, labelZ: 6.55, radius: 2.2 }),
-  about: area(16.4, 5.1, 'About Me', 'about-area', { labelY: 3, labelZ: 4.35, radius: 2.05 }),
-  contact: area(-4.55, 10.15, 'Contact Portal', 'contact-area', { labelY: 2.7, labelZ: 9.5, radius: 2.05 }),
-  chen: character(4.46, -1.15, 'Dr. Chen', 0x4f82ac),
-  maya: character(18.65, -3, 'Maya', 0x9d6d9d),
-  alex: character(-12.7, 8.45, 'Alex', 0xba814d),
-  luna: character(-0.2, -5.5, 'Luna', 0xb66168),
+  gallery: area(22.2, -4.8, 'Photo Gallery', 'gallery-area', { labelY: 3.25, labelZ: -5.6, radius: 2.2 }),
+  music: area(-21.7, 5.45, 'Music Studio', 'music-area', { labelY: 3.25, labelZ: 4.52, radius: 2.2 }),
+  about: area(24, 5.1, 'About Me', 'about-area', { labelY: 3, labelZ: 4.35, radius: 2.05 }),
+  contact: area(-5.8, 12.7, 'Contact Portal', 'contact-area', { labelY: 2.7, labelZ: 11.95, radius: 2.05 }),
+  chen: character(5.75, 2.05, 'Dr. Chen', 0x4f82ac, { labelY: 1.56 }),
+  maya: character(24.9, -3.65, 'Maya', 0x9d6d9d),
+  alex: character(-18, 5.8, 'Alex', 0xba814d),
+  luna: character(-5.15, -2.65, 'Luna', 0xb66168, { labelY: 1.63, radius: 1.5 }),
   ...Object.fromEntries(gameData.collectibles.map((item, index) => [
-    `item-${index}`, location(...collectiblePositions[index], `Collect ${item.type} item ${index + 1}`, { item, labelY: 1.3, radius: 0.95 }),
+    `item-${index}`, location(...collectiblePositions[index], `Pick up ${collectibleNames[item.type]}`, { item, labelY: 1.05, radius: 0.95 }),
   ])),
 };
 
@@ -47,7 +66,7 @@ export const fieldTasks = {
   crossing: { site: 'crossing', name: 'Test the crosswalk', detail: 'Ask for WALK, then cross the stripes while the shuttle waits.' },
   shuttle: { site: 'shuttle', name: 'Drive the test shuttle', detail: 'Yield at the crossing, drive a lap, and park in the marked bay.' },
   ring: { site: 'ring', name: 'Trace a shock wave', detail: 'Brake once at the ring pad and watch three following vehicles slow.' },
-  ramp: { site: 'merge', name: 'Coordinate a merge', detail: 'Get three ramp vehicles onto the mainline at the merge pad.' },
+  ramp: { site: 'merge', name: 'Coordinate a merge', detail: 'Get three cars onto the highway.' },
   fleet: { site: 'fleet', name: 'Balance two queues', detail: 'At Signal timing, meet the 30-second goal for both approaches.' },
 };
 
@@ -62,18 +81,20 @@ export const footprints = {
   lab: { x: 8.55, z: -2.55, width: 7.3, depth: 4.35, height: 2.6 },
   annex: { x: 12.6, z: -3.05, width: 1.9, depth: 2.85, height: 1.95 },
   planter: { x: 0.15, z: -0.95, width: 3.15, depth: 1.3, height: 0.43 },
-  gallery: { x: 16, z: -5.22, width: 4.55, depth: 3.04, height: 2.42 },
-  music: { x: -15.3, z: 5.29, width: 4.1, depth: 3.35, height: 2.28 },
-  about: { x: 16.4, z: 3.1, width: 4.1, depth: 2.6, height: 2.1 },
-  contact: { x: -4.55, z: 8.53, width: 3.5, depth: 2.15, height: 1.84 },
+  gallery: { x: 22.2, z: -6.92, width: 4.55, depth: 3.04, height: 2.42 },
+  music: { x: -21.7, z: 3.18, width: 4.1, depth: 3.35, height: 2.28 },
+  about: { x: 24, z: 3.1, width: 4.1, depth: 2.6, height: 2.1 },
+  contact: { x: -5.8, z: 11.08, width: 3.5, depth: 2.15, height: 1.84 },
 };
 
 const span = { x: bounds.right - bounds.left, z: bounds.front - bounds.back };
+const originalWidth = originalBounds.right - originalBounds.left;
+const originalDepth = originalBounds.front - originalBounds.back;
 export const districtFences = gameData.fences.map(fence => ({
-  x: bounds.left + (fence.x + fence.width / 2) / gameData.world.width * span.x,
-  z: bounds.back + (fence.y + fence.height / 2) / gameData.world.height * span.z,
-  width: fence.width / gameData.world.width * span.x,
-  depth: fence.height / gameData.world.height * span.z,
+  x: originalBounds.left + (fence.x + fence.width / 2) / gameData.world.width * originalWidth,
+  z: originalBounds.back + (fence.y + fence.height / 2) / gameData.world.height * originalDepth,
+  width: fence.width / gameData.world.width * originalWidth,
+  depth: fence.height / gameData.world.height * originalDepth,
 }));
 const obstacles = [...Object.values(footprints), ...districtFences];
 

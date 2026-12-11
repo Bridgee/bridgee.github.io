@@ -7,7 +7,7 @@ import { makeTrafficStage } from './traffic-stage.js';
 const fixedStep = 1 / 40;
 const comparisonSeconds = 12;
 
-export function connectTraffic(dialog, onGoal, records, onRecord) {
+export function connectTraffic(dialog, onGoal, records, onRecord, drawWorld) {
   const node = selector => dialog.querySelector(selector);
   const canvas = node('#traffic-canvas');
   const fallback = node('#traffic-visual-fallback');
@@ -27,6 +27,8 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
   const ringSlow = node('#ring-slow');
   const ringReach = node('#ring-reach');
   const comparison = node('#ring-comparison');
+  const standardResult = node('#ring-standard');
+  const smootherResult = node('#ring-smooth');
   const rampMerged = node('#ramp-merged');
   const rampRolling = node('#ramp-rolling');
   const rampWait = node('#ramp-wait');
@@ -42,6 +44,7 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
   let remainder = 0;
   let ringLogged = false;
   let ringRun;
+  let comparisonCar = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function setText(element, value) {
@@ -55,16 +58,18 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
   }
 
   function redraw() {
-    stage?.paint(mode, model);
+    if (dialog.hasAttribute('data-in-world')) drawWorld(mode, model);
+    else stage?.paint(mode, model);
   }
 
-  function showComparison(car, smooth, count) {
-    const other = records.ring[`${car}:${!smooth}`];
-    const result = smooth ? 'Smoother' : 'Standard';
-    const alternate = smooth ? 'standard' : 'smoother';
-    setText(comparison, other === undefined
-      ? `${result}: ${count} vehicles reached in 12 s. Try ${alternate} following from car ${car + 1}.`
-      : `${result}: ${count} vehicles reached. ${alternate[0].toUpperCase()}${alternate.slice(1)}: ${other}. Same car and 12 s window.`);
+  function showComparison(car) {
+    const standard = records.ring[`${car}:false`];
+    const smoother = records.ring[`${car}:true`];
+    setText(standardResult, standard ?? '–');
+    setText(smootherResult, smoother ?? '–');
+    setText(comparison, standard !== undefined && smoother !== undefined
+      ? `Car ${car + 1} · vehicles slowed in 12 s`
+      : `Car ${car + 1} · replay the same brake under the other rule to compare.`);
   }
 
   function showBestMerge() {
@@ -76,7 +81,7 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
     if (!ringRun || ringRun.assisted) return;
     const remaining = Math.max(0, Math.ceil(comparisonSeconds - (model.elapsed - ringRun.started)));
     if (remaining > 0) {
-      setText(comparison, `Car ${ringRun.car + 1} · ${remaining} s left in comparison round`);
+      setText(comparison, `${model.smooth ? 'Smoother' : 'Standard'} · car ${ringRun.car + 1} · ${remaining} s left`);
       return;
     }
     const count = model.reached.size;
@@ -85,7 +90,7 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
       records.ring[key] = count;
       onRecord();
     }
-    showComparison(ringRun.car, model.smooth, count);
+    showComparison(ringRun.car);
     ringRun = null;
   }
 
@@ -98,7 +103,6 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
       brake.disabled = model.triggered;
       assist.disabled = !model.triggered || model.assistUntil > 0;
       assist.dataset.active = String(model.elapsed < model.assistUntil);
-      setPressed(smoothing, model.smooth);
     } else {
       const pending = model.requestUntil > model.elapsed;
       const gap = rampGap(model);
@@ -174,13 +178,12 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
     ringLogged = false;
     ringRun = null;
     if (mode === 'ring') {
-      const previousResult = Object.entries(records.ring).findLast(([key]) => key.endsWith(`:${smooth}`));
-      if (previousResult) showComparison(Number.parseInt(previousResult[0], 10), smooth, previousResult[1]);
-      else setText(comparison, 'A 12-second run records how far the slowdown travels. Compare both settings from the same car.');
+      showComparison(comparisonCar);
+      setText(smoothing, smooth ? 'Try standard following' : 'Try smoother following');
     } else showBestMerge();
     setText(readout, mode === 'ring'
-      ? (smooth ? 'Smoother following is on. Brake a car to start a new trial.' : 'Tap a car or use B, then follow the orange cluster upstream.')
-      : 'Release a ramp vehicle to approach the merge. Request a gap to ask a mainline vehicle to yield.');
+      ? 'Tap a car or press B. Watch the orange slowdown travel around the ring.'
+      : 'Release a ramp car. Request a gap to make a highway car yield.');
     redraw();
     updateReadouts();
   }
@@ -194,6 +197,8 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
   function applyBrake(id = 0) {
     if (mode !== 'ring' || !brakeOnRing(model, id)) return;
     setPaused(false);
+    comparisonCar = id;
+    showComparison(id);
     ringRun = { car: id, started: model.elapsed, assisted: false };
     updateComparison();
     setText(readout, `Car ${id + 1} braked. Watch for cars slowing upstream, then try Speed assist.`);
@@ -231,11 +236,18 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
   });
   release.addEventListener('click', launch);
   request.addEventListener('click', askForGap);
-  smoothing.addEventListener('click', () => restart(!model.smooth));
+  smoothing.addEventListener('click', () => {
+    const replay = model.triggered;
+    restart(!model.smooth);
+    if (replay) applyBrake(comparisonCar);
+    else setText(readout, model.smooth
+      ? 'Cars now also react to the second car ahead. Tap a car to brake.'
+      : 'Cars now react to the car directly ahead. Tap a car to brake.');
+  });
   pause.addEventListener('click', () => setPaused(!paused));
   reset.addEventListener('click', () => restart(mode === 'ring' && model.smooth));
-  dialog.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  window.addEventListener('keydown', event => {
+    if (!dialog.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     const key = event.key.toLowerCase();
     if (mode === 'ring' && key === 'b') applyBrake();
     else if (mode === 'ring' && key === 'c') pulseAssist();
@@ -261,19 +273,19 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
     redraw();
   }).observe(canvas);
 
-  return function openScenario(scenario) {
+  function openScenario(scenario) {
     cancelAnimationFrame(frame);
     mode = scenario;
     const isRing = mode === 'ring';
     dialog.dataset.mode = mode;
     ringPanel.hidden = !isRing;
     rampPanel.hidden = isRing;
-    setText(headline, isRing ? 'Ring-road shock wave' : 'Cooperative ramp merge');
+    setText(headline, isRing ? 'Ring-road shock wave' : 'Cooperative ramp merging');
     setText(description, isRing
       ? 'Compare how far the same braking disturbance travels with two following rules.'
       : 'Merge three ramp vehicles. Compare their waiting time with and without mainline cooperation.');
 
-    if (!stage && fallback.hidden) {
+    if (!dialog.hasAttribute('data-in-world') && !stage && fallback.hidden) {
       try {
         stage = makeTrafficStage(canvas);
       } catch (error) {
@@ -282,9 +294,11 @@ export function connectTraffic(dialog, onGoal, records, onRecord) {
         fallback.hidden = false;
       }
     }
-    stage?.resize(mode);
+    if (!dialog.hasAttribute('data-in-world')) stage?.resize(mode);
     paused = reducedMotion.matches;
     restart();
     frame = requestAnimationFrame(loop);
-  };
+  }
+
+  return { openScenario, brakeCar: applyBrake };
 }

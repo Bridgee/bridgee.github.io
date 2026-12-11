@@ -22,9 +22,11 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
   updateHUD();
   const popup = document.querySelector('#popup');
   const popupContent = document.querySelector('#popup-content');
+  const windowTitle = document.querySelector('#district-window-title');
   const dialogue = document.querySelector('#dialogue-box');
   const nextLine = document.querySelector('#continue-conversation');
   const dialogueProgress = document.querySelector('#dialogue-progress');
+  const portrait = document.querySelector('#district-portrait');
   const action = document.querySelector('#world-action');
   const actionWord = action.querySelector('.action-word');
   const movementControls = action.parentElement;
@@ -113,7 +115,10 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     enterArea({ id: site.area }, { returnFocus: opener, fallbackFocus: world });
     activeBoard = boardControls[site.area];
     popupContent.scrollTop = 0;
-    if (site.area === 'research-area') popupContent.querySelector('h2').after(labExperiments.content.cloneNode(true));
+    const heading = popupContent.querySelector('h2');
+    if (site.area === 'home-area') heading.textContent = site.name;
+    windowTitle.replaceChildren(heading);
+    if (site.area === 'research-area') popupContent.prepend(labExperiments.content.cloneNode(true));
     if (site.area === 'contact-area') {
       const status = document.createElement('p');
       status.id = 'district-contact-status';
@@ -124,7 +129,7 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
       const keys = document.createElement('p');
       keys.className = 'district-board-keys';
       keys.innerHTML = '<kbd>←</kbd> / <kbd>→</kbd> browse';
-      popupContent.querySelector('h2').after(keys);
+      popupContent.prepend(keys);
     }
   }
 
@@ -133,6 +138,8 @@ export function connectDistrictContent(shell, onProgress, onConversationEnd) {
     activeNpc = npc;
     marker.dataset.name = npc.name;
     marker.dataset.dialogue = JSON.stringify(npc.dialogue);
+    portrait.className = `district-portrait npc color-${npc.color}`;
+    portrait.firstElementChild.className = `npc-sprite ${npc.sprite}`;
     startDialogue(marker);
     dialogue.append(action);
     shell.inert = true;

@@ -1,6 +1,7 @@
 ---
 import "../css/game/palette.css";
 import "../css/game/layout.css";
+import "../css/game/sprites.css";
 import "../css/game/preview.css";
 import DistrictMap from "../components/DistrictMap.astro";
 import TrafficLab from "../components/TrafficLab.astro";
@@ -9,6 +10,13 @@ import { modeConfig } from "../data/config/modes.js";
 
 const stops = Object.entries(sites);
 const destinations = stops.filter(([, site]) => "area" in site || "npc" in site);
+const trafficIds = new Set(Object.values(fieldTasks).map(task => task.site));
+const trafficStops = stops.filter(([id]) => trafficIds.has(id));
+const directoryGroups = [
+  { heading: "Places", entries: destinations.filter(([, stop]) => "area" in stop) },
+  { heading: "People", entries: destinations.filter(([, stop]) => "npc" in stop) },
+  { heading: "Traffic", entries: trafficStops },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -18,13 +26,16 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="A local 2.5D Interactive Mode preview of the research district, its studios, boards, and hands-on traffic experiments." />
     <meta name="theme-color" content="#121e28" />
-    <title>HAITS Lab 2.5D · Interactive Mode Preview</title>
+    <title>Interactive Mode · Research District</title>
     <link rel="icon" href="/website_icon.png" />
   </head>
   <body class="district-preview">
     <main class="preview-shell" aria-labelledby="preview-title">
       <div id="world-view" class="world-view" tabindex="-1" aria-label="Research district">
         <canvas id="world-canvas" aria-label="3D view of the research district"></canvas>
+        <button type="button" class="traffic-hotspot" data-world-control="lane-a" aria-label="Give Lane A the green light" hidden>A</button>
+        <button type="button" class="traffic-hotspot" data-world-control="lane-b" aria-label="Give Lane B the green light" hidden>B</button>
+        <button type="button" class="traffic-hotspot" data-world-control="gap" aria-label="Request a gap from the highway" hidden>Gap</button>
         <div class="world-vignette" aria-hidden="true"></div>
         <div id="world-loading" class="world-message">Loading the district…</div>
         <div id="world-fallback" class="world-message" hidden>
@@ -34,7 +45,6 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
         {stops.map(([id, stop]) => (
           <button type="button" class:list={["world-marker", `marker-${id}`, { "marker-item": "item" in stop, "marker-npc": "npc" in stop }]} data-site={id}
             aria-label={"npc" in stop ? `Talk to ${stop.name}` : "item" in stop ? stop.name : id === "crossing" ? "Request WALK at the pedestrian signal" : `Open ${stop.name}`} hidden>
-            {"number" in stop && <span class="marker-number" aria-hidden="true">{stop.number}</span>}
             {"item" in stop ? <span aria-hidden="true">{stop.item.icon}</span> : <span data-marker-label>{stop.name}</span>}
           </button>
         ))}
@@ -42,9 +52,8 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
 
       <header class="wayfinder">
         <div class="wayfinder-intro">
-          <p class="preview-eyebrow"><span class="signal-dot"></span> Interactive Mode · 2.5D</p>
-          <h1 id="preview-title">HAITS Lab</h1>
-          <p id="route-objective" class="route-objective" role="status">Follow the path to the Research Lab</p>
+          <h1 id="preview-title">Research District</h1>
+          <p id="route-objective" class="route-objective" role="status">Talk to Pixel</p>
         </div>
         <div id="drive-hud" class="wayfinder-intro drive-hud" hidden>
           <h2>Shuttle trial</h2>
@@ -68,8 +77,8 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
             <span class="stop-short" aria-hidden="true">{id === "home" ? "Home" : id === "lab" ? "Lab" : stop.name}</span>
           </button>
         ))}
-        <button type="button" id="open-field-log" class="route-stop field-log-link" aria-label="Open field log">
-          <span aria-hidden="true">Field log</span><span id="field-count" aria-hidden="true">0/{Object.keys(fieldTasks).length}</span>
+        <button type="button" id="open-field-log" class="route-stop field-log-link" aria-label="Open traffic challenges">
+          <span aria-hidden="true">Challenges</span><span id="field-count" aria-hidden="true">0/{Object.keys(fieldTasks).length}</span>
         </button>
       </nav>
 
@@ -91,6 +100,7 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
       <p id="drive-controls" class="desktop-controls" hidden><kbd>W</kbd> / <kbd>↑</kbd> accelerate <span aria-hidden="true">·</span> <kbd>S</kbd> / <kbd>↓</kbd> brake</p>
 
       <div class="action-prompt">
+        <p id="shuttle-yield-note" role="status" hidden>Shuttle yielding</p>
         <span id="interaction-hint" class="preview-visually-hidden" role="status">Interact with Home Base</span>
         <p id="walking-hint" aria-hidden="true" hidden></p>
         <button type="button" id="nearby-action">Interact with Home Base</button>
@@ -107,8 +117,9 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
       </div>
     </main>
 
-    <div id="popup" class="popup district-popup" role="dialog" aria-modal="true" aria-label="Game area details">
+    <div id="popup" class="popup district-popup" role="dialog" aria-modal="true" aria-labelledby="district-window-title">
       <button type="button" class="popup-close" aria-label="Close popup">×</button>
+      <div class="district-window-head" id="district-window-title"></div>
       <div id="popup-content" class="popup-content"></div>
     </div>
 
@@ -118,6 +129,9 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
 
     <aside id="dialogue-box" class="dialogue-box district-dialogue" aria-label="Conversation">
       <div class="district-dialogue-header">
+        <div id="district-portrait" class="district-portrait npc" aria-hidden="true">
+          <div class="npc-sprite">{Array.from({ length: 64 }, () => <span class="pixel"></span>)}</div>
+        </div>
         <div class="dialogue-speaker" id="dialogue-speaker"></div>
         <span id="dialogue-progress"></span>
       </div>
@@ -152,7 +166,7 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
           <strong>Ring-road shock wave</strong><span>Brake one car and trace the slowdown.</span>
         </button>
         <button type="button" class="experiment-entry" data-experiment="ramp">
-          <strong>Cooperative ramp merge</strong><span>Open a gap and get three ramp cars through.</span>
+          <strong>Cooperative ramp merging</strong><span>Open a gap and get three ramp cars through.</span>
         </button>
         <button type="button" class="experiment-entry" data-experiment="fleet">
           <strong>Play fleet coordination</strong><span>Switch two signals in a 30-second round.</span>
@@ -168,20 +182,20 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
         <DistrictMap expanded />
         <div class="district-legend" aria-label="Map legend">
           <span data-legend="player">You</span><span data-legend="pin">Pinned route</span><span data-legend="walking">Walking</span>
-          <span data-legend="station">Station</span><span data-legend="done">Done</span>
+          <span data-legend="station">Traffic challenge</span><span data-legend="done">Done</span>
         </div>
         <div class="district-map-actions">
-          <button type="button" id="open-field-from-map" class="pin-task">Field log</button>
+          <button type="button" id="open-field-from-map" class="pin-task">Traffic challenges</button>
           <button type="button" id="walk-to-pin" class="pin-task" hidden>Walk to pin</button>
           <button type="button" id="clear-waypoint" class="pin-task" hidden>Clear route</button>
         </div>
       </div>
       <div class="district-index">
-        {[["Places", "area"], ["People", "npc"]].map(([heading, type]) => (
+        {directoryGroups.map(({ heading, entries }) => (
           <section aria-label={heading}>
             <h3>{heading}</h3>
             <ul>
-              {destinations.filter(([, stop]) => type in stop).map(([id, stop]) => (
+              {entries.map(([id, stop]) => (
                 <li><button type="button" data-visit={id}>{"icon" in stop && <span aria-hidden="true">{stop.icon} </span>}{stop.name}</button>
                 <button type="button" class="pin-task" data-waypoint={id} aria-pressed="false" aria-label={`Pin ${stop.name}`}>Pin</button></li>
               ))}
@@ -194,7 +208,7 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
         <button type="button" id="show-reset-progress" class="pin-task">Reset progress</button>
       </div>
       <section id="reset-progress-confirmation" hidden>
-        <p>Start over from Home Base? Your saved exploration, Field log, and records will be erased in this browser.</p>
+        <p>Start over from Home Base? This clears your visits, collectibles, and traffic results in this browser.</p>
         <div class="drive-result-actions">
           <button type="button" id="cancel-reset-progress" class="preview-button">Cancel</button>
           <button type="button" id="reset-progress" class="pin-task">Erase and start over</button>
@@ -237,12 +251,11 @@ const destinations = stops.filter(([, site]) => "area" in site || "npc" in site)
     </dialog>
 
     <dialog id="dialog-field" class="preview-dialog" aria-labelledby="field-title">
-      <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close field log" autofocus>×</button></form>
-      <p class="preview-eyebrow"><span class="signal-dot"></span> Research district</p>
-      <h2 id="field-title">Field log</h2>
+      <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close traffic challenges" autofocus>×</button></form>
+      <h2 id="field-title">Traffic challenges</h2>
       <div class="field-next-row">
-        <button type="button" id="pin-next-task" class="preview-button">Pin nearest unfinished task</button>
-        <p id="field-log-complete" hidden>All field tasks complete.</p>
+        <button type="button" id="pin-next-task" class="preview-button">Pin nearest challenge</button>
+        <p id="field-log-complete" hidden>All five challenges complete.</p>
       </div>
       <ul class="field-list">
         {Object.entries(fieldTasks).map(([id, task]) => (
