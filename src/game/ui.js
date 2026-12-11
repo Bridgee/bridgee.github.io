@@ -646,11 +646,11 @@ function updateProjectBoardDisplay() {
                         `<span style="background: var(--secondary); color: var(--primary); padding: 2px 6px; margin: 1px; font-size: 7px; border-radius: 8px; display: inline-block;">${tag}</span>`
                     ).join('') : ''}
                 </div>
-                <div class="project-board-action-row">
-                    ${'url' in project
-                        ? `<a class="project-board-action" href="${projectCardHref(project)}">LEARN MORE ↗</a>`
-                        : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
-                </div>
+            </div>
+            <div class="project-board-action-row">
+                ${'url' in project
+                    ? `<a class="project-board-action" href="${projectCardHref(project)}">LEARN MORE ↗</a>`
+                    : '<button class="project-board-action" type="button" data-game-action="project-details">📋 DETAILS</button>'}
             </div>
         `;
     }

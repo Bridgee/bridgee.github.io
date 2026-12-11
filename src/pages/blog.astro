@@ -193,13 +193,13 @@ import { getTagVariant } from '../utils/tags.js';
                                         <InfoTag tag={tag} variant={getTagVariant(tag)} />
                                     ))}
                                 </div>
-                                <p style="margin-top: 1rem;">
-                                    <a class="card-action" href={projectCardHref(project)}>
-                                        <strong>Learn More →</strong>
-                                    </a>
-                                </p>
                             </div>
                         </div>
+                        <p class="project-card-action">
+                            <a class="card-action" href={projectCardHref(project)}>
+                                <strong>Learn More →</strong>
+                            </a>
+                        </p>
                     </Card>
                 ))}
             </div>
@@ -283,6 +283,12 @@ import { getTagVariant } from '../utils/tags.js';
     .card-action {
       transition: text-decoration-color 160ms ease-out;
     }
+  }
+
+  .project-card-action {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
   }
 
   .project-card-with-thumbnail {

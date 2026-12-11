@@ -597,6 +597,7 @@
 }
 
 .project-board-action-row {
+    grid-column: 1 / -1;
     margin-block: 12px;
     text-align: center;
 }
@@ -604,7 +605,7 @@
 .project-board-with-thumbnail {
     display: grid;
     grid-template-columns: clamp(4rem, 24vw, 6.5rem) minmax(0, 1fr);
-    gap: 0.6rem;
+    column-gap: 0.6rem;
     align-items: start;
 }
 
