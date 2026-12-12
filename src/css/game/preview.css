@@ -200,8 +200,13 @@ button:focus-visible, a:focus-visible {
   border: 1px solid var(--line);
   background: #172c2e;
 }
-.district-map-panel svg { display: block; width: 100%; height: min(24dvh, 10.5rem); }
-.district-map-panel svg { cursor: crosshair; touch-action: manipulation; }
+.district-map-panel svg {
+  display: block;
+  width: 100%;
+  height: clamp(5.75rem, 24dvh, 10.5rem);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
 .district-map-hint { margin: 0.4rem 0; color: var(--muted); font-size: 0.72rem; }
 .district-legend, .district-map-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 0.72rem; align-items: center; padding: 0.38rem 0.55rem; }
 .district-legend { border-block: 1px solid var(--line); color: var(--muted); font-size: 0.67rem; }

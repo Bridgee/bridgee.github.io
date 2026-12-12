@@ -25,6 +25,17 @@ function covers(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
+function beginTap(event) {
+  if (!event.isPrimary || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
+  return { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+}
+
+function isTap(press, event) {
+  const slop = event.pointerType === 'touch' ? 18 : 12;
+  return press?.id === event.pointerId && event.timeStamp - press.time <= 500
+    && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= slop;
+}
+
 export async function runPreview() {
   const view = document.querySelector('#world-view');
   const shell = view.closest('main');
@@ -117,6 +128,7 @@ export async function runPreview() {
   let graphics;
   let walk = null;
   let groundPress = null;
+  let mapPress = null;
   let hoveredSite = null;
   let trial = null;
   let trialOrigin = null;
@@ -462,13 +474,23 @@ export async function runPreview() {
     closeAndWalk();
     startWalking(destination);
   });
-  districtDrawing.addEventListener('click', event => {
-    if (!operational || !directory.open || event.button !== 0) return;
+  districtDrawing.addEventListener('pointerdown', event => {
+    mapPress = beginTap(event);
+  });
+  districtDrawing.addEventListener('pointermove', event => {
+    if (mapPress?.id === event.pointerId && !isTap(mapPress, event)) mapPress = null;
+  });
+  districtDrawing.addEventListener('pointerup', event => {
+    if (mapPress?.id !== event.pointerId) return;
+    const press = mapPress;
+    mapPress = null;
+    if (!operational || !directory.open || !isTap(press, event)) return;
+    if (!districtDrawing.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
     const transform = districtDrawing.getScreenCTM();
     if (!transform) return;
-    const marker = event.target.closest('[data-map-site], [data-map-building]');
+    const marker = document.elementFromPoint(press.x, press.y)?.closest('[data-map-site], [data-map-building]');
     const id = marker?.dataset.mapSite ?? marker?.dataset.mapBuilding;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
+    const point = new DOMPoint(press.x, press.y).matrixTransform(transform.inverse());
     const destination = id ? siteWalkTarget(sites[id], player) : { x: point.x, z: point.y };
     if (!canOccupy(destination.x, destination.z)) {
       mapHint.textContent = 'Choose an open spot on the map.';
@@ -477,6 +499,11 @@ export async function runPreview() {
     closeAndWalk();
     startWalking(destination);
   });
+  for (const type of ['pointercancel', 'pointerleave']) {
+    districtDrawing.addEventListener(type, event => {
+      if (mapPress?.id === event.pointerId) mapPress = null;
+    });
+  }
 
   resetOpen.addEventListener('click', () => {
     resetConfirmation.hidden = false;
@@ -487,6 +514,7 @@ export async function runPreview() {
     resetOpen.focus();
   });
   directory.addEventListener('close', () => {
+    mapPress = null;
     resetConfirmation.hidden = true;
     mapHint.textContent = mapInstructions;
   });
@@ -699,16 +727,16 @@ export async function runPreview() {
     revealFallback();
   });
   canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    groundPress = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+    const press = beginTap(event);
+    if (!press) return;
+    groundPress = press;
     if (event.pointerType === 'touch') canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointerup', event => {
     if (groundPress?.id !== event.pointerId) return;
-    const { x, y, time } = groundPress;
+    const press = groundPress;
     groundPress = null;
-    const tapSlop = event.pointerType === 'touch' ? 18 : 12;
-    if (Math.hypot(event.clientX - x, event.clientY - y) > tapSlop || event.timeStamp - time > 500) return;
+    if (!isTap(press, event)) return;
     if (activeExperiment === 'ring') {
       const car = graphics.pickRingCar(event.clientX, event.clientY);
       if (car !== null) trafficControls.brakeCar(car);
