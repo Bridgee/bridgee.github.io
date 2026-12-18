@@ -136,6 +136,11 @@ const { currentPage } = Astro.props;
       font-size: 0.8rem;
     }
   }
+
+  /* In very short landscape windows leave room to read below the links. */
+  @media (max-height: 330px) {
+    .nav { position: static; }
+  }
 </style>
 
 <script>
@@ -145,7 +150,8 @@ const { currentPage } = Astro.props;
   document.addEventListener('DOMContentLoaded', () => {
     const nav = document.querySelector<HTMLElement>('.nav');
     const scrollToSection = (target: HTMLElement, behavior: ScrollBehavior) => {
-      const top = target.getBoundingClientRect().top + window.scrollY - (nav?.offsetHeight ?? 0) - 20;
+      const inset = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - inset - 20;
       window.scrollTo({ top, behavior });
     };
 

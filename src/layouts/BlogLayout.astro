@@ -44,6 +44,11 @@ const {
         <ProfileImage size="large" variant="header" />
         <h1 class="name">{personal.identity.displayName}</h1>
         <p class="title">{personal.currentRole.headline}</p>
+        {currentPage === 'blog' && (
+          <div class="profile-tools">
+            <FixedControls showGameLink={true} />
+          </div>
+        )}
         <div class="contact-links">
           <a href={`mailto:${personal.contact.email}`}><Icon src="/images/icons/email_icon.png" size="1.3em" />Email</a>
           {personal.academicProfiles.map(profile => (
@@ -63,11 +68,11 @@ const {
   <Navigation currentPage={currentPage} />
 
   <!-- Fixed Controls -->
-  <FixedControls
+  {(!showHeader || currentPage !== 'blog') && <FixedControls
     showGameLink={true}
     showBackButton={showBackButton}
     backButtonTarget={backButtonTarget}
-  />
+  />}
 
   <div class="container">
     <!-- Page Content Slot -->

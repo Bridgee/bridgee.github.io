@@ -5,7 +5,7 @@ const lab = {
   fullName: "Human-Centered Artificial Intelligence for Intelligent Transportation Systems Lab",
   expandedName: "Human-Centered Artificial Intelligence for Intelligent Transportation Systems",
   pronunciation: "heights",
-  description: "We study how understanding people can inform the design of intelligent agents and transportation systems—from individual behavior and interaction to fleets, networks, and system-level operations.",
+  description: "My students and I study how drivers respond to automation and how connected vehicles coordinate with one another. We use a driving simulator and a fleet of miniature vehicles to test these ideas.",
   domainStatement: "Transportation is our primary application domain and proving ground, not the boundary of the research."
 };
 
@@ -34,7 +34,7 @@ const formatList = items => `${items.slice(0, -1).join(", ")}, and ${items.at(-1
 export const research = {
   lab,
   summary: "human-centered AI that connects how people behave, react, decide, and interact with the design of intelligent agents, fleets, transportation networks, and system-level operations.",
-  vision: "My research asks how intelligent systems can be designed around the people who use, supervise, and share space with them. I model how people behave, react, decide, and interact, then translate that understanding into prediction, planning, coordination, and system design.",
+  vision: "When will a driver take back control from an automated vehicle? How should nearby vehicles respond? I use models of human behavior to predict these decisions and design how vehicles plan and coordinate their movements.",
   currentFocus: "Multimodal modeling of human–automation interaction, explainable AI, and multi-agent transportation systems.",
   methodology: `I combine ${formatList(methods)}.`,
   impact: `The work advances ${outcomes.slice(0, 2).join(", ")} and ${outcomes[2]}, while supporting ${outcomes.slice(3).join(" and ")}.`,

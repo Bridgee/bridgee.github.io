@@ -114,7 +114,11 @@ for (const [relativePath, requiredReferences] of sharedUsageChecks) {
 
 const fixedControlsSource = fs.readFileSync(path.join(repoRoot, 'src/components/FixedControls.astro'), 'utf8');
 assert(fixedControlsSource.includes('position: fixed'), 'Page controls must remain fixed to the viewport.');
-assert(!fixedControlsSource.includes('position: static'), 'Responsive styles must not move page controls back into document flow.');
+const profileRule = /body \.profile-tools:not\(\[data-past-header\]\) \.fixed-controls\s*\{[^}]*\}/;
+assert(profileRule.test(fixedControlsSource) && fixedControlsSource.includes("toggleAttribute('data-past-header'"),
+  'Compact Portfolio controls must clear the profile and return to the fixed toolbar after scrolling.');
+assert(!/position:\s*static/.test(fixedControlsSource.replace(profileRule, '')),
+  'Only the visible Portfolio profile may place controls in the document flow.');
 assert(fixedControlsSource.includes('--control-min-height: 44px'), 'Page controls must preserve a 44px minimum target size.');
 assert(fixedControlsSource.includes('grid-template-columns: minmax(0, 1fr)'), 'Compact page controls must remain in one vertical column.');
 assert(fixedControlsSource.includes('grid-auto-flow: row'), 'Compact page controls must preserve vertical ordering.');

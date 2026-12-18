@@ -115,7 +115,7 @@ button:focus-visible, a:focus-visible {
   font-size: 0.78rem;
   text-underline-offset: 0.2em;
   visibility: hidden;
-  animation: show-loading-backup 0s 6s forwards;
+  animation: show-loading-backup 0s 12s forwards;
 }
 @keyframes show-loading-backup { to { height: 44px; visibility: visible; } }
 

@@ -17,14 +17,14 @@ import { getTagVariant } from '../utils/tags.js';
         <PageSection id="about" title="About Me" variant="about">
             <div class="about-content">
                 <p>
-                  Welcome to my digital realm! My name is {personal.identity.fullName}, and I go by {personal.identity.preferredName}.
+                  I’m {personal.identity.fullName}, and I go by {personal.identity.preferredName}.
                   In {personal.currentRole.startDate}, I joined{' '}
-                  <a href={personal.links.lmuEce} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.currentRole.institution} ({personal.currentRole.institutionShort})</a>,
-                  as an {personal.currentRole.title}, where I lead the{' '}<a href="#haits" style="color: #3498db; text-decoration: none; font-weight: 500;">{research.lab.shortName}</a>—{research.lab.expandedName}.
+                  <a href={personal.links.lmuEce} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.currentRole.institution} ({personal.currentRole.institutionShort})</a>
+                  {' '}as an {personal.currentRole.title}. I lead the{' '}<a href="#haits" style="color: #3498db; text-decoration: none; font-weight: 500;">{research.lab.shortName}</a>.
                 </p>
 
                 <p>
-                  My research develops {research.summary} {research.methodology} {research.impact}
+                  My research develops {research.summary}
                 </p>
 
                 <p>
@@ -68,9 +68,6 @@ import { getTagVariant } from '../utils/tags.js';
                     <p>
                       <strong>{research.lab.abbreviation}</strong> (pronounced “{research.lab.pronunciation}”) is my research lab at {personal.currentRole.institutionShort}. {research.lab.description}
                     </p>
-                    <p>
-                      {research.lab.domainStatement} {research.methodology.replace('I combine', 'The lab combines')}
-                    </p>
                     <p class="lab-website-link">
                         <a class="card-action" href={personal.links.haitsLab}>Visit the HAITS Lab website <span aria-hidden="true">↗</span></a>
                     </p>
@@ -87,7 +84,7 @@ import { getTagVariant } from '../utils/tags.js';
                         {research.vision}
                     </p>
                     <p>
-                        The agenda spans multiple spatial and temporal scales: <strong>{research.agendaChain.join(' → ')}</strong>. Transportation is the primary domain in which I develop and test these ideas, rather than the boundary of the research.
+                        {research.methodology}
                     </p>
                     <p>
                         {research.impact}

@@ -7,9 +7,16 @@ export const selectedNews = [
     linkText: 'LMU seminar details',
   },
   {
+    date: '2026-12-17',
+    title: 'LMU Newsroom features my research on intelligent transportation',
+    description: 'I spoke with LMU Newsroom about how drivers and pedestrians make decisions and what that means for the design of automated vehicles.',
+    href: 'https://newsroom.lmu.edu/campusnews/bridge-zhao-intelligent-transportation-systems/',
+    linkText: 'Read the feature',
+  },
+  {
     date: '2026-12-11',
     title: 'CE-CERT research seminar at UC Riverside',
-    description: 'I’m scheduled to discuss how modeling human behavior can inform the design of connected and automated vehicles.',
+    description: 'I spoke at UC Riverside about how models of human behavior can guide the design of connected and automated vehicles.',
     href: 'https://events.ucr.edu/event/research-seminar-dr-zhouqiao-zhao',
     linkText: 'UC Riverside seminar details',
   },

@@ -245,6 +245,31 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
       gap: 0;
     }
   }
+  /* Keep the profile links and navigation clear until the header scrolls away. */
+  @media (max-width: 1024px), (max-height: 600px) {
+    .profile-tools {
+      height: 46px;
+    }
+
+    body .profile-tools:not([data-past-header]) .fixed-controls {
+      position: static;
+      width: fit-content;
+      margin-inline: auto;
+      grid-template-columns: auto auto;
+      gap: 0.5rem;
+    }
+
+    .profile-tools:not([data-past-header]) .back-to-top {
+      display: none;
+    }
+  }
+
+  @media (max-height: 330px) {
+    body .profile-tools[data-past-header] .fixed-controls {
+      width: fit-content;
+      grid-template-columns: auto auto auto;
+    }
+  }
 </style>
 
 <script>
@@ -256,6 +281,14 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
     try {
       // Initialize theme using shared utility
       initializeTheme();
+
+      const tools = document.querySelector('.profile-tools');
+      const header = tools?.closest('header');
+      if (tools && header) {
+        new IntersectionObserver(([entry]) => {
+          tools.toggleAttribute('data-past-header', entry.boundingClientRect.bottom <= 0);
+        }).observe(header);
+      }
 
       // Back to top functionality
       const backToTopBtn = document.getElementById('back-to-top-btn');
