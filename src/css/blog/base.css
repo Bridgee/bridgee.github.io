@@ -24,7 +24,7 @@ body.dark-mode {
 }
 
 :where(a, button):focus-visible {
-  outline: 3px solid #3498db;
+  outline: 3px solid #235d89;
   outline-offset: 3px;
 }
 
@@ -69,7 +69,7 @@ body.dark-mode .name {
 
 .title {
   font-size: 1.2rem;
-  color: #7f8c8d;
+  color: #526577;
   margin-bottom: 1rem;
 }
 
@@ -87,11 +87,11 @@ body.dark-mode .title {
 }
 
 .contact-links a {
-  color: #3498db;
+  color: #235d89;
   text-decoration: none;
   font-size: 0.9rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #3498db;
+  border: 1px solid #235d89;
   border-radius: 4px;
   transition: all 0.3s ease;
   min-height: 44px;
@@ -101,7 +101,7 @@ body.dark-mode .title {
 }
 
 .contact-links a:hover {
-  background: #3498db;
+  background: #235d89;
   color: white;
 }
 
@@ -125,7 +125,7 @@ body.dark-mode .contact-links a:hover {
   font-weight: 600;
   color: #2c3e50;
   margin-bottom: 1.5rem;
-  border-bottom: 2px solid #3498db;
+  border-bottom: 2px solid #235d89;
   padding-bottom: 0.5rem;
 }
 
@@ -157,7 +157,7 @@ body.dark-mode footer {
 }
 
 footer a {
-  color: #3498db;
+  color: #235d89;
   text-decoration: none;
 }
 

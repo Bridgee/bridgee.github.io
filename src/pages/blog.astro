@@ -19,8 +19,8 @@ import { getTagVariant } from '../utils/tags.js';
                 <p>
                   I’m {personal.identity.fullName}, and I go by {personal.identity.preferredName}.
                   In {personal.currentRole.startDate}, I joined{' '}
-                  <a href={personal.links.lmuEce} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.currentRole.institution} ({personal.currentRole.institutionShort})</a>
-                  {' '}as an {personal.currentRole.title}. I lead the{' '}<a href="#haits" style="color: #3498db; text-decoration: none; font-weight: 500;">{research.lab.shortName}</a>.
+                  <a href={personal.links.lmuEce} target="_blank" rel="noopener noreferrer" class="text-link">{personal.currentRole.institution} ({personal.currentRole.institutionShort})</a>
+                  {' '}as an {personal.currentRole.title}. I lead the{' '}<a href="#haits" class="text-link">{research.lab.shortName}</a>.
                 </p>
 
                 <p>
@@ -29,20 +29,20 @@ import { getTagVariant } from '../utils/tags.js';
 
                 <p>
                   Before joining {personal.currentRole.institutionShort}, I was a {personal.career.mit.role} ({personal.career.mit.period}) working with the{' '}
-                  <a href={personal.links.mitAgeLab} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.career.mit.units[0]}</a>{' '}and{' '}
-                  <a href={personal.links.mitCtlProfile} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.career.mit.units[1]}</a>.
+                  <a href={personal.links.mitAgeLab} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.mit.units[0]}</a>{' '}and{' '}
+                  <a href={personal.links.mitCtlProfile} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.mit.units[1]}</a>.
                   I received my {personal.career.ucr.degree} from{' '}
-                  <a href={personal.links.ucrEce} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.career.ucr.institutionShort}</a> ({personal.career.ucr.period}), where I worked with{' '}
-                  <a href={personal.links.matthewBarth} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.career.ucr.advisors[0]}</a>{' '}and{' '}
-                  <a href={personal.links.guoyuanWu} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">{personal.career.ucr.advisors[1]}</a> at CE-CERT.
+                  <a href={personal.links.ucrEce} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.institutionShort}</a> ({personal.career.ucr.period}), where I worked with{' '}
+                  <a href={personal.links.matthewBarth} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.advisors[0]}</a>{' '}and{' '}
+                  <a href={personal.links.guoyuanWu} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.advisors[1]}</a> at CE-CERT.
                   My dissertation, <em>{personal.career.ucr.dissertation}</em>, developed a cooperative management framework for mixed traffic{' '}
-                  <a href={personal.links.dissertation} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">[Dissertation]</a>.
+                  <a href={personal.links.dissertation} target="_blank" rel="noopener noreferrer" class="text-link">[Dissertation]</a>.
                   I previously earned an {personal.education.masters.degree} from {personal.education.masters.institution} and a {personal.education.bachelors.degree} from the {personal.education.bachelors.institution}.
                 </p>
 
                 <p>
                   Earlier, I conducted industry research with Toyota Motor North America InfoTech Labs and Honda Research Institute. {personal.bio.creativeSummary}{' '}
-                  A current record of my work and experience is available in my{' '}<a href={personal.links.cv} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">CV</a>.
+                  A current record of my work and experience is available in my{' '}<a href={personal.links.cv} target="_blank" rel="noopener noreferrer" class="text-link">CV</a>.
                 </p>
             </div>
         </PageSection>
@@ -167,7 +167,7 @@ import { getTagVariant } from '../utils/tags.js';
             <!-- Always visible content (shows even when collapsed) -->
             <p slot="alwaysVisible" style="margin-top: 1rem; text-align: center;">
                 <a href={personal.links.googleScholar} target="_blank" rel="noopener noreferrer"
-                   style="color: #3498db; text-decoration: none; font-weight: 500;">
+                   class="text-link">
                    <Icon src="/images/icons/google_scholar_icon.svg" size="1.3em" />View All Publications on Google Scholar →
                 </a>
             </p>
@@ -210,14 +210,14 @@ import { getTagVariant } from '../utils/tags.js';
                     <Card variant="photo" iconSrc="/images/icons/gallery_icon.png" title="Photography Gallery" href="/gallery">
                         <p>Photography serves as both documentation and artistic expression in my life. I'm drawn to vintage lenses because they capture something beyond just sharp images - they capture a vibe, a mood, a feeling that modern optics often miss.</p>
                         <p style="margin-top: 1rem;">
-                            <strong style="color: #3498db;">View Full Gallery →</strong>
+                            <strong class="text-link">View Full Gallery →</strong>
                         </p>
                     </Card>
                     
                     <Card variant="track" iconSrc="/images/icons/music_icon.png" title="Music & Sound Design" href="/music">
                         <p>I'm a composer, sound designer, and music synthesizer designer/experimenter who leverages my EE background in signal processing and circuit design. Sound design and synthesis fascinate me because they represent the perfect fusion of technical precision and creative expression.</p>
                         <p style="margin-top: 1rem;">
-                            <strong style="color: #3498db;">Listen to Compositions →</strong>
+                            <strong class="text-link">Listen to Compositions →</strong>
                         </p>
                     </Card>
                 </div>
@@ -233,9 +233,9 @@ import { getTagVariant } from '../utils/tags.js';
                     </div>
                     
                     <div class="contact-links" style="justify-content: flex-start; margin-top: 2rem;">
-                        <a href={`mailto:${personal.contact.email}`} style="color: #3498db; text-decoration: none; font-weight: 500;"><Icon src="/images/icons/email_icon.png" size="1.3em" />Email</a>
+                        <a href={`mailto:${personal.contact.email}`}><Icon src="/images/icons/email_icon.png" size="1.3em" />Email</a>
                         {personal.academicProfiles.map(profile => (
-                          <a href={profile.url} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">
+                          <a href={profile.url} target="_blank" rel="noopener noreferrer">
                             <Icon src={profile.iconSrc} emoji={profile.icon} fallback={profile.icon} size="1.3em" />{profile.label}
                           </a>
                         ))}
@@ -349,7 +349,9 @@ import { getTagVariant } from '../utils/tags.js';
     line-height: 1.5;
   }
 
+  .text-link,
   .news-item a {
+    text-decoration: underline;
     color: #235d89;
     text-underline-offset: 0.15em;
   }
@@ -362,6 +364,7 @@ import { getTagVariant } from '../utils/tags.js';
     color: #b5c2cf;
   }
 
+  :global(body.dark-mode) .text-link,
   :global(body.dark-mode) .news-item a {
     color: #90caf9;
   }

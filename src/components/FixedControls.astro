@@ -71,7 +71,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
   .back-button a,
   .mode-switch a,
   .theme-toggle {
-    background: rgba(52, 152, 219, 0.95);
+    background: #235d89;
     color: white;
     min-height: var(--control-min-height);
     width: 100%;
@@ -80,7 +80,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     font-weight: 500;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
     transition: all 0.3s ease;
     font-size: var(--control-font-size);
     backdrop-filter: blur(10px);
@@ -102,9 +102,9 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
     .back-button a:hover,
     .mode-switch a:hover,
     .theme-toggle:hover {
-      background: rgba(41, 128, 185, 0.95);
+      background: #17496e;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
   }
 
@@ -245,12 +245,15 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
       gap: 0;
     }
   }
-  /* Keep the profile links and navigation clear until the header scrolls away. */
-  @media (max-width: 1024px), (max-height: 600px) {
-    .profile-tools {
-      height: 46px;
+  /* Once the profile leaves the screen, reserve a row above the section
+     links. Only use the side rail where the full toolbar fits in the gutter. */
+  @media (max-width: 1359px), (max-height: 600px) {
+    body.portfolio {
+      --tools-height: 52px;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
+    .profile-tools { height: 46px; }
     body .profile-tools:not([data-past-header]) .fixed-controls {
       position: static;
       width: fit-content;
@@ -262,12 +265,31 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
     .profile-tools:not([data-past-header]) .back-to-top {
       display: none;
     }
-  }
 
-  @media (max-height: 330px) {
     body .profile-tools[data-past-header] .fixed-controls {
-      width: fit-content;
+      inset: 0 0 auto;
+      width: 100%;
+      max-width: none;
+      height: var(--tools-height);
       grid-template-columns: auto auto auto;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: #e3f2fd;
+      border-bottom: 1px solid rgba(35, 93, 137, 0.15);
+    }
+
+    body.dark-mode .profile-tools[data-past-header] .fixed-controls {
+      background: #1e2833;
+      border-bottom-color: #394653;
+    }
+
+    body.portfolio .profile-tools .fixed-controls :is(button, a) {
+      min-height: 44px;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 0.7rem;
+      box-shadow: none;
     }
   }
 </style>

@@ -81,11 +81,14 @@ import '../css/blog/components.css';
         font-size: 1.1rem;
         line-height: 1.7;
         color: #2c3e50;
-        margin-bottom: 3rem;
-        max-width: 800px;
+        margin-top: 2rem;
+        max-width: 44rem;
+        text-align: left;
         margin-left: auto;
         margin-right: auto;
       }
+
+      .intro-text p + p { margin-top: 1rem; }
 
       body.dark-mode .intro-text {
         color: #ccc;
@@ -95,7 +98,7 @@ import '../css/blog/components.css';
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 2rem;
-        margin-top: 3rem;
+        margin-top: 1.5rem;
       }
 
       .mode-card {
@@ -168,14 +171,14 @@ import '../css/blog/components.css';
         position: fixed;
         bottom: 1rem;
         right: 1rem;
-        background: rgba(52, 152, 219, 0.95) !important;
+        background: #235d89 !important;
         color: white !important;
         border: 1px solid rgba(255, 255, 255, 0.2) !important;
         border-radius: 50px !important;
         padding: 0.6rem 1rem !important;
         font-size: 0.8rem !important;
         cursor: pointer !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;
         transition: all 0.3s ease !important;
         backdrop-filter: blur(15px) !important;
         z-index: 1001 !important;
@@ -192,7 +195,16 @@ import '../css/blog/components.css';
 
       .theme-toggle:hover {
         transform: translateY(-2px) !important;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16) !important;
+      }
+
+      @media (max-width: 1100px) {
+        .theme-toggle {
+          position: absolute;
+          top: 0.5rem;
+          right: 0.5rem;
+          bottom: auto;
+        }
       }
 
       @media (max-width: 768px) {
@@ -208,28 +220,53 @@ import '../css/blog/components.css';
           font-size: 2rem;
         }
 
-        .mode-selection {
-          grid-template-columns: 1fr;
-          gap: 1.5rem;
-        }
-
+        .mode-selection { gap: 1rem; }
+        .mode-card { padding: 1.15rem; }
+        .mode-title { font-size: 1.14rem; }
+        .intro-text { font-size: 1rem; }
       }
 
-      @media (max-width: 480px) {
-
-        .theme-toggle {
-          top: 0.5rem;
-          right: 0.5rem;
-          bottom: auto;
+      @media (max-width: 580px) {
+        .container { padding: 1rem; }
+        .mode-selection-intro :global(.profile-image.avatar) { margin-bottom: 1rem; }
+        .main-title { font-size: clamp(1.4rem, 6.8vw, 1.85rem); line-height: 1.25; }
+        .subtitle { font-size: 0.98rem; line-height: 1.5; margin-bottom: 1rem; }
+        .mode-selection { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1rem; }
+        .mode-card {
+          display: grid;
+          grid-template-columns: 2.25rem 1fr;
+          gap: 0.2rem 0.8rem;
+          text-align: left;
+          padding: 0.9rem;
         }
+        .mode-icon { grid-row: span 2; font-size: 2rem; line-height: 1; margin: 0; align-self: center; }
+        .mode-title { margin: 0; line-height: 1.35; }
+        .mode-description { font-size: 0.9rem; line-height: 1.45; }
+        .intro-text { margin-top: 1.5rem; }
+      }
 
-        .hero-section {
-          padding: 1.5rem;
+      @media (max-height: 520px) and (orientation: landscape) {
+        .container { padding: 0.75rem 1rem; }
+        .mode-selection-intro :global(.profile-image.avatar) {
+          width: 56px !important;
+          height: 56px !important;
+          margin-bottom: 0.4rem;
         }
-
-        .container {
-          padding: 1rem 0.5rem;
-        }
+        .main-title { font-size: 1.3rem; margin: 0 4.75rem 0.25rem; }
+        .subtitle { font-size: 0.9rem; margin: 0 auto; max-width: 72%; }
+        .mode-selection { grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.75rem; }
+        .mode-card { display: block; text-align: center; padding: 0.65rem; }
+        .mode-icon { font-size: 1.6rem; line-height: 1; margin-bottom: 0.3rem; }
+        .mode-title { font-size: 1rem; margin-bottom: 0.25rem; }
+        .mode-description { font-size: 0.85rem; line-height: 1.4; }
+      }
+      @media (max-height: 330px) and (orientation: landscape) {
+        .mode-selection-intro :global(.profile-image.avatar) { display: none; }
+        .container { padding-block: 0.45rem; }
+        .main-title { font-size: 1.1rem; line-height: 1.2; }
+        .subtitle { font-size: 0.8rem; line-height: 1.25; }
+        .mode-card { padding: 0.5rem; }
+        .mode-description { line-height: 1.3; }
       }
     </style>
   </head>
@@ -241,37 +278,37 @@ import '../css/blog/components.css';
         <ProfileImage size="medium" variant="avatar" />
         <h1 class="main-title">{personal.identity.displayName}</h1>
         <p class="subtitle">{personal.currentRole.headline}</p>
-        
-        <div class="intro-text">
-          <p>
-            {personal.bio.homeIntroduction}
-          </p>
-          
-          <p style="margin-top: 1.5rem;">
-            My research develops {research.summary} The agenda spans {research.agendaChain.join(' → ')}.
-          </p>
-
-          <p style="margin-top: 1.5rem;">
-            I'm also a photographer and music enthusiast.
-          </p>
-
-          <p style="margin-top: 1.5rem;">
-            Explore my research and creative work in Portfolio Mode, or take a walk through the interactive 2.5D Research District.
-          </p>
-        </div>
 
         <div class="mode-selection">
           <a href={modeConfig.portfolio.path} class="mode-card" id="blogBtn">
             <span class="mode-icon"><Icon src={modeConfig.portfolio.icon} /></span>
-            <h3 class="mode-title">{modeConfig.portfolio.label}</h3>
+            <h2 class="mode-title">{modeConfig.portfolio.label}</h2>
             <p class="mode-description">{modeConfig.portfolio.description}</p>
           </a>
-          
+
           <a href={modeConfig.interactive.path} class="mode-card" id="gameBtn">
             <span class="mode-icon"><Icon src={modeConfig.interactive.icon} /></span>
-            <h3 class="mode-title">{modeConfig.interactive.label}</h3>
+            <h2 class="mode-title">{modeConfig.interactive.label}</h2>
             <p class="mode-description">{modeConfig.interactive.description}</p>
           </a>
+        </div>
+
+        <div class="intro-text">
+          <p>
+            {personal.bio.homeIntroduction}
+          </p>
+
+          <p>
+            My research develops {research.summary} The agenda spans {research.agendaChain.join(' → ')}.
+          </p>
+
+          <p>
+            I'm also a photographer and music enthusiast.
+          </p>
+
+          <p>
+            Explore my research and creative work in Portfolio Mode, or take a walk through the interactive 2.5D Research District.
+          </p>
         </div>
       </div>
     </div>

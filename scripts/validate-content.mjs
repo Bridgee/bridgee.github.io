@@ -120,9 +120,14 @@ assert(profileRule.test(fixedControlsSource) && fixedControlsSource.includes("to
 assert(!/position:\s*static/.test(fixedControlsSource.replace(profileRule, '')),
   'Only the visible Portfolio profile may place controls in the document flow.');
 assert(fixedControlsSource.includes('--control-min-height: 44px'), 'Page controls must preserve a 44px minimum target size.');
-assert(fixedControlsSource.includes('grid-template-columns: minmax(0, 1fr)'), 'Compact page controls must remain in one vertical column.');
+assert(fixedControlsSource.includes('grid-template-columns: minmax(0, 1fr)'), 'Standalone page controls retain the compact vertical layout.');
 assert(fixedControlsSource.includes('grid-auto-flow: row'), 'Compact page controls must preserve vertical ordering.');
-assert(!fixedControlsSource.includes('grid-auto-flow: column'), 'Responsive styles must not expand page controls into a horizontal row.');
+const dock = fixedControlsSource.match(/body \.profile-tools\[data-past-header\] \.fixed-controls\s*\{[^}]*\}/)?.[0];
+assert(dock?.includes('grid-template-columns: auto auto auto') && dock.includes('height: var(--tools-height)'),
+  'Compact Portfolio must dock all three controls in the reserved row.');
+const navigation = fs.readFileSync(path.join(repoRoot, 'src/components/Navigation.astro'), 'utf8');
+assert(navigation.includes('top: var(--tools-height, 0px)') && navigation.includes('navigationInset()'),
+  'Portfolio navigation and anchor targets must clear the tools row.');
 assert(!fixedControlsSource.includes('grid-template-columns: repeat(2'), 'Responsive styles must not expand page controls into a two-column block.');
 assert(fixedControlsSource.includes('orientation: landscape'), 'Page controls must include short-landscape density adjustments.');
 

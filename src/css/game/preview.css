@@ -630,6 +630,13 @@ kbd {
 .district-window-body .menu-button { line-height: 1.4; max-width: 100%; }
 .district-window-body [role="status"] { font-family: var(--mono); }
 .district-popup .news-board-panel { width: min(28rem, 100%); margin-inline: auto; }
+.district-popup .news-board-item :is(time, a) { font-size: 0.75rem; }
+.district-popup .news-board-item a { min-height: 44px; }
+.district-popup .project-board-tags span {
+  font-size: 0.69rem !important;
+  line-height: 1.5;
+  white-space: normal;
+}
 .district-detail-body .research-dialog-actions { margin-top: 0.85rem; }
 .district-preview .game-modal:focus-visible { outline: none; }
 .district-preview #photo-modal { padding: 0.6rem; cursor: inherit !important; }
