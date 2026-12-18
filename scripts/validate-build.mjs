@@ -125,7 +125,15 @@ const previewLinks = linkTargets(previewHtml);
 if (!portfolioLinks.has(modeConfig.interactive.path) || !previewLinks.has(modeConfig.portfolio.path)) {
   errors.push('Portfolio and the Three.js district must link to each other.');
 }
-if (!previewLinks.has(modeConfig.interactive.classicPath)) errors.push('The Three.js district must offer an explicit Classic 2D link.');
+const districtHeader = previewHtml.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] ?? '';
+const headerLinks = linkTargets(districtHeader);
+if (!headerLinks.has(modeConfig.portfolio.path) || headerLinks.has(modeConfig.interactive.classicPath)) {
+  errors.push('Keep Portfolio in the district header and reserve Classic 2D for loading or failure.');
+}
+for (const id of ['world-loading', 'world-fallback']) {
+  const message = previewHtml.match(new RegExp(`<div\\b[^>]*id="${id}"[^>]*>[\\s\\S]*?</div>`))?.[0] ?? '';
+  if (!linkTargets(message).has(modeConfig.interactive.classicPath)) errors.push(`${id} needs a Classic 2D fallback.`);
+}
 for (const file of htmlFiles) {
   if (file === pageForRoute(modeConfig.interactive.path)) continue;
   const links = linkTargets(fs.readFileSync(file, 'utf8'));

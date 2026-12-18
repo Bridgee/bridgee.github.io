@@ -83,7 +83,7 @@ export async function runPreview() {
   const resetConfirmation = document.querySelector('#reset-progress-confirmation');
   const boostStatus = document.querySelector('#speed-boost');
   const markerExclusions = [...shell.querySelectorAll(
-    '.wayfinder-intro, .mode-links, .district-instruments > *, .desktop-controls, .movement-controls button, .action-prompt :is(p, button)',
+    '.wayfinder-intro, .portfolio-link, .district-instruments > *, .desktop-controls, .movement-controls button, .action-prompt :is(p, button)',
   )];
   let excludedRects = [];
   const fieldButton = document.querySelector('#open-field-log');

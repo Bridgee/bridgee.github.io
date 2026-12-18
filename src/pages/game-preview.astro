@@ -37,10 +37,13 @@ const directoryGroups = [
         <button type="button" class="traffic-hotspot" data-world-control="lane-b" aria-label="Give Lane B the green light" hidden>B</button>
         <button type="button" class="traffic-hotspot" data-world-control="gap" aria-label="Request a gap from the highway" hidden>Gap</button>
         <div class="world-vignette" aria-hidden="true"></div>
-        <div id="world-loading" class="world-message">Loading the district…</div>
+        <div id="world-loading" class="world-message">
+          Loading the district…
+          <a class="loading-backup" href={modeConfig.interactive.classicPath}>Try Classic 2D</a>
+        </div>
         <div id="world-fallback" class="world-message" hidden>
-          <p>The 3D world could not start. The 2D world is ready to play.</p>
-          <a class="preview-button" href={modeConfig.interactive.classicPath}>Open classic 2D</a>
+          <p>The 3D view is unavailable.</p>
+          <a class="preview-button" href={modeConfig.interactive.classicPath}>Open Classic 2D</a>
         </div>
         {stops.map(([id, stop]) => (
           <button type="button" class:list={["world-marker", `marker-${id}`, { "marker-item": "item" in stop, "marker-npc": "npc" in stop }]} data-site={id}
@@ -63,10 +66,7 @@ const directoryGroups = [
             <span><span id="drive-speed">0</span> km/h</span>
           </div>
         </div>
-        <div class="mode-links">
-          <a class="compare-link" href={modeConfig.portfolio.path} aria-label="Open Portfolio Mode">Portfolio</a>
-          <a class="compare-link" href={modeConfig.interactive.classicPath} aria-label="Open Classic 2D">Classic 2D</a>
-        </div>
+        <a class="compare-link portfolio-link" href={modeConfig.portfolio.path} aria-label="Open Portfolio Mode">Portfolio</a>
         <button type="button" id="exit-drive" class="compare-link" hidden>Exit trial</button>
         <aside class="district-instruments" aria-label="Exploration progress">
           <button type="button" id="open-district-map" class="district-minimap" aria-label="Open district map">

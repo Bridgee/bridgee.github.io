@@ -5,7 +5,7 @@ Source for [bridgee.github.io](https://bridgee.github.io), the personal academic
 The site has two connected experiences:
 
 - **Portfolio Mode** presents the academic profile, HAITS Lab, research agenda, publications, projects, photography, and music.
-- **Interactive Mode** presents the same core content as an explorable 8-bit world.
+- **Interactive Mode** opens the Three.js 2.5D Research District. Classic 2D is available if the district stalls, fails to load, or loses its WebGL context.
 
 Both modes are generated from shared content modules so identity and research updates remain consistent across the site.
 

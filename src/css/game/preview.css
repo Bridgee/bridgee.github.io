@@ -99,6 +99,26 @@ button:focus-visible, a:focus-visible {
 
 .world-message p { margin: 0 0 0.75rem; }
 
+.world-view:has(#world-loading:not([hidden])) ~ :is(.movement-controls, .action-prompt, .desktop-controls),
+.world-view:has(#world-loading:not([hidden])) ~ .wayfinder .district-instruments {
+  visibility: hidden;
+}
+
+/* Offer a way out even when the district script itself never loads. */
+.loading-backup {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto;
+  height: 0;
+  align-items: center;
+  color: var(--mint);
+  font-size: 0.78rem;
+  text-underline-offset: 0.2em;
+  visibility: hidden;
+  animation: show-loading-backup 0s 6s forwards;
+}
+@keyframes show-loading-backup { to { height: 44px; visibility: visible; } }
+
 .wayfinder {
   position: absolute;
   inset: max(var(--edge), env(safe-area-inset-top)) var(--edge) auto;
@@ -157,7 +177,6 @@ button:focus-visible, a:focus-visible {
 
 .compare-link span { color: var(--mint); }
 .compare-link:hover, .compare-link:focus-visible { border-color: var(--mint); }
-.mode-links { display: flex; gap: 0.32rem; }
 
 .district-instruments {
   grid-column: 1 / -1;
@@ -501,7 +520,7 @@ kbd {
 .drive-result-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
 [data-driving] .wayfinder-intro:not(.drive-hud),
-[data-driving] .mode-links,
+[data-driving] .portfolio-link,
 [data-driving] .district-instruments,
 [data-driving] #desktop-controls,
 [data-driving] .action-prompt,
@@ -929,7 +948,6 @@ kbd {
   .wayfinder .preview-eyebrow { letter-spacing: 0.045em; font-size: 0.55rem; }
   .route-objective { font-size: 0.66rem; max-height: 2.7em; overflow: hidden; }
   .compare-link { padding: 0.28rem 0.43rem; font-size: 0.67rem; min-height: 44px; }
-  .mode-links { gap: 0.2rem; }
   .field-log-link { gap: 0.35rem; font-size: 0.65rem; padding-inline: 0.48rem; }
   .district-minimap { width: 86px; }
   .district-progress { gap: 0.24rem; padding: 0.34rem; }
@@ -970,6 +988,11 @@ kbd {
   .district-progress { grid-auto-flow: column; align-self: center; }
   .direction-pad { grid-template-rows: repeat(2, 44px); }
   .direction-pad button[data-direction="down"] { grid-area: 2 / 2; }
+}
+
+@media (max-height: 330px) {
+  .world-message { padding-block: 0.4rem; }
+  .world-message p { margin-bottom: 0.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
