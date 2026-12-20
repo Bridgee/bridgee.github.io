@@ -6,13 +6,24 @@ import { makeSpawnEffect } from '../src/game-preview/district-visuals.js';
 import { openGameSave, readProgress } from '../src/game-preview/save.js';
 import { advanceShuttleTrial, makeShuttleTrial, parkingBay } from '../src/game-preview/shuttle-trial.js';
 import { advanceRamp, advanceRing, brakeOnRing, makeRamp, makeRing, rampGoal, releaseRamp, toggleGapRequest } from '../src/game-preview/traffic-models.js';
-import { canOccupy, districtFences, nearestSite, siteWalkTarget, sites, spawn, walkingRoute } from '../src/game-preview/world.js';
+import { canOccupy, districtFences, footprints, mapBuildingNear, nearestSite, siteWalkTarget, sites, spawn, walkingRoute } from '../src/game-preview/world.js';
 
 const places = Object.values(sites);
 assert.deepEqual(places.flatMap(site => site.area ?? []).sort(), Object.keys(gameData.areas).sort());
 assert.deepEqual(places.flatMap(site => site.npc ?? []).map(npc => npc.name).sort(), gameData.npcs.map(npc => npc.name).sort());
 assert.deepEqual(places.flatMap(site => site.item ?? []), gameData.collectibles);
 assert.equal(districtFences.length, gameData.fences.length);
+for (const scale of [2.3, 4, 6.4]) {
+  for (const [id, { x, z }] of Object.entries(footprints)) {
+    if (id !== 'planter') assert.equal(mapBuildingNear(x, z, scale), id === 'annex' ? 'lab' : id);
+  }
+  const { x, z } = footprints.contact;
+  assert.equal(mapBuildingNear(x, z + 17 / scale, scale), 'contact');
+  assert.equal(mapBuildingNear(x, z + 20 / scale, scale), undefined);
+  assert.equal(mapBuildingNear(36, 12, scale), undefined);
+}
+assert.equal(mapBuildingNear(23, -2.9, 2.3), 'gallery');
+assert.equal(mapBuildingNear(23, -0.5, 2.3), 'about');
 assert.ok(canOccupy(-16.17, 2.5), 'The Music Studio fence should leave the main walkway open');
 assert.deepEqual(readProgress(null).position, spawn);
 assert.ok(canOccupy(spawn.x, spawn.z));

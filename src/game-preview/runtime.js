@@ -4,7 +4,7 @@ import { openGameSave } from './save.js';
 import { speedBoostSeconds } from '../game/entities.js';
 import { showGameNotification } from '../game/notifications.js';
 import { advanceShuttleTrial, makeShuttleTrial, yieldStart } from './shuttle-trial.js';
-import { canOccupy, fieldTasks, followWalkingRoute, movePlayer, nearestSite, siteApproach, siteWalkTarget, sites, walkingRoute } from './world.js';
+import { canOccupy, fieldTasks, followWalkingRoute, mapBuildingNear, movePlayer, nearestSite, siteApproach, siteWalkTarget, sites, walkingRoute } from './world.js';
 
 const keyboard = {
   arrowup: 'up', w: 'up',
@@ -494,8 +494,10 @@ export async function runPreview() {
     const transform = districtDrawing.getScreenCTM();
     if (!transform) return;
     const marker = document.elementFromPoint(press.x, press.y)?.closest('[data-map-site], [data-map-building]');
-    const id = marker?.dataset.mapSite ?? marker?.dataset.mapBuilding;
     const point = new DOMPoint(press.x, press.y).matrixTransform(transform.inverse());
+    // Exact dots (including people) win. Only a finger tap gets extra tolerance.
+    const id = marker?.dataset.mapSite ?? marker?.dataset.mapBuilding
+      ?? (event.pointerType === 'touch' ? mapBuildingNear(point.x, point.y, transform.a) : undefined);
     const destination = id ? siteWalkTarget(sites[id], player) : { x: point.x, z: point.y };
     if (!canOccupy(destination.x, destination.z)) {
       mapHint.textContent = 'Choose an open spot on the map.';
@@ -778,6 +780,12 @@ export async function runPreview() {
         left: rect.left - origin.left, right: rect.right - origin.left,
         top: rect.top - origin.top, bottom: rect.bottom - origin.top,
       }));
+    // The canvas stays full bleed. Keep projected labels away from display cutouts.
+    const style = getComputedStyle(view);
+    const left = parseFloat(style.getPropertyValue('--safe-left'));
+    const right = parseFloat(style.getPropertyValue('--safe-right'));
+    if (left) excludedRects.push({ left: 0, right: left, top: 0, bottom: origin.height });
+    if (right) excludedRects.push({ left: origin.width - right, right: origin.width, top: 0, bottom: origin.height });
   }
 
   new ResizeObserver(() => {

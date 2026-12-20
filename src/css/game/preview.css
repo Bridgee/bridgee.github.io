@@ -11,7 +11,13 @@
   --line: #405953;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --pixel: "Press Start 2P", var(--mono);
-  --edge: clamp(0.75rem, 2.4vw, 2.2rem);
+  --gutter: clamp(0.75rem, 2.4vw, 2.2rem);
+  /* Keep centered panels and the two control clusters clear of either cutout. */
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-side: max(var(--safe-left), var(--safe-right));
+  --edge: max(var(--gutter), var(--safe-side) + 0.375rem);
+  --safe-width: calc(100% - 2 * var(--safe-side));
 }
 
 * { box-sizing: border-box; }
@@ -87,7 +93,7 @@ button:focus-visible, a:focus-visible {
   position: absolute;
   inset: 47% 0 auto;
   z-index: 2;
-  width: min(calc(100% - 2rem), 23rem);
+  width: min(calc(var(--safe-width) - 2rem), 23rem);
   margin: auto;
   padding: 1rem 1.3rem;
   background: var(--panel);
@@ -121,7 +127,7 @@ button:focus-visible, a:focus-visible {
 
 .wayfinder {
   position: absolute;
-  inset: max(var(--edge), env(safe-area-inset-top)) var(--edge) auto;
+  inset: max(var(--gutter), env(safe-area-inset-top)) var(--edge) auto;
   z-index: 3;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -225,6 +231,12 @@ button:focus-visible, a:focus-visible {
   height: clamp(5.75rem, 24dvh, 10.5rem);
   cursor: crosshair;
   touch-action: manipulation;
+}
+/* Give the expanded plan more room while keeping the sticky heading and hint visible. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .district-map-panel svg {
+    height: clamp(5.75rem, min(54dvh, 100dvh - 8.25rem), 16rem);
+  }
 }
 .district-map-hint { margin: 0.4rem 0; color: var(--muted); font-size: 0.72rem; }
 .district-legend, .district-map-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 0.72rem; align-items: center; padding: 0.38rem 0.55rem; }
@@ -432,7 +444,7 @@ kbd {
   --dialog-y: clamp(0.75rem, 3.6vw, 1.25rem);
   --dialog-x: clamp(0.75rem, 3.6vw, 1.6rem);
   position: fixed;
-  width: min(35rem, calc(100% - 1.4rem));
+  width: min(35rem, calc(var(--safe-width) - 1.4rem));
   max-height: calc(100dvh - 1.35rem);
   margin: auto;
   overflow: auto;
@@ -558,7 +570,7 @@ kbd {
 .district-preview .district-detail:not(#photo-modal) {
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
-  width: min(42rem, calc(100% - 1.25rem)) !important;
+  width: min(42rem, calc(var(--safe-width) - 1.25rem)) !important;
   max-width: none !important;
   max-height: none !important;
   padding: 0 !important;
@@ -639,7 +651,7 @@ kbd {
 }
 .district-detail-body .research-dialog-actions { margin-top: 0.85rem; }
 .district-preview .game-modal:focus-visible { outline: none; }
-.district-preview #photo-modal { padding: 0.6rem; cursor: inherit !important; }
+.district-preview #photo-modal { padding: 0.6rem calc(var(--safe-side) + 0.6rem); cursor: inherit !important; }
 .district-preview #photo-modal > .district-window-frame { width: min(48rem, 100%); }
 .district-preview #photo-modal .district-detail-body > div { max-width: 100% !important; max-height: none !important; }
 .district-preview #photo-modal [id^="photo-container-"] { min-height: 0 !important; }
@@ -649,7 +661,7 @@ kbd {
   position: fixed;
   z-index: 10000;
 }
-.district-preview .district-detail.district-utility { width: min(29rem, calc(100% - 1.25rem)) !important; }
+.district-preview .district-detail.district-utility { width: min(29rem, calc(var(--safe-width) - 1.25rem)) !important; }
 .district-utility dl > div { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0.5rem; padding-block: 0.28rem; }
 .district-utility a { display: inline-flex; align-items: center; color: var(--secondary); overflow-wrap: anywhere; }
 .district-utility input {
@@ -749,7 +761,7 @@ kbd {
   flex: none;
 }
 .district-preview:has(main[data-experiment]) .district-notification {
-  top: max(var(--edge), env(safe-area-inset-top));
+  top: max(var(--gutter), env(safe-area-inset-top));
   bottom: auto;
 }
 @media (max-width: 920px), (pointer: coarse) {
@@ -806,7 +818,7 @@ kbd {
 .experiment-entry:disabled { opacity: 0.63; }
 .prototype-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--mint); font-size: 0.73rem; text-underline-offset: 0.16em; }
 
-.fleet-dialog { width: min(32rem, calc(100% - 1.4rem)); }
+.fleet-dialog { width: min(32rem, calc(var(--safe-width) - 1.4rem)); }
 .fleet-instructions { margin: 0 0 0.65rem; }
 .fleet-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; color: var(--mint); font-size: 0.72rem; }
 .fleet-metrics output { font-weight: 750; color: var(--ink); }
@@ -907,8 +919,8 @@ kbd {
 .preview-dialog[data-in-world] .fleet-instructions { margin-block: 0.45rem; }
 @media (max-height: 430px) and (min-aspect-ratio: 6/5) {
   .preview-dialog[open][data-in-world] {
-    inset: 0.38rem max(0.38rem, env(safe-area-inset-right)) 0.38rem auto;
-    width: 47%;
+    inset: 0.38rem calc(0.38rem + var(--safe-side)) 0.38rem auto;
+    width: calc(47% - var(--safe-side));
     max-height: calc(100dvh - 0.76rem);
     margin: 0;
   }
@@ -987,7 +999,8 @@ kbd {
   }
 }
 
-@media (max-width: 570px) and (max-height: 330px) {
+/* Landscape browser bars can leave a wide phone with less than 300px of play space. */
+@media (max-width: 570px) and (max-height: 330px), (max-height: 310px) {
   .wayfinder .preview-eyebrow { display: none; }
   .wayfinder .route-objective { margin-top: 0.24rem; font-size: 0.61rem; }
   .district-minimap { display: flex; align-items: center; width: 77px; }

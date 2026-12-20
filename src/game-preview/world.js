@@ -100,6 +100,29 @@ export const footprints = {
   contact: { x: -5.8, z: 11.08, width: 3.5, depth: 2.15, height: 1.84 },
 };
 
+// The expanded SVG uses a uniform scale. Grow small targets in screen pixels,
+// choosing the closest visible footprint where two touch regions overlap.
+export function mapBuildingNear(x, z, pixelsPerUnit) {
+  if (x < bounds.left || x > bounds.right || z < bounds.back || z > bounds.front) return;
+  const reach = 18 / pixelsPerUnit;
+  let nearest;
+  let distance = Infinity;
+  for (const [id, building] of Object.entries(footprints)) {
+    if (id === 'planter') continue;
+    const dx = Math.abs(x - building.x);
+    const dz = Math.abs(z - building.z);
+    const halfWidth = building.width / 2;
+    const halfDepth = building.depth / 2;
+    if (dx > Math.max(halfWidth, reach) || dz > Math.max(halfDepth, reach)) continue;
+    const gap = Math.hypot(Math.max(0, dx - halfWidth), Math.max(0, dz - halfDepth));
+    if (gap < distance) {
+      distance = gap;
+      nearest = id === 'annex' ? 'lab' : id;
+    }
+  }
+  return nearest;
+}
+
 const span = { x: bounds.right - bounds.left, z: bounds.front - bounds.back };
 const originalWidth = originalBounds.right - originalBounds.left;
 const originalDepth = originalBounds.front - originalBounds.back;
