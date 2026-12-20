@@ -169,7 +169,9 @@ const directoryGroups = [
     </template>
 
     <dialog id="dialog-district" class="preview-dialog district-directory" aria-labelledby="district-title">
-      <DistrictDialogHeading id="district-title" title="District map" closeLabel="Close district map" />
+      <DistrictDialogHeading id="district-title" title="District map" closeLabel="Close district map">
+        <button type="button" id="walk-to-pin" class="pin-task" hidden>Walk to pin</button>
+      </DistrictDialogHeading>
       <div class="district-map-panel">
         <DistrictMap expanded />
         <p id="district-map-hint" class="district-map-hint" role="status">Select a spot on the map to walk there.</p>
@@ -179,7 +181,6 @@ const directoryGroups = [
         </div>
         <div class="district-map-actions">
           <button type="button" id="open-field-from-map" class="pin-task">Traffic challenges</button>
-          <button type="button" id="walk-to-pin" class="pin-task" hidden>Walk to pin</button>
           <button type="button" id="clear-waypoint" class="pin-task" hidden>Clear route</button>
         </div>
       </div>

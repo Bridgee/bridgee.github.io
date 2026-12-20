@@ -357,6 +357,7 @@ export async function runPreview() {
     clearInput();
     openPanel = panel;
     panel.showModal();
+    if (panel === directory) directory.scrollTop = 0;
   }
 
   function visit(id) {
@@ -480,7 +481,8 @@ export async function runPreview() {
     if (event.cancelable) event.preventDefault();
   }, { passive: false });
   districtDrawing.addEventListener('pointerdown', event => {
-    mapPress = beginTap(event);
+    // The ground rect covers the world. Only the SVG itself receives taps in the gutters.
+    mapPress = event.target === districtDrawing ? null : beginTap(event);
   });
   districtDrawing.addEventListener('pointermove', event => {
     if (mapPress?.id === event.pointerId && !isTap(mapPress, event)) mapPress = null;
@@ -553,7 +555,10 @@ export async function runPreview() {
     } else {
       const id = button.dataset.waypoint;
       pinDestination(waypoint === id ? null : id);
-      if (waypoint) walkToPin.focus();
+      if (waypoint) {
+        directory.scrollTop = 0;
+        walkToPin.focus({ preventScroll: true });
+      }
     }
   });
 

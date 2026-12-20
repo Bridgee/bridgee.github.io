@@ -11,6 +11,7 @@ const depth = bounds.front - bounds.back;
   aria-hidden={!expanded} role={expanded ? "img" : undefined}
   aria-label={expanded ? "District plan showing your position, routes and traffic stations" : undefined}
   aria-describedby={expanded ? "district-map-hint" : undefined}>
+  {expanded && <rect class="district-map-ground" x={bounds.left} y={bounds.back} width={width} height={depth} />}
   {walkways.map(([x1, y1, x2, y2]) => <line x1={x1} y1={y1} x2={x2} y2={y2} class="minimap-path" />)}
   {Object.values(trafficZones).map(zone => <rect x={zone.x - zone.width / 2} y={zone.z - zone.depth / 2} width={zone.width} height={zone.depth} rx="0.75" class="minimap-course" />)}
   {Object.entries(footprints).map(([id, site]) => <rect x={site.x - site.width / 2} y={site.z - site.depth / 2} width={site.width} height={site.depth} class="minimap-building"

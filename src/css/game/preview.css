@@ -229,8 +229,19 @@ button:focus-visible, a:focus-visible {
   display: block;
   width: 100%;
   height: clamp(5.75rem, 24dvh, 10.5rem);
-  cursor: crosshair;
+  background: repeating-linear-gradient(135deg, #112327 0 6px, #1b3336 6px 7px);
   touch-action: manipulation;
+}
+.district-map-panel svg > * { cursor: crosshair; }
+.district-map-ground {
+  fill: #172c2e;
+  stroke: #648780;
+  vector-effect: non-scaling-stroke;
+}
+#walk-to-pin {
+  flex: none;
+  margin-inline-start: auto;
+  border-color: var(--mint);
 }
 /* Give the expanded plan more room while keeping the sticky heading and hint visible. */
 @media (pointer: coarse) and (orientation: landscape) {
