@@ -153,9 +153,12 @@ export const personal = {
   },
 
   bio: {
-    homeIntroduction: `Welcome! I'm ${identity.preferredName}, an ${currentRole.title} at ${currentRole.institution}, where I lead the ${research.lab.shortName}.`,
+    homeIntroduction: `I’m ${identity.preferredName}, an ${currentRole.title} at ${currentRole.institution}, where I lead the ${research.lab.shortName}.`,
     careerSummary: `I completed a ${education.doctorate.degree} at ${career.ucr.institutionShort}, then joined the ${career.mit.units[0]} and ${career.mit.units[1]} as a ${career.mit.role}. I am now at ${currentRole.institutionShort}, where I lead the ${research.lab.shortName}.`,
-    creativeSummary: "Beyond academia, I enjoy photography, sound design, music composition, and synthesizer design."
+    creativeSummary: "Outside the lab, I take photographs, compose music, and design sounds and synthesizers.",
+    photography: "I shoot with vintage lenses because I like the warmth and softness they give to light, even when the image is less sharp.",
+    music: "I compose music and design synthesizers. My background in electrical engineering shapes how I work with signals and circuits to create sounds.",
+    contact: "Email me about research collaborations, student projects, or questions about my work."
   },
 
   career,

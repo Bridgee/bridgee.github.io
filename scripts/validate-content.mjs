@@ -96,7 +96,9 @@ assert(fs.existsSync(path.join(publicRoot, 'googleb988f0ae90c1aeb8.html')), 'Goo
 const sharedUsageChecks = [
   ['src/pages/index.astro', ['personal.currentRole.headline', 'research.summary', 'modeConfig.portfolio', 'modeConfig.interactive']],
   ['src/pages/blog.astro', ['personal.currentRole.title', 'research.lab.shortName', 'research.interests', 'research.framework', 'selectedNews', 'projectCardHref', 'projectCardSummary']],
-  ['src/layouts/BlogLayout.astro', ['personal.identity.displayName', 'personal.currentRole.headline', 'personal.academicProfiles', 'modeConfig.interactive']],
+  ['src/pages/gallery.astro', ['personal.bio.photography']],
+  ['src/pages/music.astro', ['personal.bio.music']],
+  ['src/layouts/BlogLayout.astro', ["'detail-page': !showHeader", 'personal.identity.displayName', 'personal.currentRole.headline', 'personal.academicProfiles', 'modeConfig.interactive']],
   ['src/data/config/game.js', ['personal.bio.homeIntroduction', 'research.summary', 'modeConfig.portfolio']],
   ['src/pages/game.astro', ['gameData.fences', 'gameData.areas', 'gameData.npcs', 'gameData.world.minimap']],
   ['src/game/engine.js', ['gameData.fences', 'gameData.world.width']],
@@ -120,16 +122,22 @@ assert(profileRule.test(fixedControlsSource) && fixedControlsSource.includes("to
 assert(!/position:\s*static/.test(fixedControlsSource.replace(profileRule, '')),
   'Only the visible Portfolio profile may place controls in the document flow.');
 assert(fixedControlsSource.includes('--control-min-height: 44px'), 'Page controls must preserve a 44px minimum target size.');
-assert(fixedControlsSource.includes('grid-template-columns: minmax(0, 1fr)'), 'Standalone page controls retain the compact vertical layout.');
-assert(fixedControlsSource.includes('grid-auto-flow: row'), 'Compact page controls must preserve vertical ordering.');
-const dock = fixedControlsSource.match(/body \.profile-tools\[data-past-header\] \.fixed-controls\s*\{[^}]*\}/)?.[0];
-assert(dock?.includes('grid-template-columns: auto auto auto') && dock.includes('height: var(--tools-height)'),
-  'Compact Portfolio must dock all three controls in the reserved row.');
+const dock = fixedControlsSource.match(/body\.detail-page > \.fixed-controls,\s*body \.profile-tools\[data-past-header\] \.fixed-controls\s*\{[^}]*\}/)?.[0];
+assert(dock?.includes('inset: 0 0 auto') && dock.includes('height: var(--tools-height)') &&
+  dock.includes('grid-template-columns: repeat(var(--tool-columns, 3), auto)'),
+  'Compact Portfolio and detail pages must share a dedicated top row with three controls by default.');
+assert(/body\.detail-page > \.fixed-controls\s*\{\s*--tool-columns: 4;/.test(fixedControlsSource) &&
+  /body\.detail-page\s*\{\s*padding-top: var\(--tools-height\);/.test(fixedControlsSource),
+  'Detail pages must reserve space for Back, Top, Interactive Mode and theme controls.');
+assert(fixedControlsSource.includes('grid-template-columns: max-content'),
+  'Keep the vertical toolbar in the desktop gutter.');
 const navigation = fs.readFileSync(path.join(repoRoot, 'src/components/Navigation.astro'), 'utf8');
 assert(navigation.includes('top: var(--tools-height, 0px)') && navigation.includes('navigationInset()'),
   'Portfolio navigation and anchor targets must clear the tools row.');
 assert(!fixedControlsSource.includes('grid-template-columns: repeat(2'), 'Responsive styles must not expand page controls into a two-column block.');
-assert(fixedControlsSource.includes('orientation: landscape'), 'Page controls must include short-landscape density adjustments.');
+assert(fixedControlsSource.includes('(max-height: 600px)') &&
+  /@media \(max-height: 430px\)\s*\{\s*\.nav \{ position: static;/.test(navigation),
+  'Short screens must keep the controls visible and let navigation scroll away.');
 
 const forbiddenDuplicatedFacts = [
   personal.identity.displayName,

@@ -17,8 +17,10 @@ const { tag, variant = 'default' } = Astro.props;
     --tag-ink-dark: #c6d0db;
     --tag-surface: #fff;
     display: inline-block;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.6rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
     font-weight: 500;
     border-radius: 16px;
     border: 1px solid transparent;
@@ -26,8 +28,6 @@ const { tag, variant = 'default' } = Astro.props;
     background: var(--tag-surface);
     background: color-mix(in srgb, var(--tag-surface) 93%, currentColor);
     color: var(--tag-ink);
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
     margin: 0.2rem;
   }
 
@@ -52,7 +52,7 @@ const { tag, variant = 'default' } = Astro.props;
   }
 
   .info-tag-subtle {
-    font-size: 0.65rem;
+    font-size: 0.71875rem;
     padding: 0.3rem 0.6rem;
   }
 

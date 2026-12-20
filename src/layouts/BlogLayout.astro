@@ -36,7 +36,7 @@ const {
   <link rel="icon" href="/website_icon.png">
 </head>
 
-<body class:list={['dark-mode', { portfolio: currentPage === 'blog' }]}>
+<body class:list={['dark-mode', { portfolio: currentPage === 'blog', 'detail-page': !showHeader }]}>
 {showHeader && (
     <div class="header-container">
       <!-- Header Section -->
@@ -79,7 +79,7 @@ const {
     <slot />
 
     <!-- Footer -->
-    <footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #eee; color: #999; font-size: 0.9rem;">
+    <footer>
       <p>© 2026 {personal.identity.displayName} • Last updated: {siteConfig.lastUpdated}</p>
       <p style="margin-top: 0.5rem;">
         <a href={modeConfig.interactive.path}><Icon src={modeConfig.interactive.icon} size="2.4em" /> Experience the site in {modeConfig.interactive.label}</a>

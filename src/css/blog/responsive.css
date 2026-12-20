@@ -28,8 +28,17 @@
     font-size: 2rem !important;
   }
   
-  .contact-links {
-    gap: 1rem !important;
+  .header .contact-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  .header .contact-links a {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
   }
   
   .research-interests {
@@ -68,32 +77,33 @@
   }
   
   .header-container {
-    padding: 0.5rem !important;
+    padding: 1rem 0.75rem 0.5rem !important;
   }
   
   .name {
-    font-size: 1.35rem !important;
-    white-space: nowrap;
+    font-size: clamp(1.35rem, 6.4vw, 1.75rem) !important;
+    line-height: 1.25;
+    text-wrap: balance;
   }
   
   .title {
     font-size: 0.9rem !important;
   }
   
-  .contact-links {
-    gap: 0.5rem !important;
-    flex-direction: column;
-    align-items: center;
+  .header .contact-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
-  
-  .contact-links a {
-    padding: 0.4rem 0.8rem !important;
-    font-size: 0.8rem !important;
-    width: 100%;
-    max-width: 250px;
-    text-align: center;
+
+  .header .contact-links a {
+    font-size: clamp(0.8125rem, 3.7vw, 0.9rem);
+    padding-inline: 0.25rem;
   }
-  
+
+  .header .contact-links a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .research-interests {
     gap: 1rem;
     padding: 0;
@@ -103,7 +113,7 @@
     font-size: 1.3rem;
   }
   
-  .about-content {
+  #about .about-content {
     font-size: 1rem;
   }
 

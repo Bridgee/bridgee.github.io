@@ -474,6 +474,11 @@ export async function runPreview() {
     closeAndWalk();
     startWalking(destination);
   });
+  // The map closes on pointerup. Suppress the follow-up touch click so it
+  // cannot activate a scene marker exposed underneath the departing map.
+  districtDrawing.addEventListener('touchend', event => {
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
   districtDrawing.addEventListener('pointerdown', event => {
     mapPress = beginTap(event);
   });

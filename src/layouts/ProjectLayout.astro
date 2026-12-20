@@ -225,7 +225,7 @@ function getYouTubeEmbedUrl(url: string): string {
                 <h4 class="section-header">External Links:</h4>
                 {project.links.map(link => (
                   <p style="margin-bottom: 0.5rem;">
-                    <a href={link.url} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">
+                    <a href={link.url} target="_blank" rel="noopener noreferrer">
                       🔗 {link.title}
                     </a>
                   </p>
@@ -238,7 +238,7 @@ function getYouTubeEmbedUrl(url: string): string {
                 <h4 class="section-header">Publications:</h4>
                 {project.publications.map(pub => (
                   <p style="margin-bottom: 0.5rem;">
-                    <a href={pub.url} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">
+                    <a href={pub.url} target="_blank" rel="noopener noreferrer">
                       <Icon src="/images/icons/download_icon.png" size="1.2em" /> {pub.title}
                     </a>
                   </p>
@@ -250,7 +250,7 @@ function getYouTubeEmbedUrl(url: string): string {
               <div class="resource-section">
                 <h4 class="section-header">Code Repository:</h4>
                 <p>
-                  <a href={project.repository} target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none; font-weight: 500;">
+                  <a href={project.repository} target="_blank" rel="noopener noreferrer">
                     <Icon src="/images/icons/github_icon.png" size="1.2em" /> View on GitHub
                   </a>
                 </p>
@@ -286,7 +286,7 @@ function getYouTubeEmbedUrl(url: string): string {
   .project-title {
     font-size: 2.5rem;
     font-weight: 700;
-    color: #879db4;
+    color: #365575;
     margin-bottom: 1.5rem;
     line-height: 1.2;
   }
@@ -324,15 +324,18 @@ function getYouTubeEmbedUrl(url: string): string {
 
   /* Resource links styling */
   .resource-section a {
+    color: #235d89;
+    font-weight: 500;
+    text-underline-offset: 0.18em;
     transition: color 0.2s ease;
   }
 
   .resource-section a:hover {
-    color: #2980b9 !important;
+    color: #173e5c;
   }
 
-  :global(body.dark-mode) .resource-section a:hover {
-    color: #64b5f6 !important;
+  :global(body.dark-mode) .resource-section a {
+    color: #90caf9;
   }
 
   .project-custom-content {
@@ -387,7 +390,7 @@ function getYouTubeEmbedUrl(url: string): string {
     font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: #879db4;
+    color: #365575;
     text-align: left;
   }
 

@@ -24,25 +24,28 @@ import { getTagVariant } from '../utils/tags.js';
                 </p>
 
                 <p>
-                  My research develops {research.summary}
+                  {research.summary}
                 </p>
 
                 <p>
                   Before joining {personal.currentRole.institutionShort}, I was a {personal.career.mit.role} ({personal.career.mit.period}) working with the{' '}
                   <a href={personal.links.mitAgeLab} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.mit.units[0]}</a>{' '}and{' '}
                   <a href={personal.links.mitCtlProfile} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.mit.units[1]}</a>.
+                </p>
+
+                <p>
                   I received my {personal.career.ucr.degree} from{' '}
                   <a href={personal.links.ucrEce} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.institutionShort}</a> ({personal.career.ucr.period}), where I worked with{' '}
                   <a href={personal.links.matthewBarth} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.advisors[0]}</a>{' '}and{' '}
                   <a href={personal.links.guoyuanWu} target="_blank" rel="noopener noreferrer" class="text-link">{personal.career.ucr.advisors[1]}</a> at CE-CERT.
                   My dissertation, <em>{personal.career.ucr.dissertation}</em>, developed a cooperative management framework for mixed traffic{' '}
                   <a href={personal.links.dissertation} target="_blank" rel="noopener noreferrer" class="text-link">[Dissertation]</a>.
-                  I previously earned an {personal.education.masters.degree} from {personal.education.masters.institution} and a {personal.education.bachelors.degree} from the {personal.education.bachelors.institution}.
                 </p>
 
                 <p>
-                  Earlier, I conducted industry research with Toyota Motor North America InfoTech Labs and Honda Research Institute. {personal.bio.creativeSummary}{' '}
-                  A current record of my work and experience is available in my{' '}<a href={personal.links.cv} target="_blank" rel="noopener noreferrer" class="text-link">CV</a>.
+                  I previously earned an {personal.education.masters.degree} from {personal.education.masters.institution} and a {personal.education.bachelors.degree} from the {personal.education.bachelors.institution}.
+                  I also worked on research projects with Toyota Motor North America InfoTech Labs and Honda Research Institute.{' '}
+                  For details, see my{' '}<a href={personal.links.cv} target="_blank" rel="noopener noreferrer" class="text-link">CV</a>.
                 </p>
             </div>
         </PageSection>
@@ -208,14 +211,14 @@ import { getTagVariant } from '../utils/tags.js';
             <SectionSubsection variant="creative">
                 <div class="creative-cards-grid">
                     <Card variant="photo" iconSrc="/images/icons/gallery_icon.png" title="Photography Gallery" href="/gallery">
-                        <p>Photography serves as both documentation and artistic expression in my life. I'm drawn to vintage lenses because they capture something beyond just sharp images - they capture a vibe, a mood, a feeling that modern optics often miss.</p>
+                        <p>{personal.bio.photography}</p>
                         <p style="margin-top: 1rem;">
                             <strong class="text-link">View Full Gallery →</strong>
                         </p>
                     </Card>
                     
                     <Card variant="track" iconSrc="/images/icons/music_icon.png" title="Music & Sound Design" href="/music">
-                        <p>I'm a composer, sound designer, and music synthesizer designer/experimenter who leverages my EE background in signal processing and circuit design. Sound design and synthesis fascinate me because they represent the perfect fusion of technical precision and creative expression.</p>
+                        <p>{personal.bio.music}</p>
                         <p style="margin-top: 1rem;">
                             <strong class="text-link">Listen to Compositions →</strong>
                         </p>
@@ -228,11 +231,9 @@ import { getTagVariant } from '../utils/tags.js';
         <PageSection id="contact" title="Get In Touch" variant="contact">
             <SectionSubsection variant="contact">
                 <Card>
-                    <div class="about-content">
-                        <p>I'm always interested in collaborating on research projects, discussing innovative ideas, or exploring opportunities at the intersection of AI, transportation, and creative technology.</p>
-                    </div>
+                    <p>{personal.bio.contact}</p>
                     
-                    <div class="contact-links" style="justify-content: flex-start; margin-top: 2rem;">
+                    <div class="contact-links contact-directory">
                         <a href={`mailto:${personal.contact.email}`}><Icon src="/images/icons/email_icon.png" size="1.3em" />Email</a>
                         {personal.academicProfiles.map(profile => (
                           <a href={profile.url} target="_blank" rel="noopener noreferrer">
@@ -247,6 +248,26 @@ import { getTagVariant } from '../utils/tags.js';
 </BlogHomeLayout>
 
 <style>
+  .contact-directory {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 620px) {
+    .contact-directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .contact-directory a {
+      font-size: clamp(0.8125rem, 3.7vw, 0.9rem);
+      padding-inline: 0.125rem;
+      line-height: 1.3;
+    }
+  }
+
   .lab-website-link {
     margin: 0.65rem 0 0;
   }
@@ -345,7 +366,7 @@ import { getTagVariant } from '../utils/tags.js';
   }
 
   .news-item p {
-    font-size: 0.925rem;
+    font-size: 0.975rem;
     line-height: 1.5;
   }
 
@@ -379,48 +400,16 @@ import { getTagVariant } from '../utils/tags.js';
 </style>
 
 <script>
-  import { preferredScrollBehavior } from '../utils/scroll';
-
-  // Handle smart navigation from subpages
-  function handleSmartNavigation() {
-    // Check if we need to scroll to a specific section
-    const targetSection = sessionStorage.getItem('scrollToSection');
-    
-    if (targetSection) {
-      // Clear the session storage
-      sessionStorage.removeItem('scrollToSection');
-      
-      // Wait for page to fully load, then scroll
-      setTimeout(() => {
-        const sectionElement = document.getElementById(targetSection);
-        if (sectionElement) {
-          // Smooth scroll to the section
-          const behavior = preferredScrollBehavior();
-          sectionElement.scrollIntoView({
-            behavior,
-            block: 'start',
-            inline: 'nearest'
-          });
-          
-          if (behavior === 'instant') return;
-
-          // Briefly identify the section reached from a detail page.
-          sectionElement.style.transition = 'background-color 0.5s ease';
-          const originalBg = window.getComputedStyle(sectionElement).backgroundColor;
-          sectionElement.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
-          
-          setTimeout(() => {
-            sectionElement.style.backgroundColor = originalBg;
-          }, 2000);
-        }
-      }, 500);
+  // Navigation.astro handles the fragment. A delayed second scroll can
+  // override the visitor's next click, so only highlight the return here.
+  const returnedSection = sessionStorage.getItem('portfolioReturnHighlight');
+  if (returnedSection) {
+    sessionStorage.removeItem('portfolioReturnHighlight');
+    if (location.hash === '#' + returnedSection && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.getElementById(returnedSection)?.animate(
+        [{ backgroundColor: 'rgba(52, 152, 219, 0.1)' }, {}],
+        { duration: 900, easing: 'ease-out' }
+      );
     }
-  }
-
-  // Initialize when DOM is loaded
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', handleSmartNavigation);
-  } else {
-    handleSmartNavigation();
   }
 </script>

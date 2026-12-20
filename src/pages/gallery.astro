@@ -15,13 +15,14 @@ import { personal, siteConfig } from "../data/index.js";
             {personal.media.photos.map(photo => (
                 <Card variant="photo" title={photo.title}>
                     <div class="photo-container">
-                        <!-- Image -->
-                        <img 
-                            src={`/images/${photo.filename}`} 
-                            alt={photo.title} 
+                        <a href={`${personal.links.flickr}${photo.id}/`} target="_blank" rel="noopener noreferrer" aria-label={`View ${photo.title} on Flickr`}>
+                          <img
+                            src={`/images/${photo.filename}`}
+                            alt={photo.title}
                             class="gallery-image"
-                            loading="lazy" 
-                        />
+                            loading="lazy"
+                          />
+                        </a>
                     </div>
 
                     <p class="photo-description">{photo.description}</p>
@@ -38,10 +39,8 @@ import { personal, siteConfig } from "../data/index.js";
         <!-- About My Photography Section -->
         <div class="about-photography">
             <Card variant="photo" icon="📷" title="About My Photography">
-                <p>Photography serves as both documentation and artistic expression in my life. I'm drawn to vintage lenses because they capture something beyond just sharp images - they capture a vibe, a mood, a feeling that modern optics often miss.</p>
-                
-                <p>There's something magical about the way vintage glass renders light, the subtle imperfections, the character that comes from decades of engineering history. These lenses help me see the world with a different perspective, adding warmth and soul to moments worth preserving.</p>
-                
+                <p>{personal.bio.photography}</p>
+
                 <p style="margin-top: 1rem;">
                     <a href={personal.links.flickr} target="_blank" rel="noopener noreferrer" class="flickr-link">
                         <strong><Icon src="/images/icons/flickr.svg"/> Explore Full Gallery on Flickr →</strong>
@@ -51,3 +50,13 @@ import { personal, siteConfig } from "../data/index.js";
         </div>
     </section>
 </GalleryLayout>
+
+<style>
+  .photo-container a {
+    display: block;
+  }
+
+  .photo-container a:focus-visible {
+    outline-offset: -4px;
+  }
+</style>

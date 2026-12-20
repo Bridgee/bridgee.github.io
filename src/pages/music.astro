@@ -26,14 +26,9 @@ import { personal, siteConfig } from "../data/index.js";
                             src={`https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${track.id}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true`}
                         />
 
-                        <div 
-                            style="font-size: 10px; color: #cccccc;line-break: anywhere;word-break: normal;overflow: hidden;white-space: nowrap;text-overflow: ellipsis; font-family: Interstate,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Garuda,Verdana,Tahoma,sans-serif;font-weight: 100;">
-                            <a href={personal.links.soundcloud} title={personal.media.music.artistName} target="_blank" rel="noopener noreferrer" style="color: #cccccc; text-decoration: none;">
-                                {personal.media.music.artistName}
-                            </a> · 
-                            <a href={track.link} title={track.title} target="_blank" rel="noopener noreferrer" style="color: #cccccc; text-decoration: none;">
-                                {track.title}
-                            </a>
+                        <div class="track-credit">
+                            <a href={personal.links.soundcloud} target="_blank" rel="noopener noreferrer">{personal.media.music.artistName}</a>
+                            · <a href={track.link} target="_blank" rel="noopener noreferrer">{track.title}</a>
                         </div>
                     </div>
 
@@ -51,12 +46,9 @@ import { personal, siteConfig } from "../data/index.js";
         <!-- About My Music Section -->
         <div class="about-music">
             <Card variant="track" icon="🎧" title="About My Music">
-                <p>I'm a composer, sound designer, and music synthesizer designer/experimenter who leverages my EE background in signal processing and circuit design. Sound design and synthesis fascinate me because they represent the perfect fusion of technical precision and creative expression.</p>
+                <p>{personal.bio.music}</p>
+                <p>I experiment with modular synthesis and build patches by changing how oscillators and filters interact.</p>
 
-                <p>My electrical engineering foundation gives me a deep understanding of how signals flow through circuits, filters shape frequencies, and oscillators generate the building blocks of sound. This technical knowledge allows me to approach synthesis not just as a user, but as someone who truly understands what's happening under the hood.</p>
-
-                <p>Whether I'm designing custom patches, experimenting with modular synthesis, or crafting soundscapes, I'm always exploring the boundaries between the mathematical beauty of signal processing and the emotional impact of music.</p>
-                
                 <p style="margin-top: 1rem;">
                     <a href={personal.links.soundcloud} target="_blank" rel="noopener noreferrer" class="soundcloud-link">
                         <strong><Icon src="/images/icons/sound_cloud.svg"/> Explore Full Discography on SoundCloud →</strong>
@@ -67,3 +59,16 @@ import { personal, siteConfig } from "../data/index.js";
     </section>
 
 </MusicLayout>
+
+<style>
+  .track-credit {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .track-credit a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+</style>

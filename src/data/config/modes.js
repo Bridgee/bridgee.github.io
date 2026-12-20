@@ -5,7 +5,7 @@ export const modeConfig = {
     label: "Portfolio Mode",
     path: "/blog",
     icon: "/images/icons/portfolio_icon.png",
-    description: "Browse the academic profile, research, projects, and creative work in a clear portfolio format."
+    description: "Read my papers, browse projects, or view my CV."
   },
   interactive: {
     id: "interactive",
@@ -13,6 +13,6 @@ export const modeConfig = {
     path: "/game-preview/",
     classicPath: "/game/",
     icon: "/images/icons/game_mode_icon.png",
-    description: "Explore the same profile and research in a retro 3D district."
+    description: "Walk through the 2.5D district and try traffic experiments."
   }
 };

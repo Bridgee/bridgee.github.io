@@ -138,22 +138,17 @@ const { currentPage } = Astro.props;
   }
 
   @media (max-width: 1359px), (max-height: 600px) {
-    :global(.portfolio) .nav { padding: 0.16rem 0; }
-    :global(.portfolio) .nav-container { gap: 0 0.35rem; }
-    :global(.portfolio) .nav a { padding-inline: clamp(0.35rem, 1.55vw, 1rem); }
+    .nav { padding: 0.16rem 0; }
+    .nav-container { gap: 0 0.35rem; }
+    .nav a { padding-inline: clamp(0.35rem, 1.55vw, 1rem); }
   }
 
   @media (max-width: 360px) {
-    :global(.portfolio) .nav-container { column-gap: 0.15rem; }
-    :global(.portfolio) .nav a { padding-inline: 0.25rem; font-size: 0.75rem; }
+    .nav-container { column-gap: 0.15rem; }
+    .nav a { padding-inline: 0.25rem; font-size: 0.75rem; }
   }
 
   @media (max-height: 430px) {
-    :global(.portfolio) .nav { position: static; }
-  }
-
-  /* In very short landscape windows leave room to read below the links. */
-  @media (max-height: 330px) {
     .nav { position: static; }
   }
 </style>
@@ -208,6 +203,11 @@ const { currentPage } = Astro.props;
           current = section.id;
         }
       });
+
+      // The last section may be shorter than the viewport.
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+        current = sections[sections.length - 1].id;
+      }
 
       navLinks.forEach(link => {
         link.classList.remove('active');

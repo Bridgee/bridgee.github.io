@@ -150,9 +150,9 @@ export const gameData = {
       icon: "🏠",
       position: { top: "750px", left: "1150px", width: "200px", height: "200px" },
       content: `
-        <h2>WELCOME TO MY DIGITAL REALM</h2>
+        <h2>HOME BASE</h2>
         <p>${personal.bio.homeIntroduction}</p>
-        <p>This interactive portfolio showcases my research, creative projects, music, photography, and personal journey as a scientist and creator.</p>
+        <p>Check the boards for papers, projects, and news. Visit the studios for photos and music.</p>
         <div style="margin-top: 20px;">
             <a class="menu-button" href="${modeConfig.portfolio.path}">📝 ${modeConfig.portfolio.label.toUpperCase()}</a>
             <button class="menu-button" type="button" data-game-action="show-stats">VIEW STATS</button>
@@ -170,7 +170,7 @@ export const gameData = {
             <div style="text-align: center; margin: 15px 0;">
                 <div style="font-size: 32px; margin-bottom: 10px;">🧬</div>
                 <p style="font-size: 10px; line-height: 1.4; margin-bottom: 20px;">
-                    Developing ${research.summary}
+                    ${research.summary}
                 </p>
             </div>
             
@@ -378,7 +378,7 @@ export const gameData = {
             </div>
             <h3>JOURNEY:</h3>
             <p style="line-height: 1.8; font-size: 9px;">
-                ${personal.bio.careerSummary} My research develops ${research.summary}
+                ${personal.bio.careerSummary} ${research.summary}
             </p>
             
             <h3 style="font-size: 9px; margin: 15px 0 8px 0;">🏛️ AFFILIATIONS:</h3>
@@ -403,7 +403,7 @@ export const gameData = {
             <div style="text-align: center; margin: 20px 0;">
                 <div style="font-size: 48px; margin-bottom: 15px;">📬</div>
                 <p style="font-size: 10px; line-height: 1.4; margin-bottom: 20px;">
-                    <strong>Connect for research collaborations, opportunities in transportation AI, and discussions.</strong>
+                    <strong>${personal.bio.contact}</strong>
                 </p>
             </div>
             
@@ -414,9 +414,6 @@ export const gameData = {
                 ${academicProfileButtons}
             </div>
             
-            <div style="text-align: center; margin-top: 15px; font-size: 8px; color: var(--accent); opacity: 0.8;">
-                Open to research discussions and academic collaborations
-            </div>
         `,
     },
   },

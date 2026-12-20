@@ -33,7 +33,7 @@ const formatList = items => `${items.slice(0, -1).join(", ")}, and ${items.at(-1
 
 export const research = {
   lab,
-  summary: "human-centered AI that connects how people behave, react, decide, and interact with the design of intelligent agents, fleets, transportation networks, and system-level operations.",
+  summary: "I study how drivers respond to automation. I use models of their decisions to design human-centered AI for automated vehicles, fleet coordination, and traffic management across road networks.",
   vision: "When will a driver take back control from an automated vehicle? How should nearby vehicles respond? I use models of human behavior to predict these decisions and design how vehicles plan and coordinate their movements.",
   currentFocus: "Multimodal modeling of human–automation interaction, explainable AI, and multi-agent transportation systems.",
   methodology: `I combine ${formatList(methods)}.`,

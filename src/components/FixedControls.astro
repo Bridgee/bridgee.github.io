@@ -17,7 +17,7 @@ const {
 } = Astro.props;
 
 // Determine the back URL with section anchor if provided
-const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
+const backUrl = backButtonTarget ? `/blog/#${backButtonTarget}` : '/blog';
 ---
 
 <div class="fixed-controls" role="group" aria-label="Page controls">
@@ -81,7 +81,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
     border: 1px solid rgba(255, 255, 255, 0.2);
     font-weight: 500;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
-    transition: all 0.3s ease;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
     font-size: var(--control-font-size);
     backdrop-filter: blur(10px);
     white-space: nowrap;
@@ -155,102 +155,16 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
 <!-- Keep this critical responsive rule inline so cached external CSS cannot move
      the global controls back into document flow after a deployment. -->
 <style is:inline>
-  /* Compact layouts stay vertical to minimize content obstruction. */
-  @media (max-width: 600px), (max-height: 520px) {
-    body .fixed-controls.fixed-controls {
-      --control-gap: 0.3rem;
-      --control-inset: 0.5rem;
-      --control-font-size: clamp(0.66rem, 0.62rem + 0.3vw, 0.72rem);
-
-      position: fixed;
-      bottom: max(var(--control-inset), env(safe-area-inset-bottom));
-      right: max(var(--control-inset), env(safe-area-inset-right));
-      width: min(8.75rem, calc(100vw - 1rem));
-      max-width: calc(100vw - 1rem);
-      margin: 0;
-      gap: var(--control-gap);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-auto-flow: row;
-      align-items: stretch;
-    }
-
-    body .fixed-controls.fixed-controls .back-to-top,
-    body .fixed-controls.fixed-controls .back-button,
-    body .fixed-controls.fixed-controls .mode-switch {
-      min-width: 0;
-    }
-
-    body .fixed-controls.fixed-controls .back-to-top button,
-    body .fixed-controls.fixed-controls .back-button a,
-    body .fixed-controls.fixed-controls .mode-switch a,
-    body .fixed-controls.fixed-controls .theme-toggle {
-      padding: 0.35rem 0.55rem;
-      font-size: 0.65rem;
-      border-radius: 13px;
-      width: 100%;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body {
-      padding-bottom: max(12.5rem, calc(12rem + env(safe-area-inset-bottom)));
-    }
-  }
-
-  /* Short landscape windows use a slightly narrower vertical stack. */
-  @media (orientation: landscape) and (max-height: 520px) {
-    body .fixed-controls.fixed-controls {
-      --control-gap: 0.2rem;
-      --control-font-size: 0.64rem;
-      width: min(8.25rem, calc(100vw - 1rem));
-      max-width: calc(100vw - 1rem);
-    }
-
-    body .fixed-controls.fixed-controls .mode-switch :is(.icon, .icon-fallback) {
-      display: none !important;
-    }
-
-    body .fixed-controls.fixed-controls .mode-switch a {
-      gap: 0;
-    }
-
-    body {
-      padding-bottom: max(11.75rem, calc(11.25rem + env(safe-area-inset-bottom)));
-    }
-  }
-
-  @media (max-width: 340px) {
-    body .fixed-controls.fixed-controls {
-      --control-gap: 0.2rem;
-      --control-font-size: 0.64rem;
-      width: min(7rem, calc(100vw - 0.5rem));
-      max-width: calc(100vw - 0.5rem);
-    }
-
-    body .fixed-controls.fixed-controls .back-to-top button,
-    body .fixed-controls.fixed-controls .back-button a,
-    body .fixed-controls.fixed-controls .mode-switch a,
-    body .fixed-controls.fixed-controls .theme-toggle {
-      padding-inline: 0.35rem;
-    }
-
-    body .fixed-controls.fixed-controls .mode-switch :is(.icon, .icon-fallback) {
-      display: none !important;
-    }
-
-    body .fixed-controls.fixed-controls .mode-switch a {
-      gap: 0;
-    }
-  }
   /* Once the profile leaves the screen, reserve a row above the section
      links. Only use the side rail where the full toolbar fits in the gutter. */
   @media (max-width: 1359px), (max-height: 600px) {
-    body.portfolio {
+    body.portfolio, body.detail-page {
       --tools-height: 52px;
       padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    body.detail-page {
+      padding-top: var(--tools-height);
     }
 
     .profile-tools { height: 46px; }
@@ -266,12 +180,13 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
       display: none;
     }
 
+    body.detail-page > .fixed-controls,
     body .profile-tools[data-past-header] .fixed-controls {
       inset: 0 0 auto;
       width: 100%;
       max-width: none;
       height: var(--tools-height);
-      grid-template-columns: auto auto auto;
+      grid-template-columns: repeat(var(--tool-columns, 3), auto);
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
@@ -279,17 +194,38 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
       border-bottom: 1px solid rgba(35, 93, 137, 0.15);
     }
 
+    body.detail-page > .fixed-controls {
+      --tool-columns: 4;
+    }
+
+    body.dark-mode.detail-page > .fixed-controls,
     body.dark-mode .profile-tools[data-past-header] .fixed-controls {
       background: #1e2833;
       border-bottom-color: #394653;
     }
 
+    body.detail-page > .fixed-controls[role="group"] :is(button, a),
     body.portfolio .profile-tools .fixed-controls :is(button, a) {
       min-height: 44px;
       font-size: 0.75rem;
       padding: 0.35rem 0.55rem;
       border-radius: 0.7rem;
       box-shadow: none;
+    }
+  }
+
+  @media (max-width: 390px) {
+    body.detail-page > .fixed-controls {
+      gap: 0.25rem;
+    }
+
+    body.detail-page > .fixed-controls[role="group"] :is(button, a) {
+      padding-inline: 0.35rem;
+      min-width: 44px;
+    }
+
+    body.detail-page .mode-switch :is(.icon, .icon-fallback) {
+      display: none;
     }
   }
 </style>
@@ -331,7 +267,7 @@ const backUrl = backButtonTarget ? `/blog#${backButtonTarget}` : '/blog';
           
           if (targetSection) {
             // Store the target section for when the blog page loads
-            sessionStorage.setItem('scrollToSection', targetSection);
+            sessionStorage.setItem('portfolioReturnHighlight', targetSection);
           }
         });
       }
