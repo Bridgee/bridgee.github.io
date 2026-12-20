@@ -12,21 +12,28 @@
     "build": "astro build",
     "validate": "npm run validate:content && npm run validate:preview && npm run check && npm run build && npm run validate:build",
     "preview": "astro preview",
+    "test:deploy": "node --test scripts/deploy.test.mjs",
+    "deploy:check": "node deploy-script.js --dry-run",
     "deploy": "node deploy-script.js",
     "astro": "astro"
   },
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.23.4",
     "npm": ">=10.0.0"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
-    "astro": "^7.2.7",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
     "gh-pages": "^6.3.0",
     "three": "0.180.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-what": "8.1.0"
+    }
   }
 }

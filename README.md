@@ -11,7 +11,7 @@ Both modes are generated from shared content modules so identity and research up
 
 ## Local setup
 
-The repository is pinned to Node.js 24.19.0 in `.nvmrc`. Node 22.12 or newer is supported.
+The repository is pinned to Node.js 24.19.0 in `.nvmrc`. Use Node 22.23.4 or newer and npm 10 or newer.
 
 ```bash
 nvm install
@@ -27,7 +27,9 @@ Useful commands:
 npm run check     # Astro and TypeScript diagnostics
 npm run build     # Production build in dist/
 npm run preview   # Preview the production build
-npm run validate  # Check, then build
+npm run validate  # Content, game, Astro diagnostics, build, local references
+npm run deploy:check  # Full deployment rehearsal without publishing
+npm run test:deploy   # Exercise the deployment gate with a simulated publisher
 ```
 
 To check the live status of every external URL rendered by the production build:
@@ -61,14 +63,17 @@ The research project archive intentionally preserves historical MIT and UC River
 
 GitHub Pages serves the generated site from the `gh-pages` branch. The `main` branch contains source code.
 
-Deployment changes remote state and should be run intentionally only after review:
+For local review, use `npm run deploy:check`. It runs the full validation pipeline and checks for `dist/.nojekyll` without contacting the publisher. The deployment tests run in isolated temporary folders.
+
+After approval, publish with one command.
 
 ```bash
-npm run validate
 npm run deploy
 ```
 
-`deploy-script.js` builds the site and publishes `dist/` with the local `gh-pages` dependency. It is cross-platform and does not use the former Windows-only `rmdir` or `xcopy` workflow.
+Both `npm run deploy` and the Windows wrapper use `deploy-script.js`. It runs `npm run validate` before invoking the local `gh-pages` CLI. A failed check or missing `.nojekyll` stops the release. The publisher receives the exact validated `dist/` without another build.
+
+The npm override for SVGO 4.1.0 selects css-what 8.1.0 for its selector parsing dependencies. Recheck the override on the next SVGO update. Remove it once the upstream dependency ranges resolve to a patched parser and SVG and build checks pass.
 
 ## Workspace migration note
 
